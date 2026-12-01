@@ -1,0 +1,514 @@
+import React, { useState, useEffect } from "react";
+import {
+  Table,
+  Button,
+  Input,
+  Select,
+  Modal,
+  message,
+  Pagination,
+  Tooltip,
+} from "antd";
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  EyeOutlined,
+  FilterOutlined,
+  BankOutlined,
+  ExclamationCircleOutlined,
+  FileExcelOutlined,
+  FilePdfOutlined,
+  PrinterOutlined,
+  UndoOutlined,
+} from "@ant-design/icons";
+import CompanyModal from "./CompanyModal";
+import CompanyViewModal from "./CompanyViewModal";
+import { handleExport } from "../../../Utils/exportUtils";
+
+const { Option } = Select;
+const { confirm } = Modal;
+
+// ========== DUMMY DATA (API removed) ==========
+const DUMMY_DATA = [
+  {
+    id: 1,
+    companyName: "Amber Industries Pvt Ltd",
+    companyCode: "AMB-IND",
+    gstNumber: "09AABCA1234F1Z5",
+    panNumber: "AABCA1234F",
+    email: "info@amberind.com",
+    address: "Plot 21, Sector 63, Noida",
+    state: "Uttar Pradesh",
+    city: "Noida",
+    pincode: 201301,
+    companyLogo: "",
+    contactNumber: "9876544321",
+    status: "Active",
+  },
+  {
+    id: 2,
+    companyName: "Amber Logistics Ltd",
+    companyCode: "AMB-LOG",
+    gstNumber: "06AABCA5678G1Z2",
+    panNumber: "AABCA5678G",
+    email: "contact@amberlogistics.com",
+    address: "Udyog Vihar Phase 4, Gurugram",
+    state: "Haryana",
+    city: "Gurugram",
+    pincode: 122015,
+    companyLogo: "",
+    contactNumber: "9876545432",
+    status: "Active",
+  },
+  {
+    id: 3,
+    companyName: "Amber Foods Pvt Ltd",
+    companyCode: "AMB-FOOD",
+    gstNumber: "27AABCA9012H1Z8",
+    panNumber: "AABCA9012H",
+    email: "hello@amberfoods.com",
+    address: "MIDC Chakan, Pune",
+    state: "Maharashtra",
+    city: "Pune",
+    pincode: 410501,
+    companyLogo: "",
+    contactNumber: "9876546543",
+    status: "Inactive",
+  },
+];
+
+const CompanyList = () => {
+  // ========== STATE ==========
+  const [allData, setAllData] = useState(DUMMY_DATA);
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [totalRecords, setTotalRecords] = useState(0);
+
+  // Filters
+  const [status, setStatus] = useState("All");
+  const [search, setSearch] = useState("");
+
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Modal
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalMode, setModalMode] = useState("add");
+  const [selectedCompany, setSelectedCompany] = useState(null);
+  const [viewVisible, setViewVisible] = useState(false);
+
+  // ========== FETCH (dummy data filter) ==========
+  const fetchCompanys = () => {
+    setLoading(true);
+    const searchText = search.trim().toLowerCase();
+
+    const filtered = allData.filter((item) => {
+      if (status !== "All" && item.status !== status) return false;
+      if (!searchText) return true;
+      return [item.companyName, item.companyCode, item.contactNumber, item.state, item.city]
+        .join(" ")
+        .toLowerCase()
+        .includes(searchText);
+    });
+
+    setTotalRecords(filtered.length);
+    setData(filtered.slice((page - 1) * pageSize, page * pageSize));
+    setLoading(false);
+  };
+
+  // ========== EFFECTS ==========
+  useEffect(() => {
+    fetchCompanys();
+  }, [allData, status, search, page, pageSize]);
+
+  // ========== HANDLERS ==========
+  const handleAdd = () => {
+    setModalMode("add");
+    setSelectedCompany(null);
+    setModalVisible(true);
+  };
+
+  const handleView = (record) => {
+    setSelectedCompany(record);
+    setViewVisible(true);
+  };
+
+  const handleEdit = (record) => {
+    setModalMode("edit");
+    setSelectedCompany(record);
+    setModalVisible(true);
+  };
+
+  const handleSave = (values) => {
+    if (modalMode === "add") {
+      const nextId = allData.length
+        ? Math.max(...allData.map((item) => item.id)) + 1
+        : 1;
+      setAllData((prev) => [
+        {
+          ...values,
+          id: nextId,
+        },
+        ...prev,
+      ]);
+    } else {
+      setAllData((prev) =>
+        prev.map((item) =>
+          item.id === selectedCompany?.id
+            ? { ...item, ...values }
+            : item,
+        ),
+      );
+    }
+  };
+
+  const handleDelete = (record) => {
+    confirm({
+      title: "Delete Company",
+      icon: <ExclamationCircleOutlined />,
+      content: `Are you sure you want to delete "${record.companyName}"?`,
+      okText: "Yes, Delete",
+      okType: "danger",
+      cancelText: "Cancel",
+      onOk: () => {
+        setAllData((prev) => prev.filter((item) => item.id !== record.id));
+        message.success("Company deleted successfully!");
+      },
+    });
+  };
+
+  const handleReset = () => {
+    setStatus("All");
+    setSearch("");
+    setPage(1);
+    message.success("Filters reset successfully!");
+  };
+
+  const handlePageChange = (newPage, newPageSize) => {
+    setPage(newPage);
+    if (newPageSize !== pageSize) {
+      setPageSize(newPageSize);
+      setPage(1);
+    }
+  };
+
+  // ========== COLUMNS ==========
+  const columns = [
+    {
+      title: "Sr.No.",
+      key: "index",
+      width: 70,
+      align: "center",
+      responsive: ["lg", "xl"],
+      render: (_, __, index) => (
+        <Tooltip title={`Row ${index + 1}`}>
+          <span>{(page - 1) * pageSize + index + 1}</span>
+        </Tooltip>
+      ),
+    },
+
+    {
+      title: "COMPANY NAME",
+      dataIndex: "companyName",
+      key: "companyName",
+      width: 200,
+      ellipsis: true,
+      render: (text) => (
+        <Tooltip title={text}>
+          <span
+            className="font-semibold text-gray-900 cursor-pointer"
+            style={{ fontWeight: 600 }}
+          >
+            {text || "—"}
+          </span>
+        </Tooltip>
+      ),
+    },
+
+    {
+      title: "COMPANY CODE",
+      dataIndex: "companyCode",
+      key: "companyCode",
+      width: 180,
+      ellipsis: true,
+      render: (text) => (
+        <Tooltip title={text}>
+          <span>{text || "—"}</span>
+        </Tooltip>
+      ),
+    },
+
+    {
+      title: "CONTACT NUMBER",
+      dataIndex: "contactNumber",
+      key: "contactNumber",
+      width: 180,
+      ellipsis: true,
+      render: (text) => (
+        <Tooltip title={text}>
+          <span>{text || "—"}</span>
+        </Tooltip>
+      ),
+    },
+
+    {
+      title: "STATE",
+      dataIndex: "state",
+      key: "state",
+      width: 180,
+      ellipsis: true,
+      render: (text) => (
+        <Tooltip title={text}>
+          <span>{text || "—"}</span>
+        </Tooltip>
+      ),
+    },
+
+    {
+      title: "CITY",
+      dataIndex: "city",
+      key: "city",
+      width: 180,
+      ellipsis: true,
+      render: (text) => (
+        <Tooltip title={text}>
+          <span>{text || "—"}</span>
+        </Tooltip>
+      ),
+    },
+
+    {
+      title: "STATUS",
+      dataIndex: "status",
+      key: "status",
+      width: 150,
+      align: "center",
+      render: (value) => (
+        <Tooltip title={value}>
+          <span
+            className={`inline-flex min-w-[76px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
+              value === "Active"
+                ? "bg-green-100 text-green-700"
+                : value === "Under Maintenance"
+                  ? "bg-amber-100 text-amber-700"
+                  : "bg-red-100 text-red-700"
+            }`}
+          >
+            {value}
+          </span>
+        </Tooltip>
+      ),
+    },
+
+    {
+      title: "ACTION",
+      key: "actions",
+      width: 140,
+      align: "center",
+      fixed: "right",
+      render: (_, record) => (
+        <div className="flex items-center justify-center gap-2">
+          <Tooltip title="View Company">
+            <Button
+              size="small"
+              icon={<EyeOutlined />}
+              onClick={() => handleView(record)}
+            />
+          </Tooltip>
+
+          <Tooltip title="Edit Company">
+            <Button
+              type="primary"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(record)}
+            />
+          </Tooltip>
+
+          <Tooltip title="Delete Company">
+            <Button
+              danger
+              size="small"
+              icon={<DeleteOutlined />}
+              onClick={() => handleDelete(record)}
+            />
+          </Tooltip>
+        </div>
+      ),
+    },
+  ];
+
+  // ========== EXPORT DATA ==========
+  const exportData = allData.map((item) => ({
+    "Company Name": item.companyName,
+    "Company Code": item.companyCode,
+    "Company Logo": item.companyLogo,
+    "GST Number": item.gstNumber,
+    "PAN Number": item.panNumber,
+    "Email": item.email,
+    "Contact Number": item.contactNumber,
+    "Address": item.address,
+    "State": item.state,
+    "City": item.city,
+    "Pincode": item.pincode,
+    "Status": item.status,
+  }));
+
+  // ========== RENDER ==========
+  return (
+    <div className="min-h-screen bg-gray-100">
+      <div className="rounded-xl border border-gray-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <BankOutlined className="text-xl text-[#c89a3d]" />
+            <span className="text-[17px] font-bold text-gray-900">
+              Company & Facility Master
+            </span>
+          </div>
+
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={handleAdd}
+            size="middle"
+            className="!rounded-md !font-semibold"
+          >
+            Add Company
+          </Button>
+        </div>
+
+        <div className="p-4">
+          {/* Filters */}
+          <div className="mb-3 flex flex-col gap-3 rounded-lg border border-gray-200 bg-slate-50 p-3 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">
+                  STATUS
+                </span>
+                <Select
+                  value={status}
+                  onChange={setStatus}
+                  size="middle"
+                  className="w-full sm:!w-[170px]"
+                >
+                  <Option value="All">All</Option>
+                  <Option value="Active">Active</Option>
+                  <Option value="Inactive">Inactive</Option>
+                </Select>
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">
+                  SEARCH
+                </span>
+                <Input
+                  placeholder="Company Name..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  size="middle"
+                  allowClear
+                  className="w-full sm:!w-[230px]"
+                />
+              </label>
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="primary"
+                  icon={<FilterOutlined />}
+                  onClick={() => {
+                    setPage(1);
+                    fetchCompanys();
+                  }}
+                  size="middle"
+                  className="!rounded-md !font-semibold"
+                >
+                  Apply
+                </Button>
+                <Button
+                  icon={<UndoOutlined />}
+                  onClick={handleReset}
+                  size="middle"
+                  className="!rounded-md !font-semibold"
+                >
+                  Reset
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                icon={<FileExcelOutlined />}
+                onClick={() => handleExport("excel", exportData, "Company_Facility_Master")}
+                className="!rounded-md !border-0 !bg-[#16a34a] !font-semibold !text-white hover:!bg-[#15803d]"
+              >
+                Excel
+              </Button>
+              <Button
+                icon={<FilePdfOutlined />}
+                onClick={() => handleExport("csv", exportData, "Company_Facility_Master")}
+                className="!rounded-md !border-0 !bg-[#06b6d4] !font-semibold !text-white hover:!bg-[#0891b2]"
+              >
+                CSV
+              </Button>
+              <Button
+                icon={<PrinterOutlined />}
+                onClick={() => handleExport("print", exportData, "Company_Facility_Master")}
+                className="!rounded-md !border-0 !bg-gray-500 !font-semibold !text-white hover:!bg-gray-600"
+              >
+                Print
+              </Button>
+            </div>
+          </div>
+
+          {/* Table */}
+          <div className="overflow-hidden rounded-lg border border-gray-100">
+            <Table
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={loading}
+              pagination={false}
+              scroll={{ x: 1220 }}
+              size="small"
+              responsive
+            />
+          </div>
+
+          {/* Pagination */}
+          <div className="mt-3 flex justify-end">
+            <Pagination
+              current={page}
+              pageSize={pageSize}
+              total={totalRecords}
+              onChange={handlePageChange}
+              showSizeChanger
+              showTotal={(total) => `Total ${total} records`}
+              pageSizeOptions={["5", "10", "20", "50", "100", "500", "1000"]}
+              responsive
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* ========== MODAL ========== */}
+      <CompanyModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        mode={modalMode}
+        companyData={selectedCompany}
+        onSave={handleSave}
+      />
+
+      {/* ========== VIEW MODAL ========== */}
+      <CompanyViewModal
+        visible={viewVisible}
+        onClose={() => setViewVisible(false)}
+        record={selectedCompany}
+      />
+    </div>
+  );
+};
+
+export default CompanyList;

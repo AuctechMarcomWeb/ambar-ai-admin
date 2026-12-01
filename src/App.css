@@ -1,0 +1,863 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,opsz,wght@0,8..144,100..900;1,8..144,100..900&display=swap");
+@import "tailwindcss";
+
+/* =========================================================
+   GLOBAL FONT
+   ========================================================= */
+
+body,
+a,
+p,
+span,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+input,
+placeholder,
+select,
+option,
+textarea,
+form,
+div,
+label {
+  font-family: sans-serif !important;
+}
+
+.ast-button,
+placeholder,
+label,
+h1,
+h2,
+h3,
+h4,
+h5,
+select,
+textarea,
+.ast-custom-button {
+  font-family: sans-serif !important;
+}
+
+
+/* =========================================================
+   BODY
+   ========================================================= */
+
+body {
+  background-color: #f7f7f7 !important;
+  overflow-x: hidden;
+}
+
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+
+.sidebar-dark {
+  --cui-body-color: rgba(255, 255, 255, 0.87);
+  --cui-body-bg: #1a2a44;
+  --cui-emphasis-color: #fff;
+  --cui-secondary-color: #1a2a44;
+  --cui-secondary-bg: #1a2a44;
+  --cui-tertiary-color: #1a2a44;
+  --cui-tertiary-bg: #1a2a44;
+  --cui-border-color: #1a2a44 !important;
+}
+
+.header.header-sticky {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 93 !important;
+}
+
+.sidebar-fixed,
+.sidebar-narrow-unfoldable,
+.sidebar-overlaid {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 104 !important;
+}
+
+
+/* =========================================================
+   SIDEBAR BACKDROP
+   ========================================================= */
+
+@media (max-width: 991.98px) {
+  .sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--cui-backdrop-bg);
+    z-index: 5 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .sidebar-backdrop-custom {
+    display: block !important;
+  }
+}
+
+
+/* =========================================================
+   MOBILE SIDEBAR
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0;
+    bottom: 0;
+    width: 250px !important;
+    max-width: 85vw;
+    z-index: 9999 !important;
+    transform: translateX(0) !important;
+  }
+
+  .sidebar .simplebar-mask {
+    overflow: visible !important;
+  }
+}
+
+
+/* =========================================================
+   DESKTOP WRAPPER
+   ========================================================= */
+
+@media (min-width: 768px) {
+  .wrapper {
+    padding-left: var(--cui-sidebar-occupy-start, 0);
+    transition: padding-left 0.15s;
+    min-width: 0;
+  }
+}
+
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+
+.sidebar-nav .nav-link.active {
+  color: #ffbb00;
+  background: #051f3e;
+}
+
+.nav-link {
+  font-size: 15px !important;
+}
+
+
+/* =========================================================
+   SIDEBAR CHEVRON
+   ========================================================= */
+
+.sidebar-nav .nav-group-toggle::after {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: inline-block !important;
+  color: #fff !important;
+}
+
+.sidebar-narrow .sidebar-nav .nav-group-toggle::after,
+.sidebar-narrow-unfoldable .sidebar-nav .nav-group-toggle::after {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: inline-block !important;
+}
+
+.sidebar-nav .nav-group-toggle:hover::after {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+
+/* =========================================================
+   CARD
+   ========================================================= */
+
+.card {
+  background: white;
+  border-radius: 10px !important;
+  transition: all 0.3s;
+}
+
+
+/* =========================================================
+   ENROLLMENT TABS
+   ========================================================= */
+
+.enrollment-tabs .ant-tabs-content-holder {
+  border: 1px solid #d9d9d9;
+  padding: 20px;
+  border-radius: 6px;
+}
+
+.enrollment-tabs .ant-tabs-nav {
+  margin-bottom: 0;
+}
+
+.enrollment-tabs .ant-tabs-tab {
+  border-radius: 6px 6px 0 0;
+}
+
+.enrollment-tabs .ant-tabs-tab-active {
+  background: #fff;
+  border-bottom-color: #fff;
+}
+
+
+/* =========================================================
+   FEES TABLE
+   ========================================================= */
+
+.fees-compact-table .ant-table-thead>tr>th {
+  background-color: #f3f4f6;
+}
+
+
+/* =========================================================
+   CRM TABLE
+   ========================================================= */
+
+.crm-table {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.crm-table .ant-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.crm-table .ant-table {
+  min-width: max-content;
+}
+
+.crm-table .ant-table-thead>tr>th {
+  background-color: #1a2a44 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+
+.crm-table .ant-table-thead>tr>th::before {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.crm-table .ant-table-tbody>tr>td {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.crm-table .ant-table-tbody>tr:nth-child(even)>td {
+  background-color: #f5f7fa;
+}
+
+.crm-table .ant-table-tbody>tr:hover>td {
+  background-color: #e8f0fe !important;
+}
+
+
+/* =========================================================
+   GLOBAL ANT DESIGN TABLE
+   ========================================================= */
+
+.ant-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ant-table {
+  width: 100%;
+  max-width: 100%;
+  font-family: sans-serif !important;
+}
+
+
+/* =========================================================
+   TABLE HEADER
+   ========================================================= */
+
+.ant-table-thead>tr>th {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  background-color: #d3d7db !important;
+
+  padding: 8px 10px !important;
+  line-height: 1.2 !important;
+  vertical-align: middle !important;
+
+  /* Important:
+     Header ko break/wrap nahi karna.
+     Mobile par table horizontal scroll karegi.
+  */
+  white-space: nowrap !important;
+
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+
+/* =========================================================
+   TABLE BODY
+   ========================================================= */
+
+.ant-table-tbody>tr>td {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+
+  padding: 8px 10px !important;
+  vertical-align: middle !important;
+}
+
+.ant-table-cell {
+  font-family: sans-serif !important;
+}
+
+
+/* =========================================================
+   TABLE HEADER TITLE
+   ========================================================= */
+
+.ant-table-thead>tr>th .ant-table-column-title {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+
+/* =========================================================
+   TABLE SORT / FILTER ICONS
+   ========================================================= */
+
+.ant-table-thead>tr>th .ant-table-column-sorter,
+.ant-table-thead>tr>th .ant-table-filter-trigger {
+  flex-shrink: 0;
+}
+
+
+/* =========================================================
+   IMPORTANT:
+   DO NOT FORCE TABLE COLUMN WIDTH
+   ========================================================= */
+
+/*
+  Ye rules intentionally nahi hain:
+
+  .ant-table-thead > tr > th {
+    width: auto !important;
+    max-width: fit-content !important;
+  }
+
+  Isse Ant Design table ka natural width calculation
+  break hota hai.
+*/
+
+
+/* =========================================================
+   RESPONSIVE TABLE CONTAINER
+   ========================================================= */
+
+.responsive-table {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table .ant-table-wrapper {
+  width: 100%;
+  min-width: 0;
+}
+
+.responsive-table .ant-table {
+  min-width: max-content;
+}
+
+
+/* =========================================================
+   MOBILE TABLE
+   ========================================================= */
+
+@media (max-width: 767px) {
+  .ant-table {
+    font-size: 12px !important;
+  }
+
+  .ant-table-thead>tr>th {
+    font-size: 11px !important;
+    padding: 7px 8px !important;
+
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+
+  .ant-table-tbody>tr>td {
+    font-size: 12px !important;
+    padding: 7px 8px !important;
+  }
+
+  .responsive-table {
+    overflow-x: auto;
+  }
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 480px) {
+  .ant-table-thead>tr>th {
+    font-size: 10px !important;
+    padding: 6px 7px !important;
+  }
+
+  .ant-table-tbody>tr>td {
+    font-size: 11px !important;
+    padding: 6px 7px !important;
+  }
+
+  .ant-btn {
+    font-size: 12px !important;
+  }
+}
+
+
+/* =========================================================
+   TABLE SCROLLBAR
+   ========================================================= */
+
+.responsive-table::-webkit-scrollbar,
+.crm-table .ant-table-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.responsive-table::-webkit-scrollbar-track,
+.crm-table .ant-table-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.responsive-table::-webkit-scrollbar-thumb,
+.crm-table .ant-table-wrapper::-webkit-scrollbar-thumb {
+  background: #c7c7c7;
+  border-radius: 10px;
+}
+
+
+/* =========================================================
+   TAG
+   ========================================================= */
+
+.ant-tag {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  font-family: sans-serif !important;
+}
+
+
+/* =========================================================
+   FORM
+   ========================================================= */
+
+.ant-form-item .ant-form-item-required {
+  flex-direction: row-reverse;
+}
+
+.ant-form-item .ant-form-item-required::before {
+  margin-left: 4px;
+  margin-right: 0;
+}
+
+
+/* =========================================================
+   NOTIFICATION DRAWER TABS
+   ========================================================= */
+
+.notification-tabs.ant-tabs {
+  width: 100%;
+  min-width: 0;
+}
+
+.notification-tabs .ant-tabs-nav {
+  margin-bottom: 10px !important;
+}
+
+.notification-tabs .ant-tabs-nav-wrap {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.notification-tabs .ant-tabs-nav-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.notification-tabs .ant-tabs-nav-list {
+  gap: 4px;
+}
+
+.notification-tabs .ant-tabs-tab {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding: 6px 8px !important;
+}
+
+.notification-tabs .ant-tabs-tab-btn {
+  min-width: 0;
+}
+
+.notification-tabs .notification-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.notification-tabs .notification-tab-label-text {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.notification-tabs .notification-tab-label-short {
+  display: none;
+}
+
+.notification-tabs .notification-tab-count {
+  color: #fff;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  min-width: 16px;
+  padding: 0 5px;
+  text-align: center;
+}
+
+
+/* =========================================================
+   NOTIFICATION TABS - MOBILE
+   ========================================================= */
+
+@media (max-width: 480px) {
+  .notification-drawer .ant-drawer-header {
+    padding: 12px !important;
+  }
+
+  .notification-drawer .ant-drawer-body {
+    padding: 12px !important;
+  }
+
+  .notification-tabs.ant-tabs {
+    border-radius: 10px !important;
+    padding: 6px 6px 0 !important;
+  }
+
+  .notification-tabs .ant-tabs-tab {
+    padding: 6px !important;
+  }
+
+  .notification-tabs .notification-tab-label {
+    gap: 3px;
+  }
+
+  .notification-tabs .notification-tab-label-text {
+    font-size: 11px;
+  }
+
+  .notification-tabs .notification-tab-label-full {
+    display: none;
+  }
+
+  .notification-tabs .notification-tab-label-short {
+    display: inline;
+  }
+
+  .notification-tabs .notification-tab-count {
+    font-size: 9px;
+    line-height: 14px;
+    min-width: 14px;
+    padding: 0 4px;
+  }
+}
+
+
+/* =========================================================
+   MOBILE MODAL
+   ========================================================= */
+
+@media (max-width: 576px) {
+  .ant-modal {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    margin: 12px auto !important;
+    padding-bottom: 0 !important;
+  }
+
+  .ant-modal-content {
+    border-radius: 10px !important;
+  }
+
+  .ant-modal-body {
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+  }
+}
+
+
+/* =========================================================
+   HIDE SCROLLBAR
+   ========================================================= */
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* =========================================================
+   GENERAL RESPONSIVE HELPERS
+   ========================================================= */
+
+.w-full {
+  max-width: 100%;
+}
+
+img {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+
+/* =========================================================
+   MOBILE BUTTON / INPUT SAFETY
+   ========================================================= */
+
+@media (max-width: 576px) {
+
+  .ant-input,
+  .ant-select,
+  .ant-picker,
+  .ant-input-number {
+    max-width: 100%;
+  }
+
+  .ant-btn {
+    min-height: 32px;
+  }
+}
+
+
+/* =========================================================
+   END
+   ========================================================= */
+
+
+
+
+
+
+/* Receive Payment Table Scrollbar */
+.receive-payment-table-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.receive-payment-table-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.receive-payment-table-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.receive-payment-table-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.receive-payment-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+
+/* Universal Table Scrollbar */
+.custom-table-scrollbar {
+  scrollbar-width: auto;
+  scrollbar-color: #69717a transparent;
+}
+
+.custom-table-scrollbar::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.custom-table-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-table-scrollbar::-webkit-scrollbar-thumb {
+  background: #69717a;
+  border-radius: 10px;
+}
+
+.custom-table-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #69717a;
+}
+
+
+
+
+.paid-advanced-row > td {
+  background: #fff7e6 !important;
+  transition: all 0.2s ease;
+}
+
+.paid-advanced-row:hover > td {
+  background: #ffe7ba !important;
+}
+
+/* Paid/Advanced text indicator */
+.paid-advanced-row::after {
+  content: "";
+}
+
+
+
+
+/* AMBER AI Dashboard Scrollbars */
+.am .am-flow,
+.am .am-list,
+.am .ant-segmented,
+.am .ant-table-content,
+.am .ant-table-body {
+  scrollbar-width: thin !important;
+  scrollbar-color: #cbd5e1 transparent !important;
+}
+
+.am .am-flow::-webkit-scrollbar,
+.am .am-list::-webkit-scrollbar,
+.am .ant-segmented::-webkit-scrollbar,
+.am .ant-table-content::-webkit-scrollbar,
+.am .ant-table-body::-webkit-scrollbar {
+  width: 4px !important;
+  height: 4px !important;
+}
+
+.am .am-flow::-webkit-scrollbar-thumb,
+.am .am-list::-webkit-scrollbar-thumb,
+.am .ant-segmented::-webkit-scrollbar-thumb,
+.am .ant-table-content::-webkit-scrollbar-thumb,
+.am .ant-table-body::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+
+
+
+
+
+/* =========================================
+   GLOBAL SLIM SCROLLBAR - ALL SCROLLABLE AREAS
+========================================= */
+
+:root {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Chrome, Edge, Safari */
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Table scrollbars */
+.responsive-table,
+.crm-table .ant-table-wrapper,
+.custom-table-scrollbar,
+.receive-payment-table-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.responsive-table::-webkit-scrollbar,
+.crm-table .ant-table-wrapper::-webkit-scrollbar,
+.custom-table-scrollbar::-webkit-scrollbar,
+.receive-payment-table-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+/* AMBER AI Dashboard */
+.am .am-flow,
+.am .am-list,
+.am .ant-segmented,
+.am .ant-table-content,
+.am .ant-table-body {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.am .am-flow::-webkit-scrollbar,
+.am .am-list::-webkit-scrollbar,
+.am .ant-segmented::-webkit-scrollbar,
+.am .ant-table-content::-webkit-scrollbar,
+.am .ant-table-body::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+/* Smooth mobile scrolling */
+.responsive-table,
+.custom-table-scrollbar,
+.receive-payment-table-scroll {
+  -webkit-overflow-scrolling: touch;
+}

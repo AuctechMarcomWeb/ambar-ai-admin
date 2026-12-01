@@ -1,0 +1,791 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Select, Button, Switch, message, Row, Col, Spin, Collapse } from "antd";
+import {
+  CheckOutlined,
+  FolderOpenOutlined,
+  MenuUnfoldOutlined,
+  SaveOutlined,
+  DownOutlined,
+} from "@ant-design/icons";
+import { DUMMY_USERS } from "./userDummyData";
+
+const { Option } = Select;
+const { Panel } = Collapse;
+
+// Menu modules - same as sidebar (_nav.jsx)
+const MODULES = [
+  {
+    key: "dashboard",
+    label: "Dashboard",
+    items: [
+      { key: "dashboard_main", label: "Dashboard" },
+      { key: "dashboard_admin", label: "Admin Dashboard" },
+    ],
+  },
+  {
+    key: "transport",
+    label: "Transport & Vehicles",
+    items: [
+      { key: "transport_gate_entry", label: "Gate Entry & Exit" },
+      { key: "transport_loading", label: "Loading & Unloading" },
+      { key: "transport_dispatch", label: "Order & Dispatch" },
+      { key: "transport_trip", label: "Trip & Delivery" },
+      { key: "transport_pod", label: "Proof of Delivery" },
+      { key: "transport_vehicle_return", label: "Vehicle Return" },
+      { key: "transport_expenses", label: "Transport Expenses" },
+      { key: "masters_vehicle", label: "Vehicle Master" },
+      { key: "masters_driver", label: "Driver Master" },
+    ],
+  },
+  {
+    key: "work",
+    label: "Work Allocation",
+    items: [
+      { key: "work_tasks", label: "Task Management" },
+      { key: "work_deadline_extensions", label: "Deadline Extensions" },
+      { key: "work_performance_report", label: "Performance Report" },
+    ],
+  },
+  {
+    key: "compliance",
+    label: "Compliance & Expiry",
+    items: [
+      { key: "compliance_documents", label: "Compliance Documents" },
+      { key: "compliance_renewals", label: "Renewal Tracking" },
+      { key: "compliance_reminder_schedule", label: "Reminder Schedule" },
+      { key: "compliance_expiry_report", label: "Expiry Report" },
+    ],
+  },
+  {
+    key: "monitoring",
+    label: "Monitoring & Alerts",
+    items: [
+      { key: "monitoring_alerts", label: "Alert Center" },
+      { key: "monitoring_notification_log", label: "Notification Log" },
+      { key: "masters_notification_rule", label: "Alert & Escalation Rules" },
+    ],
+  },
+  {
+    key: "purchase",
+    label: "Maintenance & Purchase",
+    items: [
+      { key: "purchase_requests", label: "Requests" },
+      { key: "purchase_orders", label: "Quotations & PO" },
+      { key: "purchase_receipts", label: "Receipt & Closure" },
+    ],
+  },
+  {
+    key: "material_outward",
+    label: "Material Outward",
+    items: [
+      { key: "outward_register", label: "Outward Register" },
+      { key: "outward_follow_up", label: "Follow-up" },
+      { key: "outward_returns", label: "Return & Closure" },
+    ],
+  },
+  {
+    key: "ai",
+    label: "AI Assistant",
+    items: [{ key: "ai_assistant", label: "AI Assistant (Directors)" }],
+  },
+  {
+    key: "usermgmt",
+    label: "User Management",
+    items: [
+      { key: "usermgmt_list", label: "User List" },
+      { key: "usermgmt_access", label: "User Access" },
+      { key: "usermgmt_menu", label: "User Menu Access" },
+      { key: "masters_role", label: "Role Master" },
+    ],
+  },
+  {
+    key: "admin_masters",
+    label: "Administration Masters",
+    items: [
+      { key: "masters_company", label: "Company & Facility" },
+      { key: "masters_location", label: "Location Master" },
+      { key: "masters_department", label: "Department Master" },
+      { key: "masters_designation", label: "Designation Master" },
+      { key: "masters_employee", label: "Employee Master" },
+      { key: "masters_party", label: "Customer & Supplier" },
+      { key: "masters_vendor", label: "Vendor & Service Provider" },
+      { key: "masters_transporter", label: "Transporter Master" },
+      { key: "masters_vehicle", label: "Vehicle Master" },
+      { key: "masters_driver", label: "Driver Master" },
+    ],
+  },
+  {
+    key: "operational_masters",
+    label: "Operational Masters",
+    items: [
+      { key: "masters_asset", label: "Machinery & Asset" },
+      { key: "masters_material", label: "Material Master" },
+      { key: "masters_uom", label: "Unit of Measurement" },
+      { key: "masters_expense_category", label: "Expense Category" },
+      { key: "masters_compliance_category", label: "Compliance Doc Category" },
+      { key: "masters_route", label: "Route & Destination" },
+    ],
+  },
+  {
+    key: "workflow_masters",
+    label: "Workflow & Config",
+    items: [
+      { key: "masters_workflow", label: "Workflow & Approval Chain" },
+      { key: "masters_processing_time", label: "Processing Time" },
+      { key: "masters_notification_rule", label: "Notification & Escalation" },
+    ],
+  },
+];
+
+const normalizeRole = (role) =>
+  String(role || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]/g, "");
+
+// Director & System Administrator get full access by default
+const isFullAccessRole = (role) =>
+  ["director", "systemadministrator"].includes(normalizeRole(role));
+
+const buildAllKeys = () => {
+  const keys = {};
+
+  MODULES.forEach((mod) => {
+    keys[mod.key] = false;
+    mod.items.forEach((item) => {
+      keys[item.key] = false;
+      // Handle nested items (like Alerts inside Admin & HR)
+      if (item.items && Array.isArray(item.items)) {
+        item.items.forEach((subItem) => {
+          keys[subItem.key] = false;
+        });
+      }
+    });
+  });
+
+  return keys;
+};
+
+const EMPTY_ACCESS = buildAllKeys();
+
+const buildEnabledAccess = () => {
+  const access = buildAllKeys();
+  Object.keys(access).forEach((key) => {
+    access[key] = true;
+  });
+  return access;
+};
+
+const parseMenuAccess = (menuAccess, role) => {
+  const defaultAccess = isFullAccessRole(role)
+    ? buildEnabledAccess()
+    : buildAllKeys();
+
+  if (!menuAccess) return defaultAccess;
+
+  try {
+    const parsed =
+      typeof menuAccess === "string" ? JSON.parse(menuAccess) : menuAccess;
+
+    if (parsed && typeof parsed === "object" && Object.keys(parsed).length) {
+      return { ...buildAllKeys(), ...parsed };
+    }
+  } catch (error) {
+    console.error("Invalid menuAccess:", error);
+  }
+
+  return defaultAccess;
+};
+
+const mapUser = (user) => ({
+  id: user.id,
+  userId: user.userId || "-",
+  name: user.fullName || user.name || "-",
+  role: user.role || "-",
+  designation: user.designation || "-",
+  department: user.department || "-",
+  loginAccess:
+    String(user.loginAccess || "").toLowerCase() === "enabled"
+      ? "Enabled"
+      : "Disabled",
+  status: user.status || "Inactive",
+  menuAccess: user.menuAccess || "",
+});
+
+const UserMenuAccess = () => {
+  const [users, setUsers] = useState([]);
+  const [selectedUserId, setSelectedUserId] = useState(null);
+  const [accessMap, setAccessMap] = useState({});
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const currentUser = useMemo(
+    () => users.find((user) => user.id === selectedUserId),
+    [selectedUserId, users],
+  );
+
+  const userAccess = accessMap[selectedUserId] || EMPTY_ACCESS;
+  const visibleModules = MODULES;
+
+  // ---------- Load users (dummy data, no API) ----------
+  const fetchUsers = () => {
+    setLoadingUsers(true);
+
+    const mappedUsers = DUMMY_USERS.map(mapUser).filter(
+      (user) => user.loginAccess === "Enabled" && user.status === "Active",
+    );
+    const initialAccess = {};
+
+    mappedUsers.forEach((user) => {
+      initialAccess[user.id] = parseMenuAccess(user.menuAccess, user.role);
+    });
+
+    setUsers(mappedUsers);
+    setAccessMap(initialAccess);
+    setSelectedUserId(mappedUsers.length ? mappedUsers[0].id : null);
+    setLoadingUsers(false);
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const updateUserAccess = (updatedAccess) => {
+    setAccessMap((prev) => ({
+      ...prev,
+      [selectedUserId]: updatedAccess,
+    }));
+  };
+
+  const toggleItem = (key, parentItemKey = null) => {
+    const updated = {
+      ...buildAllKeys(),
+      ...userAccess,
+      [key]: !userAccess[key],
+    };
+
+    // If toggling a nested item, update parent item status
+    if (parentItemKey) {
+      const parentModule = visibleModules.find((mod) =>
+        mod.items.some((item) => item.key === parentItemKey)
+      );
+
+      if (parentModule) {
+        const parentItem = parentModule.items.find(item => item.key === parentItemKey);
+        if (parentItem && parentItem.items) {
+          // Check if all nested items are enabled
+          const allNestedEnabled = parentItem.items.every(
+            (subItem) => updated[subItem.key]
+          );
+          updated[parentItemKey] = allNestedEnabled;
+        }
+      }
+    }
+
+    const parentModule = visibleModules.find((mod) =>
+      mod.items.some((item) => item.key === key || (item.items && item.items.some(sub => sub.key === key)))
+    );
+
+    if (parentModule) {
+      updated[parentModule.key] = parentModule.items.every((item) => {
+        if (item.items) {
+          return item.items.every(subItem => updated[subItem.key]);
+        }
+        return updated[item.key];
+      });
+    }
+
+    updateUserAccess(updated);
+  };
+
+  const toggleModule = (mod) => {
+    const newVal = !isModuleOn(mod);
+    const updated = {
+      ...buildAllKeys(),
+      ...userAccess,
+      [mod.key]: newVal,
+    };
+
+    mod.items.forEach((item) => {
+      updated[item.key] = newVal;
+      // Handle nested items
+      if (item.items && Array.isArray(item.items)) {
+        item.items.forEach((subItem) => {
+          updated[subItem.key] = newVal;
+        });
+      }
+    });
+
+    updateUserAccess(updated);
+  };
+
+  const isModuleOn = (mod) => {
+    if (!mod.items.length) return !!userAccess[mod.key];
+
+    return mod.items.every((item) => {
+      if (item.items && Array.isArray(item.items)) {
+        return item.items.every(subItem => userAccess[subItem.key]);
+      }
+      return userAccess[item.key];
+    });
+  };
+
+  const isModulePartial = (mod) => {
+    const hasAnyEnabled = mod.items.some((item) => {
+      if (item.items && Array.isArray(item.items)) {
+        return item.items.some(subItem => userAccess[subItem.key]);
+      }
+      return userAccess[item.key];
+    });
+
+    return hasAnyEnabled && !isModuleOn(mod);
+  };
+
+  const handleSelectAll = () => {
+    const updated = buildAllKeys();
+
+    visibleModules.forEach((mod) => {
+      updated[mod.key] = true;
+      mod.items.forEach((item) => {
+        updated[item.key] = true;
+        // Handle nested items
+        if (item.items && Array.isArray(item.items)) {
+          item.items.forEach((subItem) => {
+            updated[subItem.key] = true;
+          });
+        }
+      });
+    });
+
+    updateUserAccess(updated);
+  };
+
+  const handleSave = async () => {
+    if (!selectedUserId) {
+      message.warning("Please select a user");
+      return;
+    }
+
+    const normalizedAccess = {
+      ...buildAllKeys(),
+      ...userAccess,
+    };
+
+    visibleModules.forEach((mod) => {
+      normalizedAccess[mod.key] = isModuleOn(mod);
+    });
+
+    // Save locally (dummy, no API)
+    setSaving(true);
+    setAccessMap((prev) => ({
+      ...prev,
+      [selectedUserId]: normalizedAccess,
+    }));
+    message.success("Menu access updated successfully");
+    setSaving(false);
+  };
+  return (
+    <div style={{ padding: "24px", background: "#f0f2f5", minHeight: "100vh" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 20,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <MenuUnfoldOutlined style={{ fontSize: 22, color: "#333" }} />
+          <span style={{ fontSize: 22, fontWeight: 700, color: "#1a1a2e" }}>
+            User Menu Access
+          </span>
+        </div>
+        <Button
+          type="primary"
+          icon={<SaveOutlined />}
+          onClick={handleSave}
+          loading={saving}
+          disabled={!selectedUserId}
+          size="large"
+          style={{
+            background: "#1677ff",
+            borderColor: "#1677ff",
+            borderRadius: 6,
+            fontWeight: 600,
+          }}
+        >
+          Save All Changes
+        </Button>
+      </div>
+
+      <div
+        style={{
+          background: "#fff",
+          borderRadius: 10,
+          padding: "20px 24px",
+          marginBottom: 24,
+          display: "flex",
+          alignItems: "flex-end",
+          gap: 24,
+          flexWrap: "wrap",
+          boxShadow: "0 1px 4px rgba(0,0,0,0.07)",
+        }}
+      >
+        <div style={{ minWidth: 260 }}>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#333",
+              marginBottom: 6,
+            }}
+          >
+            Select User
+          </div>
+          <Select
+            value={selectedUserId}
+            onChange={setSelectedUserId}
+            style={{ width: "100%" }}
+            size="large"
+            showSearch
+            loading={loadingUsers}
+            placeholder="Select user"
+            optionLabelProp="label"
+            filterOption={(input, option) =>
+              String(option?.searchText || "")
+                .toLowerCase()
+                .includes(input.toLowerCase())
+            }
+            notFoundContent={
+              loadingUsers ? <Spin size="small" /> : "No users found"
+            }
+          >
+            {users.map((user) => (
+              <Option
+                key={user.id}
+                value={user.id}
+                label={user.name}
+                searchText={`${user.name} ${user.role} ${user.designation}`}
+              >
+                <div style={{ display: "flex", flexDirection: "column", lineHeight: "1.3", padding: "2px 0" }}>
+                  <span style={{ fontWeight: 600, color: "#000000", fontSize: 13.5 }}>
+                    {user.name}
+                  </span>
+                  <span style={{ fontSize: 11.5, color: "#000000", marginTop: 1 }}>
+                    {user.role}
+                    {user.designation && user.designation !== "-" && (
+                      <span style={{ marginLeft: 6, color: "#6d2e2e" }}>· {user.designation}</span>
+                    )}
+                  </span>
+                </div>
+              </Option>
+            ))}
+          </Select>
+        </div>
+
+        <div style={{ minWidth: 160 }}>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#333",
+              marginBottom: 6,
+            }}
+          >
+            Role
+          </div>
+          <Select
+            value={currentUser?.role || undefined}
+            disabled
+            size="large"
+            style={{ width: "100%" }}
+            placeholder="—"
+          >
+            {currentUser?.role && (
+              <Option value={currentUser.role}>{currentUser.role}</Option>
+            )}
+          </Select>
+        </div>
+
+        <div style={{ minWidth: 160 }}>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#333",
+              marginBottom: 6,
+            }}
+          >
+            Designation
+          </div>
+          <Select
+            value={currentUser?.designation && currentUser.designation !== "-" ? currentUser.designation : undefined}
+            disabled
+            size="large"
+            style={{ width: "100%" }}
+            placeholder="—"
+          >
+            {currentUser?.designation && currentUser.designation !== "-" && (
+              <Option value={currentUser.designation}>{currentUser.designation}</Option>
+            )}
+          </Select>
+        </div>
+
+        <div style={{ minWidth: 160 }}>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#333",
+              marginBottom: 6,
+            }}
+          >
+            Login Access
+          </div>
+          <Select
+            value={currentUser?.loginAccess || undefined}
+            disabled
+            size="large"
+            style={{ width: "100%" }}
+            placeholder="—"
+          >
+            {currentUser?.loginAccess && (
+              <Option value={currentUser.loginAccess}>{currentUser.loginAccess}</Option>
+            )}
+          </Select>
+        </div>
+
+        <div>
+          <Button
+            onClick={handleSelectAll}
+            disabled={!selectedUserId}
+            size="large"
+            icon={<CheckOutlined />}
+            style={{
+              borderColor: "#1890ff",
+              color: "#1890ff",
+              borderRadius: 6,
+              fontWeight: 600,
+              marginTop: 2,
+            }}
+          >
+            Select All
+          </Button>
+        </div>
+      </div>
+
+      {loadingUsers && !users.length ? (
+        <div style={{ padding: "48px 0", textAlign: "center" }}>
+          <Spin size="large" />
+        </div>
+      ) : (
+        <Row gutter={[20, 20]}>
+          {visibleModules.map((mod) => {
+            const parentOn = isModuleOn(mod);
+            const parentPartial = isModulePartial(mod);
+
+            return (
+              <Col xs={24} sm={12} lg={8} key={mod.key}>
+                <div
+                  style={{
+                    background: "#fff",
+                    borderRadius: 10,
+                    padding: "18px 20px",
+                    boxShadow: "0 1px 4px rgba(0,0,0,0.07)",
+                    height: "100%",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: 14,
+                      paddingBottom: 12,
+                      borderBottom: "1px solid #f0f0f0",
+                    }}
+                  >
+                    <div
+                      style={{ display: "flex", alignItems: "center", gap: 8 }}
+                    >
+                      <FolderOpenOutlined
+                        style={{ fontSize: 18, color: "#c89d4a" }}
+                      />
+                      <span
+                        style={{
+                          fontWeight: 700,
+                          fontSize: 15,
+                          color: "#1a1a2e",
+                        }}
+                      >
+                        {mod.label}
+                      </span>
+                    </div>
+                    <Switch
+                      size="small"
+                      checked={parentOn}
+                      disabled={!selectedUserId}
+                      onChange={() => toggleModule(mod)}
+                      style={
+                        parentOn || parentPartial
+                          ? { backgroundColor: "#1890ff" }
+                          : {}
+                      }
+                    />
+                  </div>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 10,
+                    }}
+                  >
+                    {mod.items.map((item) => {
+                      // Check if this item has nested items (like Alerts)
+                      if (item.items && Array.isArray(item.items)) {
+                        const allNestedChecked = item.items.every(subItem => userAccess[subItem.key]);
+                        const someNestedChecked = item.items.some(subItem => userAccess[subItem.key]);
+
+                        return (
+                          <div key={item.key}>
+                            <Collapse
+                              ghost
+                              expandIconPosition="end"
+                              style={{ background: 'transparent' }}
+                            >
+                              <Panel
+                                header={
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      justifyContent: "space-between",
+                                      alignItems: "center",
+                                      paddingRight: 8,
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        fontSize: 13.5,
+                                        color: "#444",
+                                        fontWeight: someNestedChecked ? 600 : 400,
+                                      }}
+                                    >
+                                      {item.label}
+                                    </span>
+                                    <Switch
+                                      size="small"
+                                      checked={allNestedChecked}
+                                      disabled={!selectedUserId}
+                                      onChange={(checked) => {
+                                        const updated = { ...userAccess };
+                                        item.items.forEach(subItem => {
+                                          updated[subItem.key] = checked;
+                                        });
+                                        updated[item.key] = checked;
+                                        updateUserAccess(updated);
+                                      }}
+                                      onClick={(e) => e.stopPropagation()}
+                                      style={
+                                        allNestedChecked || someNestedChecked
+                                          ? { backgroundColor: "#1890ff" }
+                                          : {}
+                                      }
+                                    />
+                                  </div>
+                                }
+                                key={item.key}
+                                style={{
+                                  border: '1px solid #f0f0f0',
+                                  borderRadius: 6,
+                                  marginBottom: 8,
+                                }}
+                              >
+                                <div style={{
+                                  paddingLeft: 16,
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: 8,
+                                }}>
+                                  {item.items.map((subItem) => (
+                                    <div
+                                      key={subItem.key}
+                                      style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <span
+                                        style={{
+                                          fontSize: 13,
+                                          color: "#666",
+                                        }}
+                                      >
+                                        {subItem.label}
+                                      </span>
+                                      <Switch
+                                        size="small"
+                                        checked={!!userAccess[subItem.key]}
+                                        disabled={!selectedUserId}
+                                        onChange={() => toggleItem(subItem.key, item.key)}
+                                        style={
+                                          userAccess[subItem.key]
+                                            ? { backgroundColor: "#1890ff" }
+                                            : {}
+                                        }
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              </Panel>
+                            </Collapse>
+                          </div>
+                        );
+                      }
+
+                      // Regular item without nesting
+                      return (
+                        <div
+                          key={item.key}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: 13.5,
+                              color: "#444",
+                              paddingLeft: 4,
+                            }}
+                          >
+                            {item.label}
+                          </span>
+                          <Switch
+                            size="small"
+                            checked={!!userAccess[item.key]}
+                            disabled={!selectedUserId}
+                            onChange={() => toggleItem(item.key)}
+                            style={
+                              userAccess[item.key]
+                                ? { backgroundColor: "#1890ff" }
+                                : {}
+                            }
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </Col>
+            );
+          })}
+        </Row>
+      )}
+    </div>
+  );
+};
+
+export default UserMenuAccess;
