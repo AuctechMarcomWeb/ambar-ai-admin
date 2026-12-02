@@ -194,7 +194,6 @@ const DriverList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -208,8 +207,6 @@ const DriverList = () => {
       title: "DRIVER ID",
       dataIndex: "driverId",
       key: "driverId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -226,8 +223,6 @@ const DriverList = () => {
       title: "DRIVER NAME",
       dataIndex: "driverName",
       key: "driverName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -244,8 +239,6 @@ const DriverList = () => {
       title: "MOBILE NUMBER",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -257,8 +250,6 @@ const DriverList = () => {
       title: "DRIVING LICENCE NUMBER",
       dataIndex: "drivingLicenceNumber",
       key: "drivingLicenceNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -270,8 +261,6 @@ const DriverList = () => {
       title: "LICENCE EXPIRY DATE",
       dataIndex: "licenceExpiryDate",
       key: "licenceExpiryDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -283,8 +272,6 @@ const DriverList = () => {
       title: "ASSIGNED VEHICLE",
       dataIndex: "assignedVehicle",
       key: "assignedVehicle",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -296,7 +283,6 @@ const DriverList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -318,7 +304,6 @@ const DriverList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -481,7 +466,7 @@ const DriverList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

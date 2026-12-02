@@ -194,7 +194,6 @@ const RouteList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -208,8 +207,6 @@ const RouteList = () => {
       title: "ROUTE ID",
       dataIndex: "routeId",
       key: "routeId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -226,8 +223,6 @@ const RouteList = () => {
       title: "ROUTE NAME",
       dataIndex: "routeName",
       key: "routeName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -244,8 +239,6 @@ const RouteList = () => {
       title: "ROUTE CODE",
       dataIndex: "routeCode",
       key: "routeCode",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -257,8 +250,6 @@ const RouteList = () => {
       title: "ORIGIN LOCATION",
       dataIndex: "originLocation",
       key: "originLocation",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -270,8 +261,6 @@ const RouteList = () => {
       title: "DESTINATION",
       dataIndex: "destination",
       key: "destination",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -283,7 +272,6 @@ const RouteList = () => {
       title: "DISTANCE (KM)",
       dataIndex: "distanceKm",
       key: "distanceKm",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -296,7 +284,6 @@ const RouteList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -318,7 +305,6 @@ const RouteList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -481,7 +467,7 @@ const RouteList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

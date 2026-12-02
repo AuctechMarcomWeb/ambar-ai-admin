@@ -213,7 +213,6 @@ const GoodsReceiptList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -227,8 +226,6 @@ const GoodsReceiptList = () => {
       title: "RECEIPT ID",
       dataIndex: "receiptId",
       key: "receiptId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -245,8 +242,6 @@ const GoodsReceiptList = () => {
       title: "PO ID",
       dataIndex: "poRef",
       key: "poRef",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -263,8 +258,6 @@ const GoodsReceiptList = () => {
       title: "VENDOR",
       dataIndex: "vendor",
       key: "vendor",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -276,8 +269,6 @@ const GoodsReceiptList = () => {
       title: "ACTUAL DELIVERY DATE",
       dataIndex: "actualDeliveryDate",
       key: "actualDeliveryDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -289,7 +280,6 @@ const GoodsReceiptList = () => {
       title: "ORDERED QUANTITY",
       dataIndex: "orderedQuantity",
       key: "orderedQuantity",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -302,7 +292,6 @@ const GoodsReceiptList = () => {
       title: "RECEIVED QUANTITY",
       dataIndex: "receivedQuantity",
       key: "receivedQuantity",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -315,7 +304,6 @@ const GoodsReceiptList = () => {
       title: "REJECTED QUANTITY",
       dataIndex: "rejectedQuantity",
       key: "rejectedQuantity",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -328,7 +316,6 @@ const GoodsReceiptList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -346,7 +333,6 @@ const GoodsReceiptList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -517,7 +503,7 @@ const GoodsReceiptList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

@@ -212,7 +212,6 @@ const VendorList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -226,8 +225,6 @@ const VendorList = () => {
       title: "VENDOR CODE",
       dataIndex: "vendorCode",
       key: "vendorCode",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -244,8 +241,6 @@ const VendorList = () => {
       title: "VENDOR NAME",
       dataIndex: "vendorName",
       key: "vendorName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -262,8 +257,6 @@ const VendorList = () => {
       title: "VENDOR TYPE",
       dataIndex: "vendorType",
       key: "vendorType",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -275,8 +268,6 @@ const VendorList = () => {
       title: "SERVICE CATEGORY",
       dataIndex: "serviceCategory",
       key: "serviceCategory",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -288,8 +279,6 @@ const VendorList = () => {
       title: "MOBILE NUMBER",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -301,7 +290,6 @@ const VendorList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -323,7 +311,6 @@ const VendorList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -492,7 +479,7 @@ const VendorList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1220 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

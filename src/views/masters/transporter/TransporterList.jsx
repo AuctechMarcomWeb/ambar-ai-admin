@@ -209,7 +209,6 @@ const TransporterList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -223,8 +222,6 @@ const TransporterList = () => {
       title: "TRANSPORTER CODE",
       dataIndex: "transporterCode",
       key: "transporterCode",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -241,8 +238,6 @@ const TransporterList = () => {
       title: "TRANSPORTER NAME",
       dataIndex: "transporterName",
       key: "transporterName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -259,8 +254,6 @@ const TransporterList = () => {
       title: "CONTACT PERSON",
       dataIndex: "contactPerson",
       key: "contactPerson",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -272,8 +265,6 @@ const TransporterList = () => {
       title: "MOBILE NUMBER",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -285,8 +276,6 @@ const TransporterList = () => {
       title: "SERVICE AREA",
       dataIndex: "serviceArea",
       key: "serviceArea",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -298,7 +287,6 @@ const TransporterList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -320,7 +308,6 @@ const TransporterList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -488,7 +475,7 @@ const TransporterList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1220 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

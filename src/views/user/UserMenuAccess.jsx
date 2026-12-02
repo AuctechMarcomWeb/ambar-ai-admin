@@ -728,7 +728,6 @@ const UserMenuAccess = () => {
                       style={{
                         width: "100%",
                         borderCollapse: "collapse",
-                        minWidth: 520,
                       }}
                     >
                       <thead>
@@ -755,7 +754,6 @@ const UserMenuAccess = () => {
                                 textTransform: "uppercase",
                                 padding: "6px 4px",
                                 textAlign: "center",
-                                width: action.key === "approve" ? 90 : 62,
                               }}
                             >
                               {action.label}
@@ -769,7 +767,6 @@ const UserMenuAccess = () => {
                               textTransform: "uppercase",
                               padding: "6px 4px",
                               textAlign: "center",
-                              width: 50,
                             }}
                           >
                             All

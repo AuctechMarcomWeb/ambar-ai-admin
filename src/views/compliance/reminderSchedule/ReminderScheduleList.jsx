@@ -218,7 +218,6 @@ const ReminderScheduleList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -232,8 +231,6 @@ const ReminderScheduleList = () => {
       title: "STAGE NAME",
       dataIndex: "stageName",
       key: "stageName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -250,7 +247,6 @@ const ReminderScheduleList = () => {
       title: "APPLIES WITHIN (DAYS BEFORE EXPIRY)",
       dataIndex: "withinDays",
       key: "withinDays",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -263,8 +259,6 @@ const ReminderScheduleList = () => {
       title: "REMINDER FREQUENCY",
       dataIndex: "reminderFrequency",
       key: "reminderFrequency",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -276,8 +270,6 @@ const ReminderScheduleList = () => {
       title: "NOTIFY RESPONSIBLE EMPLOYEE",
       dataIndex: "notifyEmployee",
       key: "notifyEmployee",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -289,8 +281,6 @@ const ReminderScheduleList = () => {
       title: "NOTIFY REPORTING SENIOR",
       dataIndex: "notifySenior",
       key: "notifySenior",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -302,8 +292,6 @@ const ReminderScheduleList = () => {
       title: "NOTIFY DESIGNATED DIRECTORS",
       dataIndex: "notifyDirectors",
       key: "notifyDirectors",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -315,7 +303,6 @@ const ReminderScheduleList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -333,7 +320,6 @@ const ReminderScheduleList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -497,7 +483,7 @@ const ReminderScheduleList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

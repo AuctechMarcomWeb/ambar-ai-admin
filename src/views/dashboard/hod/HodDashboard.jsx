@@ -27,7 +27,17 @@ import {
   Tooltip as ChartTooltip,
 } from "chart.js";
 
-ChartJS.register(BarElement, ArcElement, LineElement, PointElement, Filler, CategoryScale, LinearScale, Legend, ChartTooltip);
+ChartJS.register(
+  BarElement,
+  ArcElement,
+  LineElement,
+  PointElement,
+  Filler,
+  CategoryScale,
+  LinearScale,
+  Legend,
+  ChartTooltip,
+);
 
 // ============================================================
 // UI PIECES (own copy for this dashboard)
@@ -80,8 +90,10 @@ const TONES = {
 
 const PILL_RULES = {
   red: /(delay|overdue|expired|critical|failed|rejected|escalated|missing|high|emergency)/i,
-  green: /(delivered|completed|verified|approved|resolved|active|closed|on track|available|exited|released|accepted|valid|low)/i,
-  amber: /(pending|transit|progress|waiting|expiring|submitted|scheduled|inside|open|assigned|acknowledged|due|medium|loading|upload|retrying|queued|awaiting|urgent)/i,
+  green:
+    /(delivered|completed|verified|approved|resolved|active|closed|on track|available|exited|released|accepted|valid|low)/i,
+  amber:
+    /(pending|transit|progress|waiting|expiring|submitted|scheduled|inside|open|assigned|acknowledged|due|medium|loading|upload|retrying|queued|awaiting|urgent)/i,
 };
 const toneFor = (value) =>
   PILL_RULES.red.test(value)
@@ -116,7 +128,8 @@ const Hero = ({ title, highlight, subtitle, roleLabel, icon }) => (
           {title} {highlight && <span>{highlight}</span>}
         </h1>
         <div className="rd-sub">
-          Amber Packages India Pvt. Ltd. · {dayjs().format("dddd, DD MMMM YYYY")}
+          Amber Packages India Pvt. Ltd. ·{" "}
+          {dayjs().format("dddd, DD MMMM YYYY")}
           {subtitle ? ` · ${subtitle}` : ""}
         </div>
       </div>
@@ -143,10 +156,15 @@ const KpiGrid = ({ kpis }) => {
               onClick={() => k.to && navigate(k.to)}
             >
               <div className="rd-kpi-top">
-                <div className="rd-kpi-icon" style={{ background: t.bg, color: t.fg }}>
+                <div
+                  className="rd-kpi-icon"
+                  style={{ background: t.bg, color: t.fg }}
+                >
                   {k.icon}
                 </div>
-                {k.to && <RightOutlined style={{ color: "#c0c5d0", fontSize: 11 }} />}
+                {k.to && (
+                  <RightOutlined style={{ color: "#c0c5d0", fontSize: 11 }} />
+                )}
               </div>
               <div className="rd-kpi-value" style={{ color: t.fg }}>
                 {k.value}
@@ -161,14 +179,25 @@ const KpiGrid = ({ kpis }) => {
   );
 };
 
-const Panel = ({ title, to, linkText = "View all", span = 6, children, note }) => {
+const Panel = ({
+  title,
+  to,
+  linkText = "View all",
+  span = 6,
+  children,
+  note,
+}) => {
   const navigate = useNavigate();
   return (
     <section className={`rd-panel rd-span-${span}`}>
       <div className="rd-panel-head">
         <span className="rd-panel-title">{title}</span>
         {to && (
-          <button type="button" className="rd-link" onClick={() => navigate(to)}>
+          <button
+            type="button"
+            className="rd-link"
+            onClick={() => navigate(to)}
+          >
             {linkText} <RightOutlined style={{ fontSize: 10 }} />
           </button>
         )}
@@ -195,10 +224,18 @@ const BarList = ({ items }) => (
   <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
     {items.map((item) => {
       const t = TONES[item.tone || "amber"];
-      const pct = item.max ? Math.min(100, Math.round((item.value / item.max) * 100)) : 0;
+      const pct = item.max
+        ? Math.min(100, Math.round((item.value / item.max) * 100))
+        : 0;
       return (
         <div key={item.label}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: 4,
+            }}
+          >
             <span style={{ fontWeight: 600 }}>{item.label}</span>
             <span style={{ color: "#667085" }}>
               {item.display ?? item.value}
@@ -220,7 +257,12 @@ const QuickActions = ({ actions }) => {
   return (
     <div className="rd-actions">
       {actions.map((a) => (
-        <button key={a.label} type="button" className="rd-action" onClick={() => navigate(a.to)}>
+        <button
+          key={a.label}
+          type="button"
+          className="rd-action"
+          onClick={() => navigate(a.to)}
+        >
           <span style={{ color: "#d97706", fontSize: 16 }}>{a.icon}</span>
           {a.label}
         </button>
@@ -244,7 +286,10 @@ const baseOptions = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
-    legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, padding: 14 } },
+    legend: {
+      position: "bottom",
+      labels: { usePointStyle: true, boxWidth: 8, padding: 14 },
+    },
     tooltip: { backgroundColor: "#141821", padding: 10, cornerRadius: 8 },
   },
 };
@@ -253,7 +298,12 @@ const axisOptions = (stacked = false) => ({
   ...baseOptions,
   scales: {
     x: { stacked, grid: { display: false }, ticks: { color: "#667085" } },
-    y: { stacked, beginAtZero: true, grid: { color: "#f1f2f5" }, ticks: { color: "#667085", precision: 0 } },
+    y: {
+      stacked,
+      beginAtZero: true,
+      grid: { color: "#f1f2f5" },
+      ticks: { color: "#667085", precision: 0 },
+    },
   },
 });
 
@@ -267,75 +317,244 @@ const ChartBox = ({ children, height = 250 }) => (
 
 // ========== DUMMY DATA (Department: Production & Maintenance) ==========
 const TEAM_TASKS = [
-  { id: "TSK-0003", title: "Repair corrugation roller", owner: "Karan Mehta", deadline: "2026-11-25", status: "Closed" },
-  { id: "TSK-0006", title: "Machine PM checklist - Unit 1", owner: "Pooja Mishra", deadline: "2026-12-02", status: "In Progress" },
-  { id: "TSK-0007", title: "Ink stock reconciliation", owner: "Pooja Mishra", deadline: "2026-11-29", status: "Overdue" },
-  { id: "TSK-0008", title: "Boiler inspection documents", owner: "Karan Mehta", deadline: "2026-12-10", status: "Pending" },
+  {
+    id: "TSK-0003",
+    title: "Repair corrugation roller",
+    owner: "Karan Mehta",
+    deadline: "2026-11-25",
+    status: "Closed",
+  },
+  {
+    id: "TSK-0006",
+    title: "Machine PM checklist - Unit 1",
+    owner: "Pooja Mishra",
+    deadline: "2026-12-02",
+    status: "In Progress",
+  },
+  {
+    id: "TSK-0007",
+    title: "Ink stock reconciliation",
+    owner: "Pooja Mishra",
+    deadline: "2026-11-29",
+    status: "Overdue",
+  },
+  {
+    id: "TSK-0008",
+    title: "Boiler inspection documents",
+    owner: "Karan Mehta",
+    deadline: "2026-12-10",
+    status: "Pending",
+  },
 ];
 
 const APPROVALS = [
-  { id: "PRQ-0002", type: "Technical Verification", detail: "Printing ink Cyan 20 LTR", by: "Pooja Mishra", status: "Pending" },
-  { id: "TSK-0004", type: "Task Verification", detail: "Collect missing POD", by: "Amit Kumar", status: "Submitted" },
-  { id: "DER-0004", type: "Deadline Extension", detail: "TSK-0007 → 05 Dec", by: "Pooja Mishra", status: "Pending" },
+  {
+    id: "PRQ-0002",
+    type: "Technical Verification",
+    detail: "Printing ink Cyan 20 LTR",
+    by: "Pooja Mishra",
+    status: "Pending",
+  },
+  {
+    id: "TSK-0004",
+    type: "Task Verification",
+    detail: "Collect missing POD",
+    by: "Amit Kumar",
+    status: "Submitted",
+  },
+  {
+    id: "DER-0004",
+    type: "Deadline Extension",
+    detail: "TSK-0007 → 05 Dec",
+    by: "Pooja Mishra",
+    status: "Pending",
+  },
 ];
 
 const MAINTENANCE = [
-  { id: "PRQ-0003", item: "DG annual service", asset: "DG-01", urgency: "Emergency", stage: "Emergency Approved" },
-  { id: "PRQ-0002", item: "Printing ink Cyan 20 LTR", asset: "PRN-02", urgency: "Normal", stage: "Stock Checked" },
-  { id: "PRQ-0001", item: "Roller re-grinding", asset: "CRG-01", urgency: "Urgent", stage: "Approved" },
+  {
+    id: "PRQ-0003",
+    item: "DG annual service",
+    asset: "DG-01",
+    urgency: "Emergency",
+    stage: "Emergency Approved",
+  },
+  {
+    id: "PRQ-0002",
+    item: "Printing ink Cyan 20 LTR",
+    asset: "PRN-02",
+    urgency: "Normal",
+    stage: "Stock Checked",
+  },
+  {
+    id: "PRQ-0001",
+    item: "Roller re-grinding",
+    asset: "CRG-01",
+    urgency: "Urgent",
+    stage: "Approved",
+  },
 ];
 
 const TEAM = [
-  { label: "Pooja Mishra", value: 82, max: 100, tone: "green", suffix: "% on time" },
-  { label: "Karan Mehta", value: 48, max: 100, tone: "red", suffix: "% on time" },
-  { label: "Vikas Gupta", value: 95, max: 100, tone: "green", suffix: "% on time" },
+  {
+    label: "Pooja Mishra",
+    value: 82,
+    max: 100,
+    tone: "green",
+    suffix: "% on time",
+  },
+  {
+    label: "Karan Mehta",
+    value: 48,
+    max: 100,
+    tone: "red",
+    suffix: "% on time",
+  },
+  {
+    label: "Vikas Gupta",
+    value: 95,
+    max: 100,
+    tone: "green",
+    suffix: "% on time",
+  },
 ];
-
 
 // ========== CHART DATA ==========
 const TEAM_STATUS = {
   labels: ["Pooja Mishra", "Karan Mehta", "Vikas Gupta"],
   datasets: [
-    { label: "Completed", data: [9, 6, 17], backgroundColor: CHART_COLORS.green, borderRadius: 6 },
-    { label: "In Progress", data: [2, 1, 1], backgroundColor: CHART_COLORS.blue, borderRadius: 6 },
-    { label: "Overdue", data: [1, 3, 0], backgroundColor: CHART_COLORS.red, borderRadius: 6 },
+    {
+      label: "Completed",
+      data: [9, 6, 17],
+      backgroundColor: CHART_COLORS.green,
+      borderRadius: 6,
+    },
+    {
+      label: "In Progress",
+      data: [2, 1, 1],
+      backgroundColor: CHART_COLORS.blue,
+      borderRadius: 6,
+    },
+    {
+      label: "Overdue",
+      data: [1, 3, 0],
+      backgroundColor: CHART_COLORS.red,
+      borderRadius: 6,
+    },
   ],
 };
 
 const REQUEST_STAGE = {
   labels: ["Raised", "Stock Checked", "Verification", "Approved", "Emergency"],
-  datasets: [{ data: [1, 1, 1, 2, 1], backgroundColor: [CHART_COLORS.slate, CHART_COLORS.blue, CHART_COLORS.amber, CHART_COLORS.green, CHART_COLORS.red], borderWidth: 0 }],
+  datasets: [
+    {
+      data: [1, 1, 1, 2, 1],
+      backgroundColor: [
+        CHART_COLORS.slate,
+        CHART_COLORS.blue,
+        CHART_COLORS.amber,
+        CHART_COLORS.green,
+        CHART_COLORS.red,
+      ],
+      borderWidth: 0,
+    },
+  ],
 };
 
 const ON_TIME_TREND = {
   labels: ["Wk 44", "Wk 45", "Wk 46", "Wk 47", "Wk 48"],
-  datasets: [{ label: "Team on-time %", data: [68, 72, 70, 78, 75], borderColor: CHART_COLORS.amber, backgroundColor: "rgba(245,158,11,.15)", fill: true, tension: 0.4 }],
+  datasets: [
+    {
+      label: "Team on-time %",
+      data: [68, 72, 70, 78, 75],
+      borderColor: CHART_COLORS.amber,
+      backgroundColor: "rgba(245,158,11,.15)",
+      fill: true,
+      tension: 0.4,
+    },
+  ],
 };
 
 const HodDashboard = () => (
   <DashShell>
-    <Hero title="Department" highlight="Head" subtitle="Production & Maintenance · Unit 1" roleLabel="HOD / Reporting Senior" icon={<ApartmentOutlined />} />
+    <Hero
+      title="Department"
+      highlight="Head"
+      subtitle="Production & Maintenance · Unit 1"
+      roleLabel="HOD / Reporting Senior"
+      icon={<ApartmentOutlined />}
+    />
 
     <KpiGrid
       kpis={[
-        { label: "Team Open Tasks", value: 7, hint: "Pending + in progress", icon: <CheckSquareOutlined />, tone: "blue", to: "/work/tasks" },
-        { label: "Team Overdue", value: 3, hint: "Needs follow-up", icon: <ClockCircleOutlined />, tone: "red", to: "/work/tasks" },
-        { label: "Awaiting My Verification", value: APPROVALS.length, hint: "Tasks, requests, extensions", icon: <AuditOutlined />, tone: "amber", to: "/purchase/requests" },
-        { label: "Open Maintenance Requests", value: 2, hint: "1 emergency", icon: <ToolOutlined />, tone: "purple", to: "/purchase/requests" },
-        { label: "Extension Requests", value: 1, hint: "Pending decision", icon: <FieldTimeOutlined />, tone: "amber", to: "/work/deadline-extensions" },
-        { label: "Team On-Time Rate", value: "75%", hint: "This month", icon: <RiseOutlined />, tone: "green", to: "/work/performance-report" },
+        {
+          label: "Team Open Tasks",
+          value: 7,
+          hint: "Pending + in progress",
+          icon: <CheckSquareOutlined />,
+          tone: "blue",
+          to: "/work/tasks",
+        },
+        {
+          label: "Team Overdue",
+          value: 3,
+          hint: "Needs follow-up",
+          icon: <ClockCircleOutlined />,
+          tone: "red",
+          to: "/work/tasks",
+        },
+        {
+          label: "Awaiting My Verification",
+          value: APPROVALS.length,
+          hint: "Tasks, requests, extensions",
+          icon: <AuditOutlined />,
+          tone: "amber",
+          to: "/purchase/requests",
+        },
+        {
+          label: "Open Maintenance Requests",
+          value: 2,
+          hint: "1 emergency",
+          icon: <ToolOutlined />,
+          tone: "purple",
+          to: "/purchase/requests",
+        },
+        {
+          label: "Extension Requests",
+          value: 1,
+          hint: "Pending decision",
+          icon: <FieldTimeOutlined />,
+          tone: "amber",
+          to: "/work/deadline-extensions",
+        },
+        {
+          label: "Team On-Time Rate",
+          value: "75%",
+          hint: "This month",
+          icon: <RiseOutlined />,
+          tone: "green",
+          to: "/work/performance-report",
+        },
       ]}
     />
 
     <div className="rd-grid">
-      <Panel title="Awaiting My Verification / Approval" to="/purchase/requests" span={6}>
+      <Panel
+        title="Awaiting My Verification / Approval"
+        to="/purchase/requests"
+        span={6}
+      >
         <MiniTable
           rows={APPROVALS}
           columns={[
             { title: "Type", dataIndex: "type" },
             { title: "Detail", dataIndex: "detail" },
             { title: "By", dataIndex: "by" },
-            { title: "Status", dataIndex: "status", render: (v) => <Pill value={v} /> },
+            {
+              title: "Status",
+              dataIndex: "status",
+              render: (v) => <Pill value={v} />,
+            },
           ]}
         />
       </Panel>
@@ -347,25 +566,57 @@ const HodDashboard = () => (
             { title: "Task", dataIndex: "title" },
             { title: "Owner", dataIndex: "owner" },
             { title: "Deadline", dataIndex: "deadline" },
-            { title: "Status", dataIndex: "status", render: (v) => <Pill value={v} /> },
+            {
+              title: "Status",
+              dataIndex: "status",
+              render: (v) => <Pill value={v} />,
+            },
           ]}
         />
       </Panel>
 
-      <Panel title="Maintenance & Purchase Requests" to="/purchase/requests" span={7}>
+      <Panel
+        title="Maintenance & Purchase Requests"
+        to="/purchase/requests"
+        span={7}
+      >
         <MiniTable
           rows={MAINTENANCE}
           columns={[
             { title: "Request", dataIndex: "id" },
             { title: "Item", dataIndex: "item" },
             { title: "Asset", dataIndex: "asset" },
-            { title: "Urgency", dataIndex: "urgency", render: (v) => <Pill value={v} tone={v === "Emergency" ? "red" : v === "Urgent" ? "amber" : "slate"} /> },
-            { title: "Stage", dataIndex: "stage", render: (v) => <Pill value={v} /> },
+            {
+              title: "Urgency",
+              dataIndex: "urgency",
+              render: (v) => (
+                <Pill
+                  value={v}
+                  tone={
+                    v === "Emergency"
+                      ? "red"
+                      : v === "Urgent"
+                        ? "amber"
+                        : "slate"
+                  }
+                />
+              ),
+            },
+            {
+              title: "Stage",
+              dataIndex: "stage",
+              render: (v) => <Pill value={v} />,
+            },
           ]}
         />
       </Panel>
 
-      <Panel title="Team Performance" to="/work/performance-report" span={5} note="Subject to human review - no automatic action.">
+      <Panel
+        title="Team Performance"
+        to="/work/performance-report"
+        span={5}
+        note="Subject to human review - no automatic action."
+      >
         <BarList items={TEAM} />
       </Panel>
 
@@ -391,9 +642,21 @@ const HodDashboard = () => (
         <QuickActions
           actions={[
             { label: "Assign Task", icon: <PlusOutlined />, to: "/work/tasks" },
-            { label: "Verify Requests", icon: <AuditOutlined />, to: "/purchase/requests" },
-            { label: "Extension Requests", icon: <FieldTimeOutlined />, to: "/work/deadline-extensions" },
-            { label: "Performance Report", icon: <RiseOutlined />, to: "/work/performance-report" },
+            {
+              label: "Verify Requests",
+              icon: <AuditOutlined />,
+              to: "/purchase/requests",
+            },
+            {
+              label: "Extension Requests",
+              icon: <FieldTimeOutlined />,
+              to: "/work/deadline-extensions",
+            },
+            {
+              label: "Performance Report",
+              icon: <RiseOutlined />,
+              to: "/work/performance-report",
+            },
           ]}
         />
       </Panel>

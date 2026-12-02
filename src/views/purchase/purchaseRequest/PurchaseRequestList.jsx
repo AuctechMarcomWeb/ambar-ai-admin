@@ -236,7 +236,6 @@ const PurchaseRequestList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -250,8 +249,6 @@ const PurchaseRequestList = () => {
       title: "REQUEST ID",
       dataIndex: "requestId",
       key: "requestId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -268,8 +265,6 @@ const PurchaseRequestList = () => {
       title: "REQUEST TYPE",
       dataIndex: "requestType",
       key: "requestType",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -286,8 +281,6 @@ const PurchaseRequestList = () => {
       title: "ITEM / SPECIFICATION",
       dataIndex: "itemSpecification",
       key: "itemSpecification",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -299,8 +292,6 @@ const PurchaseRequestList = () => {
       title: "DEPARTMENT",
       dataIndex: "department",
       key: "department",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -312,8 +303,6 @@ const PurchaseRequestList = () => {
       title: "URGENCY",
       dataIndex: "urgency",
       key: "urgency",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -325,8 +314,6 @@ const PurchaseRequestList = () => {
       title: "REQUIRED DATE",
       dataIndex: "requiredDate",
       key: "requiredDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -338,7 +325,6 @@ const PurchaseRequestList = () => {
       title: "STAGE",
       dataIndex: "stage",
       key: "stage",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -356,7 +342,6 @@ const PurchaseRequestList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -533,7 +518,7 @@ const PurchaseRequestList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

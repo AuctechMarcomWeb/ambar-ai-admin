@@ -232,7 +232,6 @@ const OutwardRegisterList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -246,8 +245,6 @@ const OutwardRegisterList = () => {
       title: "TRACKING ID",
       dataIndex: "trackingId",
       key: "trackingId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -264,8 +261,6 @@ const OutwardRegisterList = () => {
       title: "MATERIAL / PART NAME",
       dataIndex: "materialName",
       key: "materialName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -282,7 +277,6 @@ const OutwardRegisterList = () => {
       title: "QUANTITY",
       dataIndex: "quantity",
       key: "quantity",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -295,8 +289,6 @@ const OutwardRegisterList = () => {
       title: "PURPOSE",
       dataIndex: "purpose",
       key: "purpose",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -308,8 +300,6 @@ const OutwardRegisterList = () => {
       title: "VENDOR / SERVICE PROVIDER",
       dataIndex: "vendor",
       key: "vendor",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -321,8 +311,6 @@ const OutwardRegisterList = () => {
       title: "OUTWARD DATE",
       dataIndex: "outwardDate",
       key: "outwardDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -334,8 +322,6 @@ const OutwardRegisterList = () => {
       title: "EXPECTED RETURN DATE",
       dataIndex: "expectedReturnDate",
       key: "expectedReturnDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -347,7 +333,6 @@ const OutwardRegisterList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -365,7 +350,6 @@ const OutwardRegisterList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -540,7 +524,7 @@ const OutwardRegisterList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

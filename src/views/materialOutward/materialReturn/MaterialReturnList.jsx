@@ -209,7 +209,6 @@ const MaterialReturnList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -223,8 +222,6 @@ const MaterialReturnList = () => {
       title: "RETURN ID",
       dataIndex: "returnId",
       key: "returnId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -241,8 +238,6 @@ const MaterialReturnList = () => {
       title: "OUTWARD TRACKING ID",
       dataIndex: "outwardRef",
       key: "outwardRef",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -259,8 +254,6 @@ const MaterialReturnList = () => {
       title: "ACTUAL RETURN DATE",
       dataIndex: "actualReturnDate",
       key: "actualReturnDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -272,7 +265,6 @@ const MaterialReturnList = () => {
       title: "SENT QUANTITY",
       dataIndex: "sentQuantity",
       key: "sentQuantity",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -285,7 +277,6 @@ const MaterialReturnList = () => {
       title: "RETURNED QUANTITY",
       dataIndex: "returnedQuantity",
       key: "returnedQuantity",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -298,8 +289,6 @@ const MaterialReturnList = () => {
       title: "CONDITION",
       dataIndex: "condition",
       key: "condition",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -311,8 +300,6 @@ const MaterialReturnList = () => {
       title: "QUANTITY RECONCILED",
       dataIndex: "quantityReconciled",
       key: "quantityReconciled",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -324,7 +311,6 @@ const MaterialReturnList = () => {
       title: "INSPECTION RESULT",
       dataIndex: "inspectionResult",
       key: "inspectionResult",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -342,7 +328,6 @@ const MaterialReturnList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -508,7 +493,7 @@ const MaterialReturnList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

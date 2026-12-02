@@ -227,7 +227,6 @@ const CompanyAssetAlerts = () => {
     {
       title: "Sr No",
       key: "index",
-      width: 70,
       align: "center",
       render: (_, __, index) => (page - 1) * pageSize + index + 1,
     },
@@ -235,7 +234,6 @@ const CompanyAssetAlerts = () => {
       title: "DOCUMENT NAME",
       dataIndex: "documentName",
       key: "documentName",
-      width: 220,
       render: (text) => (
         <Tooltip title={text}>
           <div className="flex items-center gap-2">
@@ -249,14 +247,12 @@ const CompanyAssetAlerts = () => {
       title: "ASSET TYPE",
       dataIndex: "assetType",
       key: "assetType",
-      width: 150,
       render: renderTextCell,
     },
     {
       title: "COMPANY NAME",
       dataIndex: "companyName",
       key: "companyName",
-      width: 200,
       render: (text) => (
         <Tooltip title={text}>
           <div className="flex items-center gap-2">
@@ -270,7 +266,6 @@ const CompanyAssetAlerts = () => {
       title: "ASSET CODE",
       dataIndex: "assetCode",
       key: "assetCode",
-      width: 140,
       render: (text) => (
         <Tooltip title={text}>
           <span className="font-mono text-sm font-semibold text-gray-600">
@@ -283,14 +278,12 @@ const CompanyAssetAlerts = () => {
       title: "EXPIRY DATE",
       dataIndex: "expiryDate",
       key: "expiryDate",
-      width: 130,
       render: renderDateCell,
     },
     {
       title: "DAYS REMAINING",
       dataIndex: "daysRemaining",
       key: "daysRemaining",
-      width: 160,
       align: "center",
       render: (text, record) => {
         let colors;
@@ -317,7 +310,6 @@ const CompanyAssetAlerts = () => {
       title: "STATUS",
       dataIndex: "alertType",
       key: "alertType",
-      width: 120,
       align: "center",
       render: (status, record) => {
         let colors;

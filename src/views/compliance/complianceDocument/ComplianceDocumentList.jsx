@@ -252,7 +252,6 @@ const ComplianceDocumentList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -266,8 +265,6 @@ const ComplianceDocumentList = () => {
       title: "DOCUMENT ID",
       dataIndex: "documentId",
       key: "documentId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -284,8 +281,6 @@ const ComplianceDocumentList = () => {
       title: "DOCUMENT NAME",
       dataIndex: "documentName",
       key: "documentName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -302,8 +297,6 @@ const ComplianceDocumentList = () => {
       title: "CATEGORY",
       dataIndex: "category",
       key: "category",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -315,8 +308,6 @@ const ComplianceDocumentList = () => {
       title: "RELATED RECORD",
       dataIndex: "relatedRecord",
       key: "relatedRecord",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -328,8 +319,6 @@ const ComplianceDocumentList = () => {
       title: "EXPIRY / DUE DATE",
       dataIndex: "expiryDate",
       key: "expiryDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -341,8 +330,6 @@ const ComplianceDocumentList = () => {
       title: "REMAINING VALIDITY (DAYS)",
       dataIndex: "remainingValidity",
       key: "remainingValidity",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -354,8 +341,6 @@ const ComplianceDocumentList = () => {
       title: "RESPONSIBLE EMPLOYEE",
       dataIndex: "responsibleEmployee",
       key: "responsibleEmployee",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -367,7 +352,6 @@ const ComplianceDocumentList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -385,7 +369,6 @@ const ComplianceDocumentList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -556,7 +539,7 @@ const ComplianceDocumentList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

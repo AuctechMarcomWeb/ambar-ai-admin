@@ -202,7 +202,6 @@ const UomList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -216,8 +215,6 @@ const UomList = () => {
       title: "UNIT NAME",
       dataIndex: "unitName",
       key: "unitName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -234,8 +231,6 @@ const UomList = () => {
       title: "UNIT CODE",
       dataIndex: "unitCode",
       key: "unitCode",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -247,8 +242,6 @@ const UomList = () => {
       title: "UNIT TYPE",
       dataIndex: "unitType",
       key: "unitType",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -260,8 +253,6 @@ const UomList = () => {
       title: "DESCRIPTION",
       dataIndex: "description",
       key: "description",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -273,7 +264,6 @@ const UomList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -295,7 +285,6 @@ const UomList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -453,7 +442,7 @@ const UomList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1050 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

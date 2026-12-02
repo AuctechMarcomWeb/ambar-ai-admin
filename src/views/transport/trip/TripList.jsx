@@ -226,7 +226,6 @@ const TripList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -240,8 +239,6 @@ const TripList = () => {
       title: "TRIP ID",
       dataIndex: "tripId",
       key: "tripId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -258,8 +255,6 @@ const TripList = () => {
       title: "DISPATCH ID",
       dataIndex: "dispatchRef",
       key: "dispatchRef",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -276,8 +271,6 @@ const TripList = () => {
       title: "VEHICLE",
       dataIndex: "vehicleNumber",
       key: "vehicleNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -289,8 +282,6 @@ const TripList = () => {
       title: "DRIVER",
       dataIndex: "driverName",
       key: "driverName",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -302,8 +293,6 @@ const TripList = () => {
       title: "CUSTOMER",
       dataIndex: "customer",
       key: "customer",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -315,8 +304,6 @@ const TripList = () => {
       title: "EXPECTED DELIVERY TIME",
       dataIndex: "expectedDeliveryTime",
       key: "expectedDeliveryTime",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -328,8 +315,6 @@ const TripList = () => {
       title: "LAST STATUS UPDATE",
       dataIndex: "lastStatusUpdate",
       key: "lastStatusUpdate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -341,7 +326,6 @@ const TripList = () => {
       title: "TRIP STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -359,7 +343,6 @@ const TripList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -535,7 +518,7 @@ const TripList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

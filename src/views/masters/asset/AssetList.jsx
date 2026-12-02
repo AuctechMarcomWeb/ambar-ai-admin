@@ -221,7 +221,6 @@ const AssetList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -235,8 +234,6 @@ const AssetList = () => {
       title: "ASSET ID",
       dataIndex: "assetId",
       key: "assetId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -253,8 +250,6 @@ const AssetList = () => {
       title: "ASSET NAME",
       dataIndex: "assetName",
       key: "assetName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -271,8 +266,6 @@ const AssetList = () => {
       title: "ASSET CODE",
       dataIndex: "assetCode",
       key: "assetCode",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -284,8 +277,6 @@ const AssetList = () => {
       title: "ASSET CATEGORY",
       dataIndex: "assetCategory",
       key: "assetCategory",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -297,8 +288,6 @@ const AssetList = () => {
       title: "FACILITY",
       dataIndex: "facility",
       key: "facility",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -310,8 +299,6 @@ const AssetList = () => {
       title: "NEXT MAINTENANCE DATE",
       dataIndex: "nextMaintenanceDate",
       key: "nextMaintenanceDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -323,7 +310,6 @@ const AssetList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -345,7 +331,6 @@ const AssetList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -518,7 +503,7 @@ const AssetList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

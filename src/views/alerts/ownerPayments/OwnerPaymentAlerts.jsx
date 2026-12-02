@@ -243,7 +243,6 @@ const OwnerPaymentAlerts = () => {
     {
       title: "Sr No",
       key: "index",
-      width: 70,
       align: "center",
       render: (_, __, index) => (page - 1) * pageSize + index + 1,
     },
@@ -251,7 +250,6 @@ const OwnerPaymentAlerts = () => {
       title: "OWNER NAME",
       dataIndex: "ownerName",
       key: "ownerName",
-      width: 200,
       render: (text) => (
         <Tooltip title={text}>
           <div className="flex items-center gap-2">
@@ -265,7 +263,6 @@ const OwnerPaymentAlerts = () => {
       title: "CAMP NAME",
       dataIndex: "campName",
       key: "campName",
-      width: 180,
       render: (text) => (
         <Tooltip title={text}>
           <div className="flex items-center gap-2">
@@ -279,7 +276,6 @@ const OwnerPaymentAlerts = () => {
       title: "INSTALLMENT NO",
       dataIndex: "installmentNo",
       key: "installmentNo",
-      width: 140,
       align: "center",
       render: (text) => (
         <Tooltip title={`Installment #${text}`}>
@@ -293,14 +289,12 @@ const OwnerPaymentAlerts = () => {
       title: "DUE DATE",
       dataIndex: "dueDate",
       key: "dueDate",
-      width: 130,
       render: renderDateCell,
     },
     {
       title: "DAYS UNTIL DUE",
       dataIndex: "daysUntilDue",
       key: "daysUntilDue",
-      width: 150,
       align: "center",
       render: (text) => {
         let colors;
@@ -327,7 +321,6 @@ const OwnerPaymentAlerts = () => {
       title: "BALANCE AMOUNT",
       dataIndex: "balanceAmount",
       key: "balanceAmount",
-      width: 150,
       align: "right",
       render: (text) => (
         <Tooltip title={formatCurrency(text)}>
@@ -341,7 +334,6 @@ const OwnerPaymentAlerts = () => {
       title: "STATUS",
       dataIndex: "daysUntilDue",
       key: "status",
-      width: 120,
       align: "center",
       render: (text) => {
         let colors;

@@ -224,7 +224,6 @@ const TransportExpenseList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -238,8 +237,6 @@ const TransportExpenseList = () => {
       title: "EXPENSE ID",
       dataIndex: "expenseId",
       key: "expenseId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -256,8 +253,6 @@ const TransportExpenseList = () => {
       title: "EXPENSE DATE",
       dataIndex: "expenseDate",
       key: "expenseDate",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -274,8 +269,6 @@ const TransportExpenseList = () => {
       title: "EXPENSE CATEGORY",
       dataIndex: "expenseCategory",
       key: "expenseCategory",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -287,8 +280,6 @@ const TransportExpenseList = () => {
       title: "VEHICLE",
       dataIndex: "vehicleNumber",
       key: "vehicleNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -300,8 +291,6 @@ const TransportExpenseList = () => {
       title: "BILL / RECEIPT NUMBER",
       dataIndex: "billNumber",
       key: "billNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -313,7 +302,6 @@ const TransportExpenseList = () => {
       title: "ESTIMATED AMOUNT",
       dataIndex: "estimatedAmount",
       key: "estimatedAmount",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -326,7 +314,6 @@ const TransportExpenseList = () => {
       title: "ACTUAL AMOUNT",
       dataIndex: "actualAmount",
       key: "actualAmount",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -339,7 +326,6 @@ const TransportExpenseList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -357,7 +343,6 @@ const TransportExpenseList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -531,7 +516,7 @@ const TransportExpenseList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

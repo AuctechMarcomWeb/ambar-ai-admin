@@ -2202,7 +2202,7 @@ const AdminDashboard = () => {
             columns={toTableColumns("work")}
             dataSource={workRows}
             pagination={false}
-            scroll={{ x: 1000 }}
+            scroll={{ x: "max-content" }}
           />
           {viewAll(`${workTab} report`, "work", workRows)}
         </Card>
@@ -2255,7 +2255,7 @@ const AdminDashboard = () => {
                 columns={toTableColumns(drill.type)}
                 dataSource={drillRows}
                 pagination={{ pageSize: 8, hideOnSinglePage: true }}
-                scroll={{ x: 1000 }}
+                scroll={{ x: "max-content" }}
               />
             </>
           )}

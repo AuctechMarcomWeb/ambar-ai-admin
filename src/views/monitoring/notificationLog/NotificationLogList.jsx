@@ -222,7 +222,6 @@ const NotificationLogList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -236,8 +235,6 @@ const NotificationLogList = () => {
       title: "LOG ID",
       dataIndex: "logId",
       key: "logId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -254,8 +251,6 @@ const NotificationLogList = () => {
       title: "ALERT ID",
       dataIndex: "alertRef",
       key: "alertRef",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -267,8 +262,6 @@ const NotificationLogList = () => {
       title: "RECIPIENT",
       dataIndex: "recipient",
       key: "recipient",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -280,8 +273,6 @@ const NotificationLogList = () => {
       title: "CHANNEL",
       dataIndex: "channel",
       key: "channel",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -293,8 +284,6 @@ const NotificationLogList = () => {
       title: "SENT AT",
       dataIndex: "sentAt",
       key: "sentAt",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -306,7 +295,6 @@ const NotificationLogList = () => {
       title: "RETRY COUNT",
       dataIndex: "retryCount",
       key: "retryCount",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -319,7 +307,6 @@ const NotificationLogList = () => {
       title: "DELIVERY STATUS",
       dataIndex: "deliveryStatus",
       key: "deliveryStatus",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -337,7 +324,6 @@ const NotificationLogList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 80,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -475,7 +461,7 @@ const NotificationLogList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

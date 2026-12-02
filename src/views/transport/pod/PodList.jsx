@@ -224,7 +224,6 @@ const PodList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -238,8 +237,6 @@ const PodList = () => {
       title: "POD ID",
       dataIndex: "podId",
       key: "podId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -256,8 +253,6 @@ const PodList = () => {
       title: "TRIP ID",
       dataIndex: "tripRef",
       key: "tripRef",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -274,8 +269,6 @@ const PodList = () => {
       title: "CUSTOMER",
       dataIndex: "customer",
       key: "customer",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -287,8 +280,6 @@ const PodList = () => {
       title: "RECIPIENT NAME",
       dataIndex: "recipientName",
       key: "recipientName",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -300,8 +291,6 @@ const PodList = () => {
       title: "DELIVERY DATE & TIME",
       dataIndex: "deliveryDateTime",
       key: "deliveryDateTime",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -313,7 +302,6 @@ const PodList = () => {
       title: "SHORTAGE QUANTITY",
       dataIndex: "shortageQuantity",
       key: "shortageQuantity",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -326,7 +314,6 @@ const PodList = () => {
       title: "POD STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -344,7 +331,6 @@ const PodList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -515,7 +501,7 @@ const PodList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

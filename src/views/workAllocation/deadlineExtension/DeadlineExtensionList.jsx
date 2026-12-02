@@ -202,7 +202,6 @@ const DeadlineExtensionList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -216,8 +215,6 @@ const DeadlineExtensionList = () => {
       title: "REQUEST ID",
       dataIndex: "requestId",
       key: "requestId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -234,8 +231,6 @@ const DeadlineExtensionList = () => {
       title: "TASK ID",
       dataIndex: "taskRef",
       key: "taskRef",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -252,8 +247,6 @@ const DeadlineExtensionList = () => {
       title: "REQUESTED BY",
       dataIndex: "requestedBy",
       key: "requestedBy",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -265,8 +258,6 @@ const DeadlineExtensionList = () => {
       title: "ORIGINAL DEADLINE",
       dataIndex: "originalDeadline",
       key: "originalDeadline",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -278,8 +269,6 @@ const DeadlineExtensionList = () => {
       title: "REQUESTED REVISED DEADLINE",
       dataIndex: "revisedDeadline",
       key: "revisedDeadline",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -291,8 +280,6 @@ const DeadlineExtensionList = () => {
       title: "APPROVER",
       dataIndex: "approver",
       key: "approver",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -304,7 +291,6 @@ const DeadlineExtensionList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -322,7 +308,6 @@ const DeadlineExtensionList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -485,7 +470,7 @@ const DeadlineExtensionList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

@@ -249,7 +249,6 @@ const TaskList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -263,8 +262,6 @@ const TaskList = () => {
       title: "TASK ID",
       dataIndex: "taskId",
       key: "taskId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -281,8 +278,6 @@ const TaskList = () => {
       title: "TASK TITLE",
       dataIndex: "title",
       key: "title",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -299,8 +294,6 @@ const TaskList = () => {
       title: "ASSIGNED TO",
       dataIndex: "assignedTo",
       key: "assignedTo",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -312,8 +305,6 @@ const TaskList = () => {
       title: "PRIORITY",
       dataIndex: "priority",
       key: "priority",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -325,8 +316,6 @@ const TaskList = () => {
       title: "DEADLINE",
       dataIndex: "deadline",
       key: "deadline",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -338,8 +327,6 @@ const TaskList = () => {
       title: "LINKED MODULE",
       dataIndex: "linkedModule",
       key: "linkedModule",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -351,7 +338,6 @@ const TaskList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -369,7 +355,6 @@ const TaskList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -543,7 +528,7 @@ const TaskList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

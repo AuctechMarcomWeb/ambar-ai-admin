@@ -223,7 +223,6 @@ const ProcessingTimeList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -237,8 +236,6 @@ const ProcessingTimeList = () => {
       title: "RULE ID",
       dataIndex: "ruleId",
       key: "ruleId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -255,8 +252,6 @@ const ProcessingTimeList = () => {
       title: "RULE NAME",
       dataIndex: "ruleName",
       key: "ruleName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -273,8 +268,6 @@ const ProcessingTimeList = () => {
       title: "ACTIVITY TYPE",
       dataIndex: "activityType",
       key: "activityType",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -286,7 +279,6 @@ const ProcessingTimeList = () => {
       title: "STANDARD DURATION",
       dataIndex: "standardDuration",
       key: "standardDuration",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -299,8 +291,6 @@ const ProcessingTimeList = () => {
       title: "DURATION UNIT",
       dataIndex: "durationUnit",
       key: "durationUnit",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -312,8 +302,6 @@ const ProcessingTimeList = () => {
       title: "FACILITY",
       dataIndex: "facility",
       key: "facility",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -325,7 +313,6 @@ const ProcessingTimeList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -347,7 +334,6 @@ const ProcessingTimeList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -514,7 +500,7 @@ const ProcessingTimeList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

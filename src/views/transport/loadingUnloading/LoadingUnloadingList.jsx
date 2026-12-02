@@ -257,7 +257,6 @@ const LoadingUnloadingList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -271,8 +270,6 @@ const LoadingUnloadingList = () => {
       title: "RECORD ID",
       dataIndex: "recordId",
       key: "recordId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -289,8 +286,6 @@ const LoadingUnloadingList = () => {
       title: "ACTIVITY TYPE",
       dataIndex: "activityType",
       key: "activityType",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -307,8 +302,6 @@ const LoadingUnloadingList = () => {
       title: "VEHICLE NUMBER",
       dataIndex: "vehicleNumber",
       key: "vehicleNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -320,8 +313,6 @@ const LoadingUnloadingList = () => {
       title: "LOADING / UNLOADING LOCATION",
       dataIndex: "bayLocation",
       key: "bayLocation",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -333,8 +324,6 @@ const LoadingUnloadingList = () => {
       title: "RESPONSIBLE EMPLOYEE",
       dataIndex: "responsibleEmployee",
       key: "responsibleEmployee",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -346,8 +335,6 @@ const LoadingUnloadingList = () => {
       title: "WAITING TIME",
       dataIndex: "waitingTime",
       key: "waitingTime",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -359,8 +346,6 @@ const LoadingUnloadingList = () => {
       title: "PROCESSING TIME",
       dataIndex: "processingTime",
       key: "processingTime",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -372,7 +357,6 @@ const LoadingUnloadingList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -390,7 +374,6 @@ const LoadingUnloadingList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -568,7 +551,7 @@ const LoadingUnloadingList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

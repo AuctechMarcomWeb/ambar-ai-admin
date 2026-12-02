@@ -227,7 +227,6 @@ const VehicleReturnList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -241,8 +240,6 @@ const VehicleReturnList = () => {
       title: "RETURN ID",
       dataIndex: "returnId",
       key: "returnId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -259,8 +256,6 @@ const VehicleReturnList = () => {
       title: "TRIP ID",
       dataIndex: "tripRef",
       key: "tripRef",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -277,8 +272,6 @@ const VehicleReturnList = () => {
       title: "VEHICLE",
       dataIndex: "vehicleNumber",
       key: "vehicleNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -290,8 +283,6 @@ const VehicleReturnList = () => {
       title: "EXPECTED RETURN DATE & TIME",
       dataIndex: "expectedReturnTime",
       key: "expectedReturnTime",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -303,8 +294,6 @@ const VehicleReturnList = () => {
       title: "ACTUAL RETURN DATE & TIME",
       dataIndex: "actualReturnTime",
       key: "actualReturnTime",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -316,8 +305,6 @@ const VehicleReturnList = () => {
       title: "RETURN DELAY",
       dataIndex: "returnDelay",
       key: "returnDelay",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -329,7 +316,6 @@ const VehicleReturnList = () => {
       title: "RETURN STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -347,7 +333,6 @@ const VehicleReturnList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -515,7 +500,7 @@ const VehicleReturnList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

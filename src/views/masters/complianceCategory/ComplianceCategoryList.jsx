@@ -251,7 +251,6 @@ const ComplianceCategoryList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -265,8 +264,6 @@ const ComplianceCategoryList = () => {
       title: "CATEGORY ID",
       dataIndex: "categoryId",
       key: "categoryId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -283,8 +280,6 @@ const ComplianceCategoryList = () => {
       title: "CATEGORY NAME",
       dataIndex: "categoryName",
       key: "categoryName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -301,8 +296,6 @@ const ComplianceCategoryList = () => {
       title: "CATEGORY CODE",
       dataIndex: "categoryCode",
       key: "categoryCode",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -314,8 +307,6 @@ const ComplianceCategoryList = () => {
       title: "APPLICABLE TO",
       dataIndex: "applicableTo",
       key: "applicableTo",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -327,7 +318,6 @@ const ComplianceCategoryList = () => {
       title: "DEFAULT REMINDER DAYS",
       dataIndex: "defaultReminderDays",
       key: "defaultReminderDays",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -340,7 +330,6 @@ const ComplianceCategoryList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -362,7 +351,6 @@ const ComplianceCategoryList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -524,7 +512,7 @@ const ComplianceCategoryList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1220 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

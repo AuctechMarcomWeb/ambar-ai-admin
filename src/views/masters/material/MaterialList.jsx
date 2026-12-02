@@ -194,7 +194,6 @@ const MaterialList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -208,8 +207,6 @@ const MaterialList = () => {
       title: "MATERIAL ID",
       dataIndex: "materialId",
       key: "materialId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -226,8 +223,6 @@ const MaterialList = () => {
       title: "MATERIAL CODE",
       dataIndex: "materialCode",
       key: "materialCode",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -244,8 +239,6 @@ const MaterialList = () => {
       title: "MATERIAL NAME",
       dataIndex: "materialName",
       key: "materialName",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -257,8 +250,6 @@ const MaterialList = () => {
       title: "MATERIAL CATEGORY",
       dataIndex: "materialCategory",
       key: "materialCategory",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -270,8 +261,6 @@ const MaterialList = () => {
       title: "DEFAULT UNIT",
       dataIndex: "defaultUnit",
       key: "defaultUnit",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -283,7 +272,6 @@ const MaterialList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -305,7 +293,6 @@ const MaterialList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -468,7 +455,7 @@ const MaterialList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1220 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

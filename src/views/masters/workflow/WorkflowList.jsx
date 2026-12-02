@@ -245,7 +245,6 @@ const WorkflowList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -259,8 +258,6 @@ const WorkflowList = () => {
       title: "WORKFLOW ID",
       dataIndex: "workflowId",
       key: "workflowId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -277,8 +274,6 @@ const WorkflowList = () => {
       title: "WORKFLOW NAME",
       dataIndex: "workflowName",
       key: "workflowName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -295,8 +290,6 @@ const WorkflowList = () => {
       title: "MODULE",
       dataIndex: "module",
       key: "module",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -308,7 +301,6 @@ const WorkflowList = () => {
       title: "APPROVAL LEVEL",
       dataIndex: "approvalLevel",
       key: "approvalLevel",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -321,8 +313,6 @@ const WorkflowList = () => {
       title: "APPROVER ROLE",
       dataIndex: "approverRole",
       key: "approverRole",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -334,7 +324,6 @@ const WorkflowList = () => {
       title: "APPROVAL SEQUENCE",
       dataIndex: "approvalSequence",
       key: "approvalSequence",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -347,7 +336,6 @@ const WorkflowList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -369,7 +357,6 @@ const WorkflowList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -537,7 +524,7 @@ const WorkflowList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

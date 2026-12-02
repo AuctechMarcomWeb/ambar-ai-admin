@@ -239,7 +239,6 @@ const TaskAlerts = () => {
     {
       title: "Sr No",
       key: "index",
-      width: 70,
       align: "center",
       render: (_, __, index) => (page - 1) * pageSize + index + 1,
     },
@@ -247,7 +246,6 @@ const TaskAlerts = () => {
       title: "TASK TITLE",
       dataIndex: "taskTitle",
       key: "taskTitle",
-      width: 220,
       render: (text) => (
         <Tooltip title={text}>
           <span className="font-semibold truncate block">{text || "—"}</span>
@@ -258,14 +256,12 @@ const TaskAlerts = () => {
       title: "DESCRIPTION",
       dataIndex: "taskDescription",
       key: "taskDescription",
-      width: 280,
       render: renderTextCell,
     },
     {
       title: "ASSIGNED TO",
       dataIndex: "assignPersonName",
       key: "assignPersonName",
-      width: 180,
       render: (text, record) => (
         <Tooltip title={`${text} (${record.assignPersonRole})`}>
           <div className="flex items-center gap-2">
@@ -279,14 +275,12 @@ const TaskAlerts = () => {
       title: "ROLE",
       dataIndex: "assignPersonRole",
       key: "assignPersonRole",
-      width: 150,
       render: renderTextCell,
     },
     {
       title: "TASK DATE",
       dataIndex: "taskDate",
       key: "taskDate",
-      width: 130,
       render: (text) => (
         <Tooltip title={formatDate(text)}>
           <div className="flex items-center gap-2">
@@ -300,7 +294,6 @@ const TaskAlerts = () => {
       title: "PRIORITY",
       dataIndex: "priority",
       key: "priority",
-      width: 110,
       align: "center",
       render: (priority) => {
         const colorMap = {
@@ -327,7 +320,6 @@ const TaskAlerts = () => {
       title: "STATUS",
       dataIndex: "taskStatus",
       key: "taskStatus",
-      width: 120,
       align: "center",
       render: (status) => {
         const statusMap = {
@@ -356,14 +348,12 @@ const TaskAlerts = () => {
       title: "CREATED AT",
       dataIndex: "createdAt",
       key: "createdAt",
-      width: 130,
       render: renderDateCell,
     },
     {
       title: "UPDATED AT",
       dataIndex: "updatedAt",
       key: "updatedAt",
-      width: 130,
       render: renderDateCell,
     },
   ];

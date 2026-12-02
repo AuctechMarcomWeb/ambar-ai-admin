@@ -244,7 +244,6 @@ const ComplianceReportList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -258,8 +257,6 @@ const ComplianceReportList = () => {
       title: "DOCUMENT ID",
       dataIndex: "documentId",
       key: "documentId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -276,8 +273,6 @@ const ComplianceReportList = () => {
       title: "DOCUMENT NAME",
       dataIndex: "documentName",
       key: "documentName",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -289,8 +284,6 @@ const ComplianceReportList = () => {
       title: "RELATED RECORD",
       dataIndex: "relatedRecord",
       key: "relatedRecord",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -302,8 +295,6 @@ const ComplianceReportList = () => {
       title: "EXPIRY DATE",
       dataIndex: "expiryDate",
       key: "expiryDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -315,7 +306,6 @@ const ComplianceReportList = () => {
       title: "DAYS REMAINING",
       dataIndex: "daysRemaining",
       key: "daysRemaining",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -328,8 +318,6 @@ const ComplianceReportList = () => {
       title: "RESPONSIBLE EMPLOYEE",
       dataIndex: "responsibleEmployee",
       key: "responsibleEmployee",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -341,8 +329,6 @@ const ComplianceReportList = () => {
       title: "RENEWAL STAGE",
       dataIndex: "renewalStage",
       key: "renewalStage",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -354,7 +340,6 @@ const ComplianceReportList = () => {
       title: "EXPIRY WINDOW",
       dataIndex: "expiryWindow",
       key: "expiryWindow",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -372,7 +357,6 @@ const ComplianceReportList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 80,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -516,7 +500,7 @@ const ComplianceReportList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

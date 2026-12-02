@@ -217,7 +217,6 @@ const PerformanceReportList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -231,8 +230,6 @@ const PerformanceReportList = () => {
       title: "EMPLOYEE NAME",
       dataIndex: "employeeName",
       key: "employeeName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -249,8 +246,6 @@ const PerformanceReportList = () => {
       title: "DEPARTMENT",
       dataIndex: "department",
       key: "department",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -262,7 +257,6 @@ const PerformanceReportList = () => {
       title: "ASSIGNED TASKS",
       dataIndex: "assignedTasks",
       key: "assignedTasks",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -275,7 +269,6 @@ const PerformanceReportList = () => {
       title: "COMPLETED TASKS",
       dataIndex: "completedTasks",
       key: "completedTasks",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -288,7 +281,6 @@ const PerformanceReportList = () => {
       title: "ON-TIME COMPLETION (%)",
       dataIndex: "onTimeRate",
       key: "onTimeRate",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -301,7 +293,6 @@ const PerformanceReportList = () => {
       title: "OVERDUE TASKS",
       dataIndex: "overdueTasks",
       key: "overdueTasks",
-      width: 150,
       align: "center",
       render: (num) => (
         <span className="inline-flex min-w-[46px] justify-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
@@ -314,7 +305,6 @@ const PerformanceReportList = () => {
       title: "PERFORMANCE",
       dataIndex: "performanceStatus",
       key: "performanceStatus",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -332,7 +322,6 @@ const PerformanceReportList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 80,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -474,7 +463,7 @@ const PerformanceReportList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

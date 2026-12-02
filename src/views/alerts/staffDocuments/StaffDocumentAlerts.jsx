@@ -225,7 +225,6 @@ const StaffDocumentAlerts = () => {
     {
       title: "Sr No",
       key: "index",
-      width: 70,
       align: "center",
       render: (_, __, index) => (page - 1) * pageSize + index + 1,
     },
@@ -233,7 +232,6 @@ const StaffDocumentAlerts = () => {
       title: "STAFF NAME",
       dataIndex: "staffName",
       key: "staffName",
-      width: 200,
       render: (text) => (
         <Tooltip title={text}>
           <div className="flex items-center gap-2">
@@ -247,7 +245,6 @@ const StaffDocumentAlerts = () => {
       title: "DOCUMENT TYPE",
       dataIndex: "documentType",
       key: "documentType",
-      width: 200,
       render: (text) => (
         <Tooltip title={text}>
           <div className="flex items-center gap-2">
@@ -261,21 +258,18 @@ const StaffDocumentAlerts = () => {
       title: "DESIGNATION",
       dataIndex: "designation",
       key: "designation",
-      width: 180,
       render: renderTextCell,
     },
     {
       title: "EXPIRY DATE",
       dataIndex: "expiryDate",
       key: "expiryDate",
-      width: 130,
       render: renderDateCell,
     },
     {
       title: "DAYS REMAINING",
       dataIndex: "daysRemaining",
       key: "daysRemaining",
-      width: 160,
       align: "center",
       render: (text, record) => {
         let colors;
@@ -302,7 +296,6 @@ const StaffDocumentAlerts = () => {
       title: "STATUS",
       dataIndex: "alertType",
       key: "alertType",
-      width: 120,
       align: "center",
       render: (status, record) => {
         let colors;

@@ -209,7 +209,6 @@ const NotificationRuleList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -223,8 +222,6 @@ const NotificationRuleList = () => {
       title: "RULE ID",
       dataIndex: "ruleId",
       key: "ruleId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -241,8 +238,6 @@ const NotificationRuleList = () => {
       title: "RULE NAME",
       dataIndex: "ruleName",
       key: "ruleName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -259,8 +254,6 @@ const NotificationRuleList = () => {
       title: "EVENT TYPE",
       dataIndex: "eventType",
       key: "eventType",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -272,8 +265,6 @@ const NotificationRuleList = () => {
       title: "PRIORITY",
       dataIndex: "priority",
       key: "priority",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -285,8 +276,6 @@ const NotificationRuleList = () => {
       title: "RESPONSIBLE EMPLOYEE",
       dataIndex: "responsibleEmployee",
       key: "responsibleEmployee",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -298,8 +287,6 @@ const NotificationRuleList = () => {
       title: "NOTIFICATION CHANNELS",
       dataIndex: "notificationChannels",
       key: "notificationChannels",
-      width: 180,
-      ellipsis: true,
       render: (value) => {
         const text = Array.isArray(value) && value.length ? value.join(", ") : "—";
         return (
@@ -314,7 +301,6 @@ const NotificationRuleList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -336,7 +322,6 @@ const NotificationRuleList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -504,7 +489,7 @@ const NotificationRuleList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

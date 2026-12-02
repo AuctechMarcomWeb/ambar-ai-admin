@@ -1,33 +1,231 @@
 ﻿/* eslint-disable prettier/prettier */
-import React, { useState, useEffect, useCallback, useContext } from "react";
-import { Badge, Drawer, Tabs, Spin, Tag, Avatar, Tooltip } from "antd";
+// ============================================================
+// NOTIFICATION BELL - as per Amber AI proposal Section 8
+// (Central Monitoring, Alerts & Escalation) + 7.4 Expiry reminders
+// Dummy data (API removed). Channels: In-app, Email, Push.
+// ============================================================
+import React, { useMemo, useState } from "react";
+import { Badge, Drawer, Tabs, Spin, Tag, Tooltip, message } from "antd";
 import {
   BellOutlined,
-  FileExclamationOutlined,
-  DollarOutlined,
-  TeamOutlined,
   ReloadOutlined,
-  ClockCircleOutlined,
-  WarningOutlined,
   CheckCircleOutlined,
-  HomeOutlined,
-  UserOutlined,
   ArrowRightOutlined,
   CloseOutlined,
+  CarOutlined,
   SafetyCertificateOutlined,
+  CheckSquareOutlined,
+  ToolOutlined,
   AlertOutlined,
+  MailOutlined,
+  MobileOutlined,
+  DesktopOutlined,
+  UserOutlined,
+  RiseOutlined,
+  ClockCircleOutlined,
+  EyeOutlined,
 } from "@ant-design/icons";
-import { getRequest } from "../Helpers";
-import { AppContext } from "../Context/AppContext";
+import { useNavigate } from "react-router-dom";
 
-// â”€â”€ Dismiss Button (X) on each card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ========== DUMMY NOTIFICATIONS (Section 8.1 events) ==========
+// status: Open | Acknowledged | Assigned | Escalated | Resolved  (8.4 lifecycle)
+const NOTIFICATIONS = [
+  // ---- Transport & Vehicle ----
+  {
+    id: "ALT-0004", category: "transport", priority: "High",
+    event: "Delivery Delay", title: "Trip TRIP-0003 delayed > 24 hours",
+    detail: "MH12 GH 3456 (Pune → Lucknow) - Highway blocked near Kanpur",
+    ref: "TRIP-0003", to: "/transport/trip", time: "2026-12-01 12:00",
+    responsible: "Rahul Sharma", escalation: "Level 2 - HOD", status: "Escalated",
+    channels: ["In-App", "Email", "Push"],
+  },
+  {
+    id: "ALT-0001", category: "transport", priority: "High",
+    event: "Loading / Unloading Delay", title: "Loading started 50 min late at Bay 2",
+    detail: "HR26 CD 5678 - Forklift breakdown (Maintenance)",
+    ref: "LU-0002", to: "/transport/loading-unloading", time: "2026-12-01 10:05",
+    responsible: "Amit Kumar", escalation: "Level 1 - Reporting Senior", status: "Acknowledged",
+    channels: ["In-App", "Push"],
+  },
+  {
+    id: "ALT-0006", category: "transport", priority: "Medium",
+    event: "Excessive Gate Waiting", title: "Vehicle waiting at gate for 3h 25m",
+    detail: "HR26 CD 5678 - Gate-in 09:05, loading not completed",
+    ref: "GE-0002", to: "/transport/gate-entry", time: "2026-12-01 12:30",
+    responsible: "Suresh Yadav", escalation: "Level 0 - Employee", status: "Open",
+    channels: ["In-App", "Push"],
+  },
+  {
+    id: "ALT-0007", category: "transport", priority: "High",
+    event: "Overdue Vehicle Return", title: "MH12 GH 3456 not returned",
+    detail: "Expected return 30 Nov 20:00 - trip still on route",
+    ref: "VR-0002", to: "/transport/vehicle-return", time: "2026-11-30 20:30",
+    responsible: "Rahul Sharma", escalation: "Level 1 - Reporting Senior", status: "Open",
+    channels: ["In-App", "Email", "Push"],
+  },
+  {
+    id: "ALT-0002", category: "transport", priority: "Medium",
+    event: "Missing POD", title: "Signed POD not uploaded (72 hrs)",
+    detail: "TRIP-0004 - Reliance Retail Ltd delivered on 27 Nov",
+    ref: "TRIP-0004", to: "/transport/pod", time: "2026-11-30 12:10",
+    responsible: "Amit Kumar", escalation: "Level 0 - Employee", status: "Assigned",
+    channels: ["In-App", "Email"],
+  },
+  {
+    id: "ALT-0005", category: "transport", priority: "Low",
+    event: "Pending Expense Approval", title: "Transport expenses awaiting approval",
+    detail: "TEX-0002 Toll ₹1,180 · TEX-0003 Transporter bill ₹46,500 (possible duplicate)",
+    ref: "TEX-0002", to: "/transport/expenses", time: "2026-11-30 18:00",
+    responsible: "Rahul Sharma", escalation: "Level 0 - Employee", status: "Open",
+    channels: ["In-App", "Email"],
+  },
+  {
+    id: "ALT-0008", category: "transport", priority: "Medium",
+    event: "Dispatch Delay", title: "Dispatch DSP-0001 not released on time",
+    detail: "Planned 01 Dec 12:00 - release authorisation pending",
+    ref: "DSP-0001", to: "/transport/dispatch", time: "2026-12-01 12:15",
+    responsible: "Amit Kumar", escalation: "Level 0 - Employee", status: "Open",
+    channels: ["In-App", "Push"],
+  },
+
+  // ---- Compliance & Expiry (7.4 reminder schedule) ----
+  {
+    id: "ALT-0003", category: "compliance", priority: "Critical",
+    event: "Document Expired", title: "PUC of HR26 CD 5678 expired",
+    detail: "Expired on 28 Nov · Overdue reminder - daily · Renewal pending",
+    ref: "CDOC-0004", to: "/compliance/documents", time: "2026-12-01 09:00",
+    responsible: "Rahul Sharma", escalation: "Level 3 - Director", status: "Escalated",
+    reminder: "Overdue", directors: true,
+    channels: ["In-App", "Email", "Push"],
+  },
+  {
+    id: "ALT-0009", category: "compliance", priority: "High",
+    event: "Document Expiring", title: "Fitness certificate expires in 5 days",
+    detail: "DL01 EF 9012 · Expiry 06 Dec · Application submitted",
+    ref: "CDOC-0005", to: "/compliance/documents", time: "2026-12-01 14:00",
+    responsible: "Rahul Sharma", escalation: "Level 1 - Reporting Senior", status: "Open",
+    reminder: "Within 7 days - twice daily", directors: true,
+    channels: ["In-App", "Email", "Push"],
+  },
+  {
+    id: "ALT-0010", category: "compliance", priority: "Medium",
+    event: "Document Expiring", title: "Vehicle insurance expires in 19 days",
+    detail: "UP16 AB 1234 · Expiry 20 Dec · Renewal pending",
+    ref: "CDOC-0001", to: "/compliance/documents", time: "2026-11-30 09:00",
+    responsible: "Rahul Sharma", escalation: "Level 0 - Employee", status: "Open",
+    reminder: "Within 30 days - every 2 days", directors: true,
+    channels: ["In-App", "Email"],
+  },
+  {
+    id: "ALT-0011", category: "compliance", priority: "Medium",
+    event: "Renewal Awaiting Approval", title: "Factory Licence renewal - inspection on 05 Dec",
+    detail: "Expiry 31 Dec · Applied ≠ renewed until verified",
+    ref: "REN-0001", to: "/compliance/renewals", time: "2026-11-30 09:00",
+    responsible: "Neha Singh", escalation: "Level 0 - Employee", status: "Acknowledged",
+    reminder: "Within 30 days - every 2 days", directors: true,
+    channels: ["In-App", "Email"],
+  },
+
+  // ---- Tasks & Work ----
+  {
+    id: "ALT-0012", category: "tasks", priority: "Critical",
+    event: "Overdue Employee Task", title: "TSK-0002 overdue - Follow up delayed trip",
+    detail: "Deadline 01 Dec · Assigned to Amit Kumar",
+    ref: "TSK-0002", to: "/work/tasks", time: "2026-12-02 09:00",
+    responsible: "Amit Kumar", escalation: "Level 1 - Reporting Senior", status: "Open",
+    channels: ["In-App", "Push"],
+  },
+  {
+    id: "ALT-0013", category: "tasks", priority: "Medium",
+    event: "Deadline Extension Request", title: "Extension requested for TSK-0001",
+    detail: "PUC renewal: 05 Dec → 08 Dec · Reason: centre slot on 7th",
+    ref: "DER-0001", to: "/work/deadline-extensions", time: "2026-12-01 16:40",
+    responsible: "Rajesh Agarwal", escalation: "Level 0 - Employee", status: "Open",
+    channels: ["In-App", "Email"],
+  },
+  {
+    id: "ALT-0014", category: "tasks", priority: "Low",
+    event: "Missing Operational Update", title: "No trip update from TRIP-0003 for 18 hrs",
+    detail: "Last update 29 Nov 18:00 via manual entry",
+    ref: "TRIP-0003", to: "/transport/trip", time: "2026-11-30 12:00",
+    responsible: "Pappu Singh", escalation: "Level 1 - Reporting Senior", status: "Assigned",
+    channels: ["In-App", "Push"],
+  },
+
+  // ---- Maintenance, Purchase & Material Outward ----
+  {
+    id: "ALT-0015", category: "purchase", priority: "High",
+    event: "Overdue Purchase / Delivery", title: "PO-0003 delivery overdue",
+    detail: "DG annual service - Power Electricals, expected 28 Nov",
+    ref: "PO-0003", to: "/purchase/orders", time: "2026-11-29 10:00",
+    responsible: "Karan Mehta", escalation: "Level 2 - HOD", status: "Escalated",
+    channels: ["In-App", "Email"],
+  },
+  {
+    id: "ALT-0016", category: "purchase", priority: "Medium",
+    event: "Pending Maintenance Action", title: "Technical verification pending for PRQ-0002",
+    detail: "Printing ink Cyan 20 LTR - stock partially available",
+    ref: "PRQ-0002", to: "/purchase/requests", time: "2026-11-30 11:00",
+    responsible: "Neha Singh", escalation: "Level 0 - Employee", status: "Open",
+    channels: ["In-App"],
+  },
+  {
+    id: "ALT-0017", category: "purchase", priority: "High",
+    event: "Material Not Returned", title: "Gear Box Assembly x2 not returned",
+    detail: "MO-0002 at Sharma Machine Works · expected 29 Nov · revised 04 Dec",
+    ref: "MO-0002", to: "/material-outward/register", time: "2026-11-30 09:00",
+    responsible: "Karan Mehta", escalation: "Level 1 - Reporting Senior", status: "Open",
+    channels: ["In-App", "Email"],
+  },
+  {
+    id: "ALT-0018", category: "transport", priority: "Low",
+    event: "Pending Expense Approval", title: "Diesel expense approved - alert resolved",
+    detail: "TEX-0001 Diesel ₹9,450 approved by Rajesh Agarwal",
+    ref: "TEX-0001", to: "/transport/expenses", time: "2026-12-01 09:15",
+    responsible: "Rahul Sharma", escalation: "Level 0 - Employee", status: "Resolved",
+    channels: ["In-App"],
+  },
+];
+
+const CATEGORIES = [
+  { key: "all", label: "All", short: "All", icon: <BellOutlined /> },
+  { key: "transport", label: "Transport", short: "Trans", icon: <CarOutlined /> },
+  { key: "compliance", label: "Compliance", short: "Comp", icon: <SafetyCertificateOutlined /> },
+  { key: "tasks", label: "Tasks", short: "Tasks", icon: <CheckSquareOutlined /> },
+  { key: "purchase", label: "Maint. & Outward", short: "M&O", icon: <ToolOutlined /> },
+];
+
+const PRIORITY = {
+  Critical: { color: "#dc2626", bg: "#fef2f2", border: "#fecaca" },
+  High: { color: "#ea580c", bg: "#fff7ed", border: "#fed7aa" },
+  Medium: { color: "#d97706", bg: "#fffbeb", border: "#fde68a" },
+  Low: { color: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
+};
+
+const STATUS_COLOR = {
+  Open: "red",
+  Acknowledged: "gold",
+  Assigned: "blue",
+  Escalated: "volcano",
+  Resolved: "green",
+};
+
+const CHANNEL_ICON = {
+  "In-App": <DesktopOutlined />,
+  Email: <MailOutlined />,
+  Push: <MobileOutlined />,
+};
+
+const isActive = (n) => n.status !== "Resolved";
+
+// ---------- Dismiss Button (X) on each card ----------
 const DismissBtn = ({ onDismiss }) => (
   <div
     onClick={(e) => {
       e.stopPropagation();
       onDismiss();
     }}
-    title="Dismiss"
+    title="Hide from list"
     style={{
       cursor: "pointer",
       flexShrink: 0,
@@ -40,1021 +238,266 @@ const DismissBtn = ({ onDismiss }) => (
       justifyContent: "center",
       transition: "background 0.15s",
     }}
-    onMouseEnter={(e) =>
-      (e.currentTarget.style.background = "rgba(239,68,68,0.15)")
-    }
-    onMouseLeave={(e) =>
-      (e.currentTarget.style.background = "rgba(0,0,0,0.06)")
-    }
+    onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(239,68,68,0.15)")}
+    onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(0,0,0,0.06)")}
   >
     <CloseOutlined style={{ fontSize: 10, color: "#6b7280" }} />
   </div>
 );
 
-// â”€â”€ Summary Banner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const SummaryBanner = ({ summary, type }) => {
-  if (!summary) return null;
-  const isOwner = type === "owner";
-  const color = isOwner ? "#1677ff" : "#16a34a";
-  const bg = isOwner ? "#eff6ff" : "#f0fdf4";
-  const border = isOwner ? "#bfdbfe" : "#bbf7d0";
+// ---------- Summary Banner ----------
+const SummaryBanner = ({ items }) => {
+  const active = items.filter(isActive);
+  const stats = [
+    { label: "Critical", value: active.filter((n) => n.priority === "Critical").length, color: "#dc2626" },
+    { label: "Escalated", value: active.filter((n) => n.status === "Escalated").length, color: "#ea580c" },
+    { label: "Open", value: active.filter((n) => n.status === "Open").length, color: "#d97706" },
+    { label: "Resolved", value: items.filter((n) => !isActive(n)).length, color: "#16a34a" },
+  ];
   return (
     <div
       style={{
-        background: bg,
-        border: `1px solid ${border}`,
-        borderRadius: 10,
-        padding: "10px 14px",
-        marginBottom: 10,
+        display: "grid",
+        gridTemplateColumns: "repeat(4, 1fr)",
+        gap: 8,
+        marginBottom: 12,
       }}
     >
+      {stats.map((s) => (
+        <div
+          key={s.label}
+          style={{
+            background: "#fff",
+            border: "1px solid #e5e7eb",
+            borderRadius: 10,
+            padding: "8px 6px",
+            textAlign: "center",
+          }}
+        >
+          <div style={{ fontSize: 18, fontWeight: 800, color: s.color, lineHeight: 1.1 }}>
+            {s.value}
+          </div>
+          <div style={{ fontSize: 10.5, color: "#6b7280", fontWeight: 600 }}>{s.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// ---------- Notification Card ----------
+const NotificationCard = ({ item, onDismiss, onAcknowledge, onOpen }) => {
+  const p = PRIORITY[item.priority];
+  const resolved = !isActive(item);
+  return (
+    <div
+      style={{
+        position: "relative",
+        background: resolved ? "#f9fafb" : p.bg,
+        border: `1px solid ${resolved ? "#e5e7eb" : p.border}`,
+        borderLeft: `4px solid ${resolved ? "#86efac" : p.color}`,
+        borderRadius: 10,
+        padding: "10px 12px",
+        marginBottom: 10,
+        opacity: resolved ? 0.75 : 1,
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginBottom: 4 }}>
+            <span style={{ fontSize: 10.5, fontWeight: 700, color: p.color, textTransform: "uppercase" }}>
+              {item.priority}
+            </span>
+            <span style={{ fontSize: 10.5, color: "#6b7280" }}>· {item.event}</span>
+          </div>
+          <div style={{ fontWeight: 700, fontSize: 13, color: "#111827", lineHeight: 1.3 }}>
+            {item.title}
+          </div>
+          <div style={{ fontSize: 12, color: "#4b5563", marginTop: 3 }}>{item.detail}</div>
+        </div>
+        <DismissBtn onDismiss={onDismiss} />
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8, alignItems: "center" }}>
+        <Tag color={STATUS_COLOR[item.status]} style={{ margin: 0, borderRadius: 999, fontSize: 11 }}>
+          {item.status}
+        </Tag>
+        <Tag style={{ margin: 0, borderRadius: 999, fontSize: 11 }}>
+          <RiseOutlined /> {item.escalation}
+        </Tag>
+        {item.reminder && (
+          <Tag color="purple" style={{ margin: 0, borderRadius: 999, fontSize: 11 }}>
+            <ClockCircleOutlined /> {item.reminder}
+          </Tag>
+        )}
+      </div>
+
       <div
         style={{
-          fontWeight: 700,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginTop: 8,
           fontSize: 11,
-          color,
-          textTransform: "uppercase",
-          letterSpacing: 0.5,
-          marginBottom: 6,
+          color: "#6b7280",
+          gap: 8,
+          flexWrap: "wrap",
         }}
       >
-        {isOwner ? "ðŸ’¸ Owner Payments" : "ðŸ’° Tenant Collections"} â€”{" "}
-        {summary.month}
+        <span>
+          <UserOutlined /> {item.responsible}
+          {item.directors && " · + Senior & 3 Directors"} · {item.time}
+        </span>
+        <span style={{ display: "flex", gap: 6 }}>
+          {item.channels.map((c) => (
+            <Tooltip key={c} title={`Sent via ${c}`}>
+              <span style={{ color: "#9ca3af" }}>{CHANNEL_ICON[c]}</span>
+            </Tooltip>
+          ))}
+        </span>
       </div>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {[
-          { label: "Due", value: summary.grandTotalDue, color: "#374151" },
-          { label: "Paid", value: summary.grandTotalPaid, color: "#16a34a" },
-          {
-            label: "Pending",
-            value: summary.grandTotalPending,
-            color: "#dc2626",
-          },
-        ].map((item) => (
+
+      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+        {item.status === "Open" && (
           <div
-            key={item.label}
+            onClick={onAcknowledge}
             style={{
-              flex: 1,
-              minWidth: 80,
-              background: "#fff",
+              cursor: "pointer",
+              padding: "4px 10px",
               borderRadius: 8,
-              padding: "6px 10px",
-              textAlign: "center",
-              border: "1px solid #f1f5f9",
-            }}
-          >
-            <div style={{ fontSize: 10, color: "#6b7280", marginBottom: 2 }}>
-              {item.label}
-            </div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: item.color }}>
-              AED {Number(item.value || 0).toLocaleString()}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// â”€â”€ Staff Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const StaffCard = ({ item, onDismiss }) => {
-  const expired = item.alertType === "Expired";
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 10,
-        padding: "10px 12px",
-        borderRadius: 10,
-        marginBottom: 8,
-        background: expired ? "#fff1f0" : "#fffbeb",
-        border: `1px solid ${expired ? "#fca5a5" : "#fde68a"}`,
-      }}
-    >
-      <Avatar
-        size={34}
-        style={{
-          background: expired ? "#fee2e2" : "#fef3c7",
-          color: expired ? "#dc2626" : "#d97706",
-          fontSize: 15,
-          flexShrink: 0,
-        }}
-      >
-        {expired ? <WarningOutlined /> : <ClockCircleOutlined />}
-      </Avatar>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
-          <span
-            style={{
+              background: "#fff",
+              border: "1px solid #e5e7eb",
+              fontSize: 12,
               fontWeight: 600,
-              fontSize: 13,
-              color: "#111827",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
+              color: "#374151",
             }}
           >
-            {item.staffName}
-          </span>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-              flexShrink: 0,
-            }}
-          >
-            <Tag
-              color={expired ? "error" : "warning"}
-              style={{ fontSize: 10, margin: 0, borderRadius: 20 }}
-            >
-              {expired ? "Expired" : `${item.daysRemaining}d left`}
-            </Tag>
-            <DismissBtn onDismiss={onDismiss} />
+            <EyeOutlined /> Acknowledge
           </div>
-        </div>
-        <div style={{ fontSize: 12, color: "#6b7280", marginTop: 3 }}>
-          <FileExclamationOutlined style={{ marginRight: 4 }} />
-          <b>{item.documentType}</b>
-          {item.designation ? (
-            <span style={{ color: "#9ca3af" }}> Â· {item.designation}</span>
-          ) : null}
-        </div>
+        )}
         <div
+          onClick={onOpen}
           style={{
-            fontSize: 11,
-            color: expired ? "#dc2626" : "#b45309",
-            marginTop: 2,
+            cursor: "pointer",
+            padding: "4px 10px",
+            borderRadius: 8,
+            background: "#111827",
+            color: "#fff",
+            fontSize: 12,
+            fontWeight: 600,
           }}
         >
-          Expires: {item.expiryDate}
+          Open {item.ref} <ArrowRightOutlined style={{ fontSize: 10 }} />
         </div>
       </div>
     </div>
   );
 };
 
-// â”€â”€ Owner Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const OwnerCard = ({ item, onDismiss }) => {
-  const today = item.daysUntilDue === 0;
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 10,
-        padding: "10px 12px",
-        borderRadius: 10,
-        marginBottom: 8,
-        background: today ? "#fff1f0" : "#eff6ff",
-        border: `1px solid ${today ? "#fca5a5" : "#bfdbfe"}`,
-      }}
-    >
-      <Avatar
-        size={34}
-        style={{
-          background: today ? "#fee2e2" : "#dbeafe",
-          color: today ? "#dc2626" : "#1d4ed8",
-          fontSize: 15,
-          flexShrink: 0,
-        }}
-      >
-        <UserOutlined />
-      </Avatar>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
-          <span
-            style={{
-              fontWeight: 600,
-              fontSize: 13,
-              color: "#111827",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {item.ownerName}
-          </span>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-              flexShrink: 0,
-            }}
-          >
-            <Tag
-              color={today ? "error" : "processing"}
-              style={{ fontSize: 10, margin: 0, borderRadius: 20 }}
-            >
-              {today ? "Due Today" : `In ${item.daysUntilDue}d`}
-            </Tag>
-            <DismissBtn onDismiss={onDismiss} />
-          </div>
-        </div>
-        <div style={{ fontSize: 12, color: "#6b7280", marginTop: 3 }}>
-          <HomeOutlined style={{ marginRight: 4 }} />
-          {item.campName}
-          <span style={{ color: "#9ca3af" }}>
-            {" "}
-            Â· Inst #{item.installmentNo}
-          </span>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            marginTop: 4,
-          }}
-        >
-          <span style={{ fontSize: 11, color: "#6b7280" }}>
-            Due: {item.dueDate}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "#1d4ed8" }}>
-            AED {Number(item.balanceAmount).toLocaleString()}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// â”€â”€ Tenant Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const TenantCard = ({ item, onDismiss }) => {
-  const today = item.daysUntilDue === 0;
-  const partial = item.installmentStatus === "Partial";
-  const overdue = item.installmentStatus === "Overdue";
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 10,
-        padding: "10px 12px",
-        borderRadius: 10,
-        marginBottom: 8,
-        background: today ? "#fff1f0" : "#f0fdf4",
-        border: `1px solid ${today ? "#fca5a5" : "#86efac"}`,
-      }}
-    >
-      <Avatar
-        size={34}
-        style={{
-          background: today ? "#fee2e2" : "#dcfce7",
-          color: today ? "#dc2626" : "#16a34a",
-          fontSize: 15,
-          flexShrink: 0,
-        }}
-      >
-        <TeamOutlined />
-      </Avatar>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
-          <span
-            style={{
-              fontWeight: 600,
-              fontSize: 13,
-              color: "#111827",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {item.tenantName}
-          </span>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-              flexShrink: 0,
-            }}
-          >
-            {partial && (
-              <Tag
-                color="orange"
-                style={{ fontSize: 10, margin: 0, borderRadius: 20 }}
-              >
-                Partial
-              </Tag>
-            )}
-            <Tag
-              color={
-                overdue
-                  ? "red"
-                  : partial
-                    ? "orange"
-                    : today
-                      ? "error"
-                      : "success"
-              }
-              style={{ fontSize: 10, margin: 0, borderRadius: 20 }}
-            >
-              {overdue
-                ? "Overdue"
-                : today
-                  ? "Due Today"
-                  : `In ${item.daysUntilDue}d`}
-            </Tag>
-            <DismissBtn onDismiss={onDismiss} />
-          </div>
-        </div>
-        <div style={{ fontSize: 12, color: "#6b7280", marginTop: 3 }}>
-          <HomeOutlined style={{ marginRight: 4 }} />
-          {item.campName}
-          <span style={{ color: "#9ca3af" }}>
-            {" "}
-            Â· {item.contractCode} Â· Inst #{item.installmentNo}
-          </span>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            marginTop: 4,
-          }}
-        >
-          <span style={{ fontSize: 11, color: "#6b7280" }}>
-            Due: {item.dueDate}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "#16a34a" }}>
-            AED {Number(item.balanceAmount).toLocaleString()}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// â”€â”€ Company Asset Alert Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const AssetCard = ({ item, onDismiss }) => {
-  const expired = item.alertType === "Expired";
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 10,
-        padding: "10px 12px",
-        borderRadius: 10,
-        marginBottom: 8,
-        background: expired ? "#fdf4ff" : "#f5f3ff",
-        border: `1px solid ${expired ? "#e879f9" : "#c4b5fd"}`,
-      }}
-    >
-      <Avatar
-        size={34}
-        style={{
-          background: expired ? "#fce7f3" : "#ede9fe",
-          color: expired ? "#a21caf" : "#7c3aed",
-          fontSize: 15,
-          flexShrink: 0,
-        }}
-      >
-        {expired ? <WarningOutlined /> : <SafetyCertificateOutlined />}
-      </Avatar>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
-          <span
-            style={{
-              fontWeight: 600,
-              fontSize: 13,
-              color: "#111827",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {item.documentName || item.assetType}
-          </span>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-              flexShrink: 0,
-            }}
-          >
-            <Tag
-              color={expired ? "error" : "purple"}
-              style={{ fontSize: 10, margin: 0, borderRadius: 20 }}
-            >
-              {expired ? "Expired" : `${item.daysRemaining}d left`}
-            </Tag>
-            <DismissBtn onDismiss={onDismiss} />
-          </div>
-        </div>
-        <div style={{ fontSize: 12, color: "#6b7280", marginTop: 3 }}>
-          <SafetyCertificateOutlined style={{ marginRight: 4 }} />
-          <b>{item.assetType}</b>
-          {item.companyName ? (
-            <span style={{ color: "#9ca3af" }}> Â· {item.companyName}</span>
-          ) : null}
-          <span style={{ fontSize: 11, color: "#6b7280", marginLeft: 4 }}>
-            ({item.assetCode})
-          </span>
-        </div>
-        <div
-          style={{
-            fontSize: 11,
-            color: expired ? "#a21caf" : "#6d28d9",
-            marginTop: 2,
-          }}
-        >
-          Expires: {item.expiryDate}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// â”€â”€ Task Alert Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const TaskAlertCard = ({ item, onDismiss }) => {
-  const getStatusBadgeColor = (status) => {
-    switch (status) {
-      case "Complete":
-        return {
-          bg: "#f0fdf4",
-          border: "#86efac",
-          text: "#16a34a",
-          icon: "âœ“",
-        };
-      case "Partial":
-        return {
-          bg: "#fffbeb",
-          border: "#fcd34d",
-          text: "#d97706",
-          icon: "â—",
-        };
-      case "Running":
-        return {
-          bg: "#ecf0ff",
-          border: "#a5b4fc",
-          text: "#0277bd",
-          icon: "âŠ™",
-        };
-      case "Cancel":
-      default:
-        return {
-          bg: "#fef2f2",
-          border: "#fca5a5",
-          text: "#dc2626",
-          icon: "âœ•",
-        };
-    }
-  };
-
-  const statusColors = getStatusBadgeColor(item.taskStatus);
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 10,
-        padding: "10px 12px",
-        borderRadius: 10,
-        marginBottom: 8,
-        background: statusColors.bg,
-        border: `1px solid ${statusColors.border}`,
-      }}
-    >
-      <Avatar
-        size={34}
-        style={{
-          background: statusColors.border,
-          color: statusColors.text,
-          fontSize: 16,
-          flexShrink: 0,
-          fontWeight: "bold",
-        }}
-      >
-        {statusColors.icon}
-      </Avatar>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            gap: 8,
-          }}
-        >
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 600, fontSize: 12, color: "#1f2937" }}>
-              {item.taskTitle}
-            </div>
-            <div style={{ fontSize: 11, color: "#6b7280", marginTop: 4 }}>
-              {item.taskDescription}
-            </div>
-            <div
-              style={{
-                display: "flex",
-                gap: 8,
-                marginTop: 6,
-                fontSize: 10,
-                color: "#9ca3af",
-              }}
-            >
-              <span>
-                ðŸ“…{" "}
-                {item.taskDate
-                  ? new Date(item.taskDate).toLocaleDateString()
-                  : "â€”"}
-              </span>
-              <span>ðŸ‘¤ {item.assignPersonName || "â€”"}</span>
-            </div>
-          </div>
-          <DismissBtn onDismiss={onDismiss} />
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// â”€â”€ All Clear State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ---------- All Clear State ----------
 const AllClear = ({ text }) => (
   <div style={{ textAlign: "center", padding: "28px 0" }}>
-    <CheckCircleOutlined
-      style={{
-        fontSize: 34,
-        color: "#86efac",
-        display: "block",
-        marginBottom: 8,
-      }}
-    />
+    <CheckCircleOutlined style={{ fontSize: 34, color: "#86efac", display: "block", marginBottom: 8 }} />
     <span style={{ color: "#6b7280", fontSize: 13 }}>{text}</span>
   </div>
 );
 
-// â”€â”€ Tab Label â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ---------- Tab Label ----------
 const TabLabel = ({ icon, label, shortLabel = label, count, badgeColor }) => (
   <span className="notification-tab-label">
     {icon}
-    <span className="notification-tab-label-text notification-tab-label-full">
-      {label}
-    </span>
-    <span className="notification-tab-label-text notification-tab-label-short">
-      {shortLabel}
-    </span>
+    <span className="notification-tab-label-text notification-tab-label-full">{label}</span>
+    <span className="notification-tab-label-text notification-tab-label-short">{shortLabel}</span>
     {count > 0 && (
-      <span
-        className="notification-tab-count"
-        style={{
-          background: badgeColor,
-        }}
-      >
+      <span className="notification-tab-count" style={{ background: badgeColor }}>
         {count}
       </span>
     )}
   </span>
 );
 
-// â”€â”€ Main â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ---------- Main ----------
+// eslint-disable-next-line no-unused-vars
 const NotificationBell = ({ alertAccess = {} }) => {
-  const canShowStaff = alertAccess.staff !== false;
-  const canShowOwner = alertAccess.owner !== false;
-  const canShowTenant = alertAccess.tenant !== false;
-  const canShowAsset = alertAccess.asset !== false;
-  const canShowTaskAlert = alertAccess.taskAlert !== false;
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [items, setItems] = useState(NOTIFICATIONS);
+  const [dismissed, setDismissed] = useState(new Set());
 
-  const [staffAlerts, setStaffAlerts] = useState([]);
-  const [ownerAlerts, setOwnerAlerts] = useState([]);
-  const [tenantAlerts, setTenantAlerts] = useState([]);
-  const [assetAlerts, setAssetAlerts] = useState([]);
-  const [taskAlerts, setTaskAlerts] = useState([]);
-  const [ownerSummary, setOwnerSummary] = useState(null);
-  const [tenantSummary, setTenantSummary] = useState(null);
+  const visible = useMemo(() => items.filter((n) => !dismissed.has(n.id)), [items, dismissed]);
+  const active = visible.filter(isActive);
+  const unacknowledged = active.filter((n) => n.status === "Open" || n.status === "Escalated");
+  const totalBadge = unacknowledged.length;
+  const hasCritical = active.some((n) => n.priority === "Critical");
+  const bellColor = totalBadge > 0 ? (hasCritical ? "#dc2626" : "#d97706") : "#6b7280";
 
-  // Dismissed alert keys â€” reset on every fresh fetch
-  const [dismissedStaff, setDismissedStaff] = useState(new Set());
-  const [dismissedOwner, setDismissedOwner] = useState(new Set());
-  const [dismissedTenant, setDismissedTenant] = useState(new Set());
-  const [dismissedAsset, setDismissedAsset] = useState(new Set());
-  const [dismissedTaskAlert, setDismissedTaskAlert] = useState(new Set());
-  const { user } = useContext(AppContext);
-
-  const isTenantLogin =
-    String(user?.role || "")
-      .trim()
-      .toLowerCase() === "tenant";
-
-  const tenantId = user?.sourceId ?? user?.SourceId ?? user?.sourceID;
-  const fetchAll = async () => {
+  // Dummy refresh (no API)
+  const fetchAll = () => {
     setLoading(true);
-
-    // STEP 1: AlertTime API se days fetch karo
-    const days = { tenant: 7, owner: 7, company: 30, staff: 30 };
-    try {
-      const timeRes = await getRequest("AlertTime?PageNumber=1&PageSize=100");
-      if (timeRes?.data?.success && Array.isArray(timeRes.data.data)) {
-        const nameMap = {
-          "Tenant Collection": "tenant",
-          "Owner Payment": "owner",
-          "Company Asset": "company",
-          "Staff Document": "staff",
-        };
-        timeRes.data.data.forEach((item) => {
-          const key = nameMap[item.alertName];
-          if (key && item.status === "Active" && item.days > 0)
-            days[key] = item.days;
-        });
-      }
-    } catch (e) {
-      console.error("AlertTime fetch error:", e);
-    }
-
-    // STEP 2: Un days ko alert APIs mein use karo
-    try {
-      if (canShowStaff) {
-        const res = await getRequest(
-          `dashboard/staff-expiry-alerts?daysAhead=${days.staff}`,
-        );
-        setStaffAlerts(res?.data?.data?.alerts || []);
-      }
-
-      if (canShowOwner) {
-        const owner = await getRequest(
-          `dashboard/owner-payment-alerts?daysAhead=${days.owner}`,
-        );
-        setOwnerAlerts(owner?.data?.data?.alerts || []);
-
-        const summary = await getRequest("dashboard/owner-month-summary");
-        setOwnerSummary(summary?.data?.data || null);
-      }
-
-      if (canShowTenant) {
-        const url = isTenantLogin
-          ? `dashboard/tenant-payment-alerts?tenantId=${tenantId}&daysAhead=${days.tenant}`
-          : `dashboard/tenant-payment-alerts?daysAhead=${days.tenant}`;
-
-        const tenant = await getRequest(url);
-        setTenantAlerts(tenant?.data?.data?.alerts || []);
-
-        const summaryUrl = isTenantLogin
-          ? `dashboard/tenant-month-summary?tenantId=${tenantId}`
-          : "dashboard/tenant-month-summary";
-
-        const summary = await getRequest(summaryUrl);
-        setTenantSummary(summary?.data?.data || null);
-      }
-      if (canShowAsset) {
-        const asset = await getRequest(
-          `dashboard/company-asset-alerts?daysAhead=${days.company}`,
-        );
-        setAssetAlerts(asset?.data?.data?.alerts || []);
-      }
-
-      if (canShowTaskAlert) {
-        // Super Admin sees all alerts, others see only assigned to them
-        const isSuperAdmin =
-          String(user?.role || "")
-            .trim()
-            .toLowerCase() === "superadmin";
-        const sourceId = user?.sourceId ?? user?.SourceId ?? user?.sourceID;
-        const url = isSuperAdmin
-          ? "TaskAlert/alerts"
-          : `TaskAlert/alerts?assignPersonId=${sourceId || ""}`;
-        const response = await getRequest(url);
-        setTaskAlerts(response?.data?.data || []);
-      }
-
-      setDismissedStaff(new Set());
-      setDismissedOwner(new Set());
-      setDismissedTenant(new Set());
-      setDismissedAsset(new Set());
-      setDismissedTaskAlert(new Set());
-    } catch (e) {
-      console.error("Notification error:", e);
-    } finally {
+    setTimeout(() => {
+      setDismissed(new Set());
       setLoading(false);
-    }
+    }, 400);
   };
 
-  useEffect(() => {
-    fetchAll();
+  const acknowledge = (id) => {
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, status: "Acknowledged" } : n)));
+    message.info("Acknowledged - the issue stays open until action is completed and verified");
+  };
 
-    const interval = setInterval(fetchAll, 5 * 60 * 1000);
+  const openRecord = (item) => {
+    setOpen(false);
+    navigate(item.to);
+  };
 
-    return () => clearInterval(interval);
-  }, []);
+  const renderList = (list, emptyText) => {
+    if (!list.length) return <AllClear text={emptyText} />;
+    // active first (critical → low), resolved last
+    const order = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+    const sorted = [...list].sort(
+      (a, b) => Number(!isActive(a)) - Number(!isActive(b)) || order[a.priority] - order[b.priority],
+    );
+    return sorted.map((item) => (
+      <NotificationCard
+        key={item.id}
+        item={item}
+        onDismiss={() => setDismissed((prev) => new Set(prev).add(item.id))}
+        onAcknowledge={() => acknowledge(item.id)}
+        onOpen={() => openRecord(item)}
+      />
+    ));
+  };
 
-  // Visible (not dismissed) lists
-  const visibleStaff = staffAlerts.filter((_, i) => !dismissedStaff.has(i));
-  const visibleOwner = ownerAlerts.filter((_, i) => !dismissedOwner.has(i));
-  const visibleTenant = tenantAlerts.filter((_, i) => !dismissedTenant.has(i));
-  const visibleAsset = assetAlerts.filter((_, i) => !dismissedAsset.has(i));
-  const visibleTaskAlert = taskAlerts.filter(
-    (_, i) => !dismissedTaskAlert.has(i),
-  );
-
-  const expiredCount = visibleStaff.filter(
-    (x) => x.alertType === "Expired",
-  ).length;
-  const expiredAssetCount = visibleAsset.filter(
-    (x) => x.alertType === "Expired",
-  ).length;
-  const totalBadge =
-    visibleStaff.length +
-    visibleOwner.length +
-    visibleTenant.length +
-    visibleAsset.length +
-    visibleTaskAlert.length;
-  const bellColor =
-    expiredCount > 0 || expiredAssetCount > 0
-      ? "#ef4444"
-      : totalBadge > 0
-        ? "#f59e0b"
-        : "#9ca3af";
-
-  // Dismiss helpers
-  const dismissStaff = (i) =>
-    setDismissedStaff((prev) => new Set([...prev, i]));
-  const dismissOwner = (i) =>
-    setDismissedOwner((prev) => new Set([...prev, i]));
-  const dismissTenant = (i) =>
-    setDismissedTenant((prev) => new Set([...prev, i]));
-  const dismissAsset = (i) =>
-    setDismissedAsset((prev) => new Set([...prev, i]));
-  const dismissTaskAlert = (i) =>
-    setDismissedTaskAlert((prev) => new Set([...prev, i]));
-
-  const tabItems = [
-    canShowStaff && {
-      key: "staff",
+  const tabItems = CATEGORIES.map((cat) => {
+    const list = cat.key === "all" ? visible : visible.filter((n) => n.category === cat.key);
+    const count = list.filter(isActive).length;
+    const critical = list.some((n) => isActive(n) && n.priority === "Critical");
+    return {
+      key: cat.key,
       label: (
         <TabLabel
-          icon={<FileExclamationOutlined />}
-          label="Staff Docs"
-          shortLabel="Staff"
-          count={visibleStaff.length}
-          badgeColor={expiredCount > 0 ? "#ef4444" : "#f59e0b"}
+          icon={cat.icon}
+          label={cat.label}
+          shortLabel={cat.short}
+          count={count}
+          badgeColor={critical ? "#dc2626" : "#d97706"}
         />
       ),
       children: (
-        <div style={{ padding: "0 2px" }}>
-          {visibleStaff.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                gap: 6,
-                marginBottom: 10,
-                flexWrap: "wrap",
-              }}
-            >
-              {expiredCount > 0 && (
-                <Tag color="error" icon={<WarningOutlined />}>
-                  {expiredCount} Expired
-                </Tag>
-              )}
-              {visibleStaff.length - expiredCount > 0 && (
-                <Tag color="warning" icon={<ClockCircleOutlined />}>
-                  {visibleStaff.length - expiredCount} Expiring Soon
-                </Tag>
-              )}
-            </div>
-          )}
-          {visibleStaff.length === 0 ? (
-            <AllClear text="All staff documents are up to date" />
-          ) : (
-            staffAlerts.map((item, i) =>
-              dismissedStaff.has(i) ? null : (
-                <StaffCard
-                  key={i}
-                  item={item}
-                  onDismiss={() => dismissStaff(i)}
-                />
-              ),
-            )
-          )}
+        <div style={{ maxHeight: "calc(100vh - 260px)", overflowY: "auto", paddingRight: 2 }}>
+          {cat.key === "all" && <SummaryBanner items={visible} />}
+          {renderList(list, `No ${cat.label.toLowerCase()} alerts`)}
         </div>
       ),
-    },
-    canShowOwner && {
-      key: "owner",
-      label: (
-        <TabLabel
-          icon={<DollarOutlined />}
-          label="Owner Pay"
-          shortLabel="Owner"
-          count={visibleOwner.length}
-          badgeColor="#1d4ed8"
-        />
-      ),
-      children: (
-        <div style={{ padding: "0 2px" }}>
-          <SummaryBanner summary={ownerSummary} type="owner" />
-          {visibleOwner.length === 0 ? (
-            <AllClear text="No owner payments due in next 2 days" />
-          ) : (
-            <>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: "#6b7280",
-                  marginBottom: 8,
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
-                }}
-              >
-                Upcoming in 2 days <ArrowRightOutlined />
-              </div>
-              {ownerAlerts.map((item, i) =>
-                dismissedOwner.has(i) ? null : (
-                  <OwnerCard
-                    key={i}
-                    item={item}
-                    onDismiss={() => dismissOwner(i)}
-                  />
-                ),
-              )}
-            </>
-          )}
-        </div>
-      ),
-    },
-    canShowTenant && {
-      key: "tenant",
-      label: (
-        <TabLabel
-          icon={<TeamOutlined />}
-          label="Tenant Collect"
-          shortLabel="Tenant"
-          count={visibleTenant.length}
-          badgeColor="#16a34a"
-        />
-      ),
-      children: (
-        <div style={{ padding: "0 2px" }}>
-          <SummaryBanner summary={tenantSummary} type="tenant" />
-          {visibleTenant.length === 0 ? (
-            <AllClear text="No tenant collections due in next 2 days" />
-          ) : (
-            <>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: "#6b7280",
-                  marginBottom: 8,
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
-                }}
-              >
-                Collect in 2 days <ArrowRightOutlined />
-              </div>
-              {tenantAlerts.map((item, i) =>
-                dismissedTenant.has(i) ? null : (
-                  <TenantCard
-                    key={i}
-                    item={item}
-                    onDismiss={() => dismissTenant(i)}
-                  />
-                ),
-              )}
-            </>
-          )}
-        </div>
-      ),
-    },
-    canShowAsset && {
-      key: "asset",
-      label: (
-        <TabLabel
-          icon={<SafetyCertificateOutlined />}
-          label="Company Assets"
-          shortLabel="Assets"
-          count={visibleAsset.length}
-          badgeColor={expiredAssetCount > 0 ? "#ef4444" : "#7c3aed"}
-        />
-      ),
-      children: (
-        <div style={{ padding: "0 2px" }}>
-          {visibleAsset.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                gap: 6,
-                marginBottom: 10,
-                flexWrap: "wrap",
-              }}
-            >
-              {expiredAssetCount > 0 && (
-                <Tag color="error" icon={<WarningOutlined />}>
-                  {expiredAssetCount} Expired
-                </Tag>
-              )}
-              {visibleAsset.length - expiredAssetCount > 0 && (
-                <Tag color="purple" icon={<ClockCircleOutlined />}>
-                  {visibleAsset.length - expiredAssetCount} Expiring Soon
-                </Tag>
-              )}
-            </div>
-          )}
-          {visibleAsset.length === 0 ? (
-            <AllClear text="All company assets are valid" />
-          ) : (
-            assetAlerts.map((item, i) =>
-              dismissedAsset.has(i) ? null : (
-                <AssetCard
-                  key={i}
-                  item={item}
-                  onDismiss={() => dismissAsset(i)}
-                />
-              ),
-            )
-          )}
-        </div>
-      ),
-    },
-    canShowTaskAlert && {
-      key: "taskalert",
-      label: (
-        <TabLabel
-          icon={<AlertOutlined />}
-          label="Your Alerts"
-          shortLabel=""
-          count={visibleTaskAlert.length}
-          badgeColor="#f59e0b"
-        />
-      ),
-      children: (
-        <div style={{ padding: "0 2px" }}>
-          {visibleTaskAlert.length === 0 ? (
-            <AllClear text="No task alerts assigned" />
-          ) : (
-            <>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: "#6b7280",
-                  marginBottom: 8,
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
-                }}
-              >
-                Your Alerts
-              </div>
-              {taskAlerts.map((item, i) =>
-                dismissedTaskAlert.has(i) ? null : (
-                  <TaskAlertCard
-                    key={i}
-                    item={item}
-                    onDismiss={() => dismissTaskAlert(i)}
-                  />
-                ),
-              )}
-            </>
-          )}
-        </div>
-      ),
-    },
-  ].filter(Boolean);
-
-  if (tabItems.length === 0) return null;
+    };
+  });
 
   return (
     <>
       {/* Bell */}
       <Tooltip title="Notifications" placement="bottom">
         <div
-          onClick={() => {
-            setOpen(true);
-            fetchAll();
-          }}
+          onClick={() => setOpen(true)}
           style={{
             cursor: "pointer",
             display: "flex",
@@ -1063,13 +506,8 @@ const NotificationBell = ({ alertAccess = {} }) => {
             width: 40,
             height: 40,
             borderRadius: 12,
-            background:
-              totalBadge > 0
-                ? expiredCount > 0
-                  ? "#fff1f0"
-                  : "#fffbeb"
-                : "#f9fafb",
-            border: `1.5px solid ${totalBadge > 0 ? (expiredCount > 0 ? "#fca5a5" : "#fde68a") : "#e5e7eb"}`,
+            background: totalBadge > 0 ? (hasCritical ? "#fff1f0" : "#fffbeb") : "#f9fafb",
+            border: `1.5px solid ${totalBadge > 0 ? (hasCritical ? "#fca5a5" : "#fde68a") : "#e5e7eb"}`,
             boxShadow: totalBadge > 0 ? "0 2px 8px rgba(0,0,0,0.08)" : "none",
             transition: "all 0.2s",
           }}
@@ -1095,13 +533,7 @@ const NotificationBell = ({ alertAccess = {} }) => {
       {/* Drawer */}
       <Drawer
         title={
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div
                 style={{
@@ -1109,8 +541,7 @@ const NotificationBell = ({ alertAccess = {} }) => {
                   height: 36,
                   borderRadius: 10,
                   flexShrink: 0,
-                  background:
-                    "linear-gradient(135deg, #1e3a5f 0%, #2d5a8e 100%)",
+                  background: "linear-gradient(135deg, #1e3a5f 0%, #2d5a8e 100%)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -1119,19 +550,12 @@ const NotificationBell = ({ alertAccess = {} }) => {
                 <BellOutlined style={{ color: "#f59e0b", fontSize: 18 }} />
               </div>
               <div>
-                <div
-                  style={{
-                    fontWeight: 700,
-                    fontSize: 15,
-                    color: "#111827",
-                    lineHeight: 1.2,
-                  }}
-                >
+                <div style={{ fontWeight: 700, fontSize: 15, color: "#111827", lineHeight: 1.2 }}>
                   Notifications
                 </div>
                 <div style={{ fontSize: 11, color: "#6b7280" }}>
                   {totalBadge > 0
-                    ? `${totalBadge} alert${totalBadge > 1 ? "s" : ""} require attention`
+                    ? `${totalBadge} alert${totalBadge > 1 ? "s" : ""} need attention`
                     : "All clear"}
                 </div>
               </div>
@@ -1174,12 +598,8 @@ const NotificationBell = ({ alertAccess = {} }) => {
                     justifyContent: "center",
                     transition: "background 0.2s",
                   }}
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.background = "#fee2e2")
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.background = "#fff1f0")
-                  }
+                  onMouseEnter={(e) => (e.currentTarget.style.background = "#fee2e2")}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = "#fff1f0")}
                 >
                   <CloseOutlined style={{ fontSize: 13, color: "#ef4444" }} />
                 </div>
@@ -1190,37 +610,44 @@ const NotificationBell = ({ alertAccess = {} }) => {
         placement="right"
         open={open}
         onClose={() => setOpen(false)}
-        width="min(420px, 100vw)"
+        width="min(440px, 100vw)"
         rootClassName="notification-drawer"
         styles={{
-          header: {
-            borderBottom: "1px solid #f1f5f9",
-            padding: "14px 16px",
-            background: "#fff",
-          },
+          header: { borderBottom: "1px solid #f1f5f9", padding: "14px 16px", background: "#fff" },
           body: { padding: "16px", background: "#f8fafc" },
           mask: { backdropFilter: "blur(2px)" },
         }}
         closeIcon={null}
+        footer={
+          <div
+            onClick={() => {
+              setOpen(false);
+              navigate("/monitoring/alerts");
+            }}
+            style={{
+              cursor: "pointer",
+              textAlign: "center",
+              fontWeight: 600,
+              fontSize: 13,
+              color: "#d97706",
+            }}
+          >
+            <AlertOutlined /> Open Alert Center <ArrowRightOutlined style={{ fontSize: 11 }} />
+          </div>
+        }
       >
         {loading ? (
           <div style={{ textAlign: "center", padding: "60px 0" }}>
             <Spin size="large" />
-            <div style={{ marginTop: 12, color: "#6b7280", fontSize: 13 }}>
-              Loading alerts...
-            </div>
+            <div style={{ marginTop: 12, color: "#6b7280", fontSize: 13 }}>Loading alerts...</div>
           </div>
         ) : (
           <Tabs
             className="notification-tabs"
             items={tabItems}
-            defaultActiveKey={tabItems[0]?.key}
+            defaultActiveKey="all"
             size="small"
-            style={{
-              background: "#fff",
-              borderRadius: 12,
-              padding: "8px 8px 0",
-            }}
+            style={{ background: "#fff", borderRadius: 12, padding: "8px 8px 0" }}
             tabBarStyle={{ marginBottom: 10 }}
           />
         )}

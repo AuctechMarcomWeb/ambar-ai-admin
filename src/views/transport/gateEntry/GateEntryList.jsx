@@ -238,7 +238,6 @@ const GateEntryList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -252,8 +251,6 @@ const GateEntryList = () => {
       title: "GATE ENTRY ID",
       dataIndex: "gateEntryId",
       key: "gateEntryId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -270,8 +267,6 @@ const GateEntryList = () => {
       title: "VEHICLE NUMBER",
       dataIndex: "vehicleNumber",
       key: "vehicleNumber",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -288,8 +283,6 @@ const GateEntryList = () => {
       title: "MOVEMENT TYPE",
       dataIndex: "movementType",
       key: "movementType",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -301,8 +294,6 @@ const GateEntryList = () => {
       title: "DRIVER",
       dataIndex: "driverName",
       key: "driverName",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -314,8 +305,6 @@ const GateEntryList = () => {
       title: "PURPOSE OF VISIT",
       dataIndex: "purposeOfVisit",
       key: "purposeOfVisit",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -327,8 +316,6 @@ const GateEntryList = () => {
       title: "GATE-IN TIME",
       dataIndex: "gateInTime",
       key: "gateInTime",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -340,8 +327,6 @@ const GateEntryList = () => {
       title: "TOTAL TIME INSIDE",
       dataIndex: "totalTimeInside",
       key: "totalTimeInside",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -353,7 +338,6 @@ const GateEntryList = () => {
       title: "ENTRY STATUS",
       dataIndex: "entryStatus",
       key: "entryStatus",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -371,7 +355,6 @@ const GateEntryList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -542,7 +525,7 @@ const GateEntryList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

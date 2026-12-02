@@ -221,7 +221,6 @@ const RoleList = () => {
     {
       title: "Sr No",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["md", "lg", "xl"],
       render: (_, __, index) => (page - 1) * pageSize + index + 1,
@@ -230,7 +229,6 @@ const RoleList = () => {
       title: "ROLE ID",
       dataIndex: "roleId",
       key: "roleId",
-      width: 140,
       responsive: ["lg", "xl"],
       render: (id) => (
         <span className="font-mono text-sm font-semibold text-blue-600">
@@ -242,7 +240,6 @@ const RoleList = () => {
       title: "ROLE NAME",
       dataIndex: "name",
       key: "name",
-      width: 240,
       render: (name, record) => (
         <span
           className={`inline-flex items-center rounded-full px-4 py-1 text-xs font-semibold ${
@@ -270,7 +267,6 @@ const RoleList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 110,
       align: "center",
       render: (status) => (
         <span
@@ -287,7 +283,6 @@ const RoleList = () => {
     {
       title: "ACTIONS",
       key: "actions",
-      width: 120,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -465,7 +460,7 @@ const RoleList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 900 }}
+              scroll={{ x: "max-content" }}
               size="small"
               locale={{ emptyText: "No roles found" }}
             />

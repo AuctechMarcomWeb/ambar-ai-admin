@@ -220,7 +220,6 @@ const RenewalList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -234,8 +233,6 @@ const RenewalList = () => {
       title: "RENEWAL ID",
       dataIndex: "renewalId",
       key: "renewalId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -252,8 +249,6 @@ const RenewalList = () => {
       title: "COMPLIANCE DOCUMENT",
       dataIndex: "documentRef",
       key: "documentRef",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -270,8 +265,6 @@ const RenewalList = () => {
       title: "CURRENT EXPIRY DATE",
       dataIndex: "currentExpiryDate",
       key: "currentExpiryDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -283,8 +276,6 @@ const RenewalList = () => {
       title: "APPLICATION NUMBER",
       dataIndex: "applicationNumber",
       key: "applicationNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -296,8 +287,6 @@ const RenewalList = () => {
       title: "EXPECTED COMPLETION DATE",
       dataIndex: "expectedCompletionDate",
       key: "expectedCompletionDate",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -309,7 +298,6 @@ const RenewalList = () => {
       title: "RENEWAL STAGE",
       dataIndex: "renewalStage",
       key: "renewalStage",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -327,7 +315,6 @@ const RenewalList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -501,7 +488,7 @@ const RenewalList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1220 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

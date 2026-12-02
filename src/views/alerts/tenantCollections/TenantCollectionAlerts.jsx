@@ -268,7 +268,6 @@ const TenantCollectionAlerts = () => {
     {
       title: "Sr No",
       key: "index",
-      width: 70,
       align: "center",
       render: (_, __, index) => (page - 1) * pageSize + index + 1,
     },
@@ -276,7 +275,6 @@ const TenantCollectionAlerts = () => {
       title: "TENANT NAME",
       dataIndex: "tenantName",
       key: "tenantName",
-      width: 200,
       render: (text) => (
         <Tooltip title={text}>
           <div className="flex items-center gap-2">
@@ -290,7 +288,6 @@ const TenantCollectionAlerts = () => {
       title: "CONTRACT CODE",
       dataIndex: "contractCode",
       key: "contractCode",
-      width: 150,
       render: (text) => (
         <Tooltip title={text}>
           <div className="flex items-center gap-2">
@@ -304,7 +301,6 @@ const TenantCollectionAlerts = () => {
       title: "CAMP NAME",
       dataIndex: "campName",
       key: "campName",
-      width: 180,
       render: (text) => (
         <Tooltip title={text}>
           <div className="flex items-center gap-2">
@@ -318,7 +314,6 @@ const TenantCollectionAlerts = () => {
       title: "INSTALLMENT NO",
       dataIndex: "installmentNo",
       key: "installmentNo",
-      width: 140,
       align: "center",
       render: (text) => (
         <Tooltip title={`Installment #${text}`}>
@@ -332,14 +327,12 @@ const TenantCollectionAlerts = () => {
       title: "DUE DATE",
       dataIndex: "dueDate",
       key: "dueDate",
-      width: 130,
       render: renderDateCell,
     },
     {
       title: "DAYS UNTIL DUE",
       dataIndex: "daysUntilDue",
       key: "daysUntilDue",
-      width: 150,
       align: "center",
       render: (text, record) => {
         const statusColors = {
@@ -375,7 +368,6 @@ const TenantCollectionAlerts = () => {
       title: "BALANCE AMOUNT",
       dataIndex: "balanceAmount",
       key: "balanceAmount",
-      width: 150,
       align: "right",
       render: (text) => (
         <Tooltip title={formatCurrency(text)}>
@@ -389,7 +381,6 @@ const TenantCollectionAlerts = () => {
       title: "STATUS",
       dataIndex: "installmentStatus",
       key: "installmentStatus",
-      width: 120,
       align: "center",
       render: (status, record) => {
         const statusMap = {

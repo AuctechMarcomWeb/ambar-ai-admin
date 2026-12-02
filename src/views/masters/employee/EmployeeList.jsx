@@ -231,7 +231,6 @@ const EmployeeList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -245,8 +244,6 @@ const EmployeeList = () => {
       title: "EMPLOYEE ID",
       dataIndex: "employeeId",
       key: "employeeId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -263,8 +260,6 @@ const EmployeeList = () => {
       title: "EMPLOYEE NAME",
       dataIndex: "employeeName",
       key: "employeeName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -281,8 +276,6 @@ const EmployeeList = () => {
       title: "MOBILE NUMBER",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -294,8 +287,6 @@ const EmployeeList = () => {
       title: "DEPARTMENT",
       dataIndex: "department",
       key: "department",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -307,8 +298,6 @@ const EmployeeList = () => {
       title: "DESIGNATION",
       dataIndex: "designation",
       key: "designation",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -320,8 +309,6 @@ const EmployeeList = () => {
       title: "REPORTING SENIOR",
       dataIndex: "reportingSenior",
       key: "reportingSenior",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -333,7 +320,6 @@ const EmployeeList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -355,7 +341,6 @@ const EmployeeList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -524,7 +509,7 @@ const EmployeeList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

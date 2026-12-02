@@ -248,7 +248,6 @@ const DispatchList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -262,8 +261,6 @@ const DispatchList = () => {
       title: "DISPATCH ID",
       dataIndex: "dispatchId",
       key: "dispatchId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -280,8 +277,6 @@ const DispatchList = () => {
       title: "ORDER NUMBER",
       dataIndex: "orderNumber",
       key: "orderNumber",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -298,8 +293,6 @@ const DispatchList = () => {
       title: "CUSTOMER",
       dataIndex: "customer",
       key: "customer",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -311,8 +304,6 @@ const DispatchList = () => {
       title: "DESTINATION",
       dataIndex: "destination",
       key: "destination",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -324,8 +315,6 @@ const DispatchList = () => {
       title: "VEHICLE",
       dataIndex: "vehicleNumber",
       key: "vehicleNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -337,8 +326,6 @@ const DispatchList = () => {
       title: "PLANNED DISPATCH TIME",
       dataIndex: "plannedDispatchTime",
       key: "plannedDispatchTime",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -350,7 +337,6 @@ const DispatchList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -368,7 +354,6 @@ const DispatchList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -547,7 +532,7 @@ const DispatchList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

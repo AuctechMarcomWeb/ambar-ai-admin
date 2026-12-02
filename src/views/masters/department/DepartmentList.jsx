@@ -202,7 +202,6 @@ const DepartmentList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -216,8 +215,6 @@ const DepartmentList = () => {
       title: "DEPARTMENT NAME",
       dataIndex: "departmentName",
       key: "departmentName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -234,8 +231,6 @@ const DepartmentList = () => {
       title: "DEPARTMENT CODE",
       dataIndex: "departmentCode",
       key: "departmentCode",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -247,8 +242,6 @@ const DepartmentList = () => {
       title: "DEPARTMENT HEAD",
       dataIndex: "departmentHead",
       key: "departmentHead",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -260,7 +253,6 @@ const DepartmentList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -282,7 +274,6 @@ const DepartmentList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -440,7 +431,7 @@ const DepartmentList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 880 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

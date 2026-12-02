@@ -33,53 +33,187 @@ const { confirm } = Modal;
 const DUMMY_DATA = [
   {
     id: 1,
+    vehicleId: "VEH-0001",
     registrationNumber: "UP16 AB 1234",
     vehicleType: "Truck",
+    make: "Tata Motors",
+    model: "Signa 3518",
+    manufacturingYear: 2021,
+    fuelType: "Diesel",
+    bodyType: "Closed Body",
     vehicleCapacity: 10,
     capacityUnit: "TON",
+    chassisNumber: "MAT466431M2K12345",
+    engineNumber: "B5.9-180-78812",
+    vehiclePhoto: "",
     ownershipType: "Company",
-    department: "Transport",
-    complianceDocuments: "https://docs.example.com/UP16AB1234",
-    vehicleId: "VEH-0001",
     ownerTransporter: "Shree Ram Transport",
     assignedDriver: "Ramesh Yadav",
+    department: "Transport",
     facility: "Noida Factory - Unit 1",
-    remarks: "Sample remarks 1",
+    currentAvailability: "Available",
+    odometerReading: 45210,
+    lastTripRef: "TRIP-0001",
+    tripsThisMonth: 9,
+    lastServiceDate: "2026-10-15",
+    nextServiceDue: "2027-01-15",
+    gpsEnabled: "Yes",
+    gpsDeviceId: "GPS-AMB-1001",
+    rcNumber: "UP16AB1234-RC",
+    rcExpiry: "2036-03-10",
+    insurancePolicyNo: "POL-ICICI-778812",
+    insuranceCompany: "ICICI Lombard",
+    insuranceExpiry: "2026-12-20",
+    fitnessExpiry: "2027-03-09",
+    permitType: "National Permit",
+    permitNumber: "NP/UP/2021/55120",
+    permitExpiry: "2026-08-31",
+    pucExpiry: "2027-01-05",
+    complianceDocuments: "https://docs.example.com/UP16AB1234",
+    documentFiles: "RC_UP16AB1234.pdf, Insurance_2026.pdf",
+    remarks: "Returned with empty pallets on 30 Nov",
     operationalStatus: "Active",
   },
   {
     id: 2,
+    vehicleId: "VEH-0002",
     registrationNumber: "HR26 CD 5678",
     vehicleType: "Container",
+    make: "Ashok Leyland",
+    model: "Ecomet 1615",
+    manufacturingYear: 2020,
+    fuelType: "Diesel",
+    bodyType: "Container",
     vehicleCapacity: 20,
     capacityUnit: "TON",
+    chassisNumber: "MB1PBEFC9LPXT5678",
+    engineNumber: "H6-ALC-55210",
+    vehiclePhoto: "",
     ownershipType: "Hired",
-    department: "Dispatch",
-    complianceDocuments: "https://docs.example.com/HR26CD5678",
-    vehicleId: "VEH-0002",
     ownerTransporter: "Gati Roadways",
     assignedDriver: "Mohan Lal",
+    department: "Dispatch",
     facility: "Gurugram Warehouse",
-    remarks: "Sample remarks 2",
+    currentAvailability: "Loading",
+    odometerReading: 128400,
+    lastTripRef: "TRIP-0005",
+    tripsThisMonth: 6,
+    lastServiceDate: "2026-09-02",
+    nextServiceDue: "2026-12-02",
+    gpsEnabled: "No",
+    gpsDeviceId: "",
+    rcNumber: "HR26CD5678-RC",
+    rcExpiry: "2035-06-18",
+    insurancePolicyNo: "POL-BAJAJ-441207",
+    insuranceCompany: "Bajaj Allianz",
+    insuranceExpiry: "2027-02-14",
+    fitnessExpiry: "2027-06-17",
+    permitType: "State Permit",
+    permitNumber: "SP/HR/2020/99812",
+    permitExpiry: "2027-06-17",
+    pucExpiry: "2026-11-28",
+    complianceDocuments: "https://docs.example.com/HR26CD5678",
+    documentFiles: "RC_HR26CD5678.pdf",
+    remarks: "PUC expired - renewal booked for 03 Dec",
     operationalStatus: "Active",
   },
   {
     id: 3,
+    vehicleId: "VEH-0003",
     registrationNumber: "DL01 EF 9012",
     vehicleType: "Tempo",
+    make: "Mahindra",
+    model: "Bolero Maxx Pik-Up",
+    manufacturingYear: 2022,
+    fuelType: "CNG",
+    bodyType: "Open Body",
     vehicleCapacity: 2000,
     capacityUnit: "KG",
+    chassisNumber: "MA1ZN2GHKN2A90120",
+    engineNumber: "M2DICR-30019",
+    vehiclePhoto: "",
     ownershipType: "Third Party",
-    department: "Transport",
-    complianceDocuments: "https://docs.example.com/DL01EF9012",
-    operationalStatus: "Under Maintenance",
-    vehicleId: "VEH-0003",
     ownerTransporter: "VRL Logistics",
     assignedDriver: "Sanjay Kumar",
+    department: "Transport",
     facility: "Pune Factory - Unit 2",
-    remarks: "Sample remarks 3",
+    currentAvailability: "On Trip",
+    odometerReading: 38750,
+    lastTripRef: "TRIP-0002",
+    tripsThisMonth: 6,
+    lastServiceDate: "2026-11-05",
+    nextServiceDue: "2027-02-05",
+    gpsEnabled: "No",
+    gpsDeviceId: "",
+    rcNumber: "DL01EF9012-RC",
+    rcExpiry: "2037-01-20",
+    insurancePolicyNo: "POL-HDFC-330918",
+    insuranceCompany: "HDFC ERGO",
+    insuranceExpiry: "2027-01-19",
+    fitnessExpiry: "2026-12-06",
+    permitType: "Local Permit",
+    permitNumber: "LP/DL/2022/10021",
+    permitExpiry: "2027-01-19",
+    pucExpiry: "2027-04-02",
+    complianceDocuments: "https://docs.example.com/DL01EF9012",
+    documentFiles: "Fitness_DL01EF9012.pdf",
+    remarks: "Fitness renewal application submitted",
+    operationalStatus: "Active",
+  },
+  {
+    id: 4,
+    vehicleId: "VEH-0004",
+    registrationNumber: "MH12 GH 3456",
+    vehicleType: "Truck",
+    make: "BharatBenz",
+    model: "1617R",
+    manufacturingYear: 2019,
+    fuelType: "Diesel",
+    bodyType: "Open Body",
+    vehicleCapacity: 16,
+    capacityUnit: "TON",
+    chassisNumber: "MEC0617RCKP033456",
+    engineNumber: "OM926-90022",
+    vehiclePhoto: "",
+    ownershipType: "Hired",
+    ownerTransporter: "VRL Logistics",
+    assignedDriver: "Pappu Singh",
+    department: "Transport",
+    facility: "Pune Factory - Unit 2",
+    currentAvailability: "Under Maintenance",
+    odometerReading: 212900,
+    lastTripRef: "TRIP-0003",
+    tripsThisMonth: 3,
+    lastServiceDate: "2026-06-20",
+    nextServiceDue: "2026-09-20",
+    gpsEnabled: "Yes",
+    gpsDeviceId: "GPS-VRL-2207",
+    rcNumber: "MH12GH3456-RC",
+    rcExpiry: "2034-04-11",
+    insurancePolicyNo: "POL-TATA-118430",
+    insuranceCompany: "Tata AIG",
+    insuranceExpiry: "2027-04-10",
+    fitnessExpiry: "2027-04-10",
+    permitType: "National Permit",
+    permitNumber: "NP/MH/2019/77412",
+    permitExpiry: "2027-04-10",
+    pucExpiry: "2027-02-28",
+    complianceDocuments: "https://docs.example.com/MH12GH3456",
+    documentFiles: "",
+    remarks: "Service overdue - brake work pending",
+    operationalStatus: "Under Maintenance",
   },
 ];
+
+// ========== AVAILABILITY COLORS ==========
+const AVAILABILITY_COLORS = {
+  Available: "bg-green-100 text-green-700",
+  "On Trip": "bg-blue-50 text-blue-700",
+  Loading: "bg-amber-100 text-amber-700",
+  Unloading: "bg-amber-100 text-amber-700",
+  "Under Maintenance": "bg-orange-100 text-orange-700",
+  "Not Available": "bg-red-100 text-red-700",
+};
 
 const VehicleList = () => {
   // ========== STATE ==========
@@ -110,7 +244,7 @@ const VehicleList = () => {
     const filtered = allData.filter((item) => {
       if (status !== "All" && item.operationalStatus !== status) return false;
       if (!searchText) return true;
-      return [item.vehicleId, item.registrationNumber, item.vehicleType, item.ownershipType, item.assignedDriver]
+      return [item.vehicleId, item.registrationNumber, item.vehicleType, item.make, item.ownershipType, item.assignedDriver, item.currentAvailability, item.chassisNumber]
         .join(" ")
         .toLowerCase()
         .includes(searchText);
@@ -203,7 +337,6 @@ const VehicleList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -217,8 +350,6 @@ const VehicleList = () => {
       title: "VEHICLE ID",
       dataIndex: "vehicleId",
       key: "vehicleId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -235,8 +366,6 @@ const VehicleList = () => {
       title: "REGISTRATION NUMBER",
       dataIndex: "registrationNumber",
       key: "registrationNumber",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -253,8 +382,6 @@ const VehicleList = () => {
       title: "VEHICLE TYPE",
       dataIndex: "vehicleType",
       key: "vehicleType",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -266,8 +393,6 @@ const VehicleList = () => {
       title: "OWNERSHIP TYPE",
       dataIndex: "ownershipType",
       key: "ownershipType",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -279,8 +404,6 @@ const VehicleList = () => {
       title: "ASSIGNED DRIVER",
       dataIndex: "assignedDriver",
       key: "assignedDriver",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -289,10 +412,43 @@ const VehicleList = () => {
     },
 
     {
+      title: "CURRENT AVAILABILITY",
+      dataIndex: "currentAvailability",
+      key: "currentAvailability",
+      align: "center",
+      render: (value) => (
+        <span
+          className={`inline-flex min-w-[76px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
+            AVAILABILITY_COLORS[value] || "bg-gray-100 text-gray-700"
+          }`}
+        >
+          {value || "—"}
+        </span>
+      ),
+    },
+
+    {
+      title: "INSURANCE EXPIRY",
+      dataIndex: "insuranceExpiry",
+      key: "insuranceExpiry",
+      align: "center",
+      render: (value) => {
+        if (!value) return "—";
+        const days = Math.ceil((new Date(value) - new Date(new Date().toDateString())) / 86400000);
+        return (
+          <Tooltip title={days < 0 ? `Expired ${-days} days ago` : `${days} days left`}>
+            <span className={days < 0 ? "font-semibold text-red-600" : days <= 30 ? "font-semibold text-amber-600" : ""}>
+              {value}
+            </span>
+          </Tooltip>
+        );
+      },
+    },
+
+    {
       title: "OPERATIONAL STATUS",
       dataIndex: "operationalStatus",
       key: "operationalStatus",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -314,7 +470,6 @@ const VehicleList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -354,13 +509,38 @@ const VehicleList = () => {
     "Vehicle ID": item.vehicleId,
     "Registration Number": item.registrationNumber,
     "Vehicle Type": item.vehicleType,
+    "Make / Brand": item.make,
+    "Model": item.model,
+    "Manufacturing Year": item.manufacturingYear,
+    "Fuel Type": item.fuelType,
+    "Body Type": item.bodyType,
     "Vehicle Capacity": item.vehicleCapacity,
     "Capacity Unit": item.capacityUnit,
+    "Chassis Number": item.chassisNumber,
+    "Engine Number": item.engineNumber,
     "Ownership Type": item.ownershipType,
     "Owner / Transporter": item.ownerTransporter,
     "Assigned Driver": item.assignedDriver,
     "Department": item.department,
     "Facility": item.facility,
+    "Current Availability": item.currentAvailability,
+    "Odometer (KM)": item.odometerReading,
+    "Last Trip ID": item.lastTripRef,
+    "Trips This Month": item.tripsThisMonth,
+    "Last Service Date": item.lastServiceDate,
+    "Next Service Due": item.nextServiceDue,
+    "GPS Enabled": item.gpsEnabled,
+    "GPS Device ID": item.gpsDeviceId,
+    "RC Number": item.rcNumber,
+    "RC Expiry": item.rcExpiry,
+    "Insurance Policy No": item.insurancePolicyNo,
+    "Insurance Company": item.insuranceCompany,
+    "Insurance Expiry": item.insuranceExpiry,
+    "Fitness Expiry": item.fitnessExpiry,
+    "Permit Type": item.permitType,
+    "Permit Number": item.permitNumber,
+    "Permit Expiry": item.permitExpiry,
+    "PUC Expiry": item.pucExpiry,
     "Compliance Documents": item.complianceDocuments,
     "Remarks": item.remarks,
     "Operational Status": item.operationalStatus,
@@ -481,7 +661,7 @@ const VehicleList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1220 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

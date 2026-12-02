@@ -11,12 +11,38 @@ import {
 } from "@ant-design/icons";
 import SetAlertTimeModal from "./SetAlertTimeModal";
 import { handleExport } from "../../../Utils/exportUtils";
-import { getRequest, postRequest, putRequest, deleteRequest } from "../../../Helpers";
 
 const { Option } = Select;
 const { confirm } = Modal;
 
+// ========== STATIC DATA (API removed) - proposal 8.1 / 8.2 / 7.4 ==========
+const STATIC_DATA = [
+    { id: 1, alertName: "Excessive Gate Waiting", module: "Transport", triggerType: "After Delay / Overdue", thresholdValue: 60, thresholdUnit: "Minutes", reminderFrequency: "Every 30 Minutes", escalateAfter: 2, escalateUnit: "Hours", priority: "Medium", channels: ["In-App", "Push"], status: "Active" },
+    { id: 2, alertName: "Loading / Unloading Delay", module: "Transport", triggerType: "After Delay / Overdue", thresholdValue: 30, thresholdUnit: "Minutes", reminderFrequency: "Every 30 Minutes", escalateAfter: 1, escalateUnit: "Hours", priority: "High", channels: ["In-App", "Push"], status: "Active" },
+    { id: 3, alertName: "Dispatch Delay", module: "Transport", triggerType: "After Delay / Overdue", thresholdValue: 45, thresholdUnit: "Minutes", reminderFrequency: "Hourly", escalateAfter: 2, escalateUnit: "Hours", priority: "Medium", channels: ["In-App", "Push"], status: "Active" },
+    { id: 4, alertName: "Delivery Delay", module: "Transport", triggerType: "After Delay / Overdue", thresholdValue: 2, thresholdUnit: "Hours", reminderFrequency: "Hourly", escalateAfter: 24, escalateUnit: "Hours", priority: "High", channels: ["In-App", "Email", "Push"], status: "Active" },
+    { id: 5, alertName: "Overdue Vehicle Return", module: "Transport", triggerType: "After Delay / Overdue", thresholdValue: 4, thresholdUnit: "Hours", reminderFrequency: "Twice Daily", escalateAfter: 1, escalateUnit: "Days", priority: "High", channels: ["In-App", "Email", "Push"], status: "Active" },
+    { id: 6, alertName: "Missing POD", module: "Transport", triggerType: "After Delay / Overdue", thresholdValue: 48, thresholdUnit: "Hours", reminderFrequency: "Daily", escalateAfter: 3, escalateUnit: "Days", priority: "Medium", channels: ["In-App", "Email"], status: "Active" },
+    { id: 7, alertName: "Pending Expense Approval", module: "Expense", triggerType: "After Delay / Overdue", thresholdValue: 2, thresholdUnit: "Days", reminderFrequency: "Daily", escalateAfter: 5, escalateUnit: "Days", priority: "Low", channels: ["In-App", "Email"], status: "Active" },
+    { id: 8, alertName: "Overdue Employee Task", module: "Work Allocation", triggerType: "After Delay / Overdue", thresholdValue: 1, thresholdUnit: "Days", reminderFrequency: "Daily", escalateAfter: 2, escalateUnit: "Days", priority: "High", channels: ["In-App", "Push"], status: "Active" },
+    { id: 9, alertName: "Document Expiry", module: "Compliance", triggerType: "Before Due / Expiry", thresholdValue: 60, thresholdUnit: "Days", reminderFrequency: "Every 7 Days", escalateAfter: 30, escalateUnit: "Days", priority: "Critical", channels: ["In-App", "Email", "Push"], status: "Active" },
+    { id: 10, alertName: "Pending Maintenance Action", module: "Maintenance", triggerType: "After Delay / Overdue", thresholdValue: 1, thresholdUnit: "Days", reminderFrequency: "Daily", escalateAfter: 3, escalateUnit: "Days", priority: "Medium", channels: ["In-App"], status: "Active" },
+    { id: 11, alertName: "Overdue Purchase / Delivery", module: "Purchase", triggerType: "After Delay / Overdue", thresholdValue: 1, thresholdUnit: "Days", reminderFrequency: "Daily", escalateAfter: 3, escalateUnit: "Days", priority: "High", channels: ["In-App", "Email"], status: "Active" },
+    { id: 12, alertName: "Material Not Returned", module: "Material Outward", triggerType: "After Delay / Overdue", thresholdValue: 1, thresholdUnit: "Days", reminderFrequency: "Every 2 Days", escalateAfter: 7, escalateUnit: "Days", priority: "High", channels: ["In-App", "Email"], status: "Active" },
+    { id: 13, alertName: "Missing Operational Update", module: "Transport", triggerType: "After Delay / Overdue", thresholdValue: 6, thresholdUnit: "Hours", reminderFrequency: "Twice Daily", escalateAfter: 12, escalateUnit: "Hours", priority: "Low", channels: ["In-App", "Push"], status: "Inactive" },
+];
+
+// 1 -> "1 hour", 2 -> "2 hours"
+const formatTime = (value, unit) => {
+    if (!value) return "—";
+    const u = String(unit || "").toLowerCase();
+    return `${value} ${value === 1 ? u.replace(/s$/, "") : u}`;
+};
+
+const PRIORITY_COLORS = { Low: "blue", Medium: "gold", High: "orange", Critical: "red" };
+
 const SetAlertTime = () => {
+    const [allRecords, setAllRecords] = useState(STATIC_DATA);
     const [records, setRecords] = useState([]);
     const [loading, setLoading] = useState(false);
     const [filterStatus, setFilterStatus] = useState("All");
@@ -28,34 +54,21 @@ const SetAlertTime = () => {
     const [modalVisible, setModalVisible] = useState(false);
     const [editingRecord, setEditingRecord] = useState(null);
 
-    /* ── Fetch ─────────────────────────────── */
-    const fetchRecords = async () => {
+    /* ── Fetch (static data filter) ─────────── */
+    const fetchRecords = () => {
         setLoading(true);
-        try {
-            const params = new URLSearchParams();
-            if (filterStatus !== "All") params.append("Status", filterStatus);
-            if (searchText.trim()) params.append("SearchText", searchText.trim());
-            params.append("PageNumber", String(page));
-            params.append("PageSize", String(pageSize));
-
-            const res = await getRequest(`AlertTime?${params.toString()}`);
-
-            if (res?.data?.success) {
-                const rows = Array.isArray(res.data.data) ? res.data.data : [];
-                setRecords(rows);
-                setTotalRecords(res.data?.pagination?.totalRecords || rows.length);
-            } else {
-                message.error(res?.data?.message || "Failed to fetch alert times");
-            }
-        } catch (err) {
-            console.error(err);
-            message.error(err?.response?.data?.message || "Failed to fetch alert times");
-        } finally {
-            setLoading(false);
-        }
+        const q = searchText.trim().toLowerCase();
+        const filtered = allRecords.filter((r) => {
+            if (filterStatus !== "All" && r.status !== filterStatus) return false;
+            if (!q) return true;
+            return [r.alertName, r.module, r.priority].join(" ").toLowerCase().includes(q);
+        });
+        setTotalRecords(filtered.length);
+        setRecords(filtered.slice((page - 1) * pageSize, page * pageSize));
+        setLoading(false);
     };
 
-    useEffect(() => { fetchRecords(); }, [filterStatus, page, pageSize]);
+    useEffect(() => { fetchRecords(); }, [allRecords, filterStatus, page, pageSize]);
 
     /* ── Handlers ───────────────────────────── */
     const handleAdd = () => { setEditingRecord(null); setModalVisible(true); };
@@ -69,47 +82,25 @@ const SetAlertTime = () => {
             okText: "Yes, Delete",
             okType: "danger",
             cancelText: "Cancel",
-            onOk: async () => {
-                try {
-                    const res = await deleteRequest(`AlertTime/${record.id}`);
-                    if (res?.data?.success) {
-                        message.success(`"${record.alertName}" deleted successfully!`);
-                        fetchRecords();
-                    } else {
-                        message.error(res?.data?.message || "Failed to delete");
-                    }
-                } catch (err) {
-                    message.error(err?.response?.data?.message || "Failed to delete");
-                }
+            onOk: () => {
+                setAllRecords((prev) => prev.filter((r) => r.id !== record.id));
+                message.success(`"${record.alertName}" deleted successfully!`);
             },
         });
     };
 
-    const handleSave = async (values) => {
-        try {
-            const payload = {
-                alertName: values.alertName,
-                days: values.days,
-                status: values.status || "Active",
-            };
-
-            let res;
-            if (editingRecord) {
-                res = await putRequest({ url: `AlertTime/${editingRecord.id}`, cred: payload });
-            } else {
-                res = await postRequest({ url: "AlertTime", cred: payload });
-            }
-
-            if (res?.data?.success) {
-                message.success(editingRecord ? "Updated successfully!" : "Added successfully!");
-                setModalVisible(false);
-                fetchRecords();
-            } else {
-                message.error(res?.data?.message || "Operation failed");
-            }
-        } catch (err) {
-            message.error(err?.response?.data?.message || "Operation failed");
+    const handleSave = (values) => {
+        if (editingRecord) {
+            setAllRecords((prev) =>
+                prev.map((r) => (r.id === editingRecord.id ? { ...r, ...values, alertName: r.alertName } : r)),
+            );
+            message.success("Updated successfully!");
+        } else {
+            const nextId = allRecords.length ? Math.max(...allRecords.map((r) => r.id)) + 1 : 1;
+            setAllRecords((prev) => [{ ...values, id: nextId }, ...prev]);
+            message.success("Added successfully!");
         }
+        setModalVisible(false);
     };
 
     const resetFilters = () => {
@@ -123,7 +114,6 @@ const SetAlertTime = () => {
         {
             title: "Sr No",
             key: "sr",
-            width: 70,
             align: "center",
             render: (_, __, i) => (page - 1) * pageSize + i + 1,
         },
@@ -138,26 +128,64 @@ const SetAlertTime = () => {
             ),
         },
         {
-            title: "DAYS BEFORE EXPIRY",
-            dataIndex: "days",
-            key: "days",
-            width: 180,
+            title: "MODULE",
+            dataIndex: "module",
+            key: "module",
+            render: (m) => m || "—",
+        },
+        {
+            title: "TRIGGER",
+            dataIndex: "triggerType",
+            key: "triggerType",
+            render: (t) => (
+                <span style={{ color: t === "Before Due / Expiry" ? "#7c3aed" : "#475569", fontWeight: 500 }}>
+                    {t}
+                </span>
+            ),
+        },
+        {
+            title: "THRESHOLD",
+            key: "threshold",
             align: "center",
-            render: (d) => (
+            render: (_, r) => (
                 <Tag className="!rounded-full"
                     icon={<ClockCircleOutlined />}
                     color="blue"
                     style={{ fontWeight: 700, fontSize: 13, padding: "3px 12px" }}
                 >
-                    {d} days
+                    {formatTime(r.thresholdValue, r.thresholdUnit)}
                 </Tag>
             ),
+        },
+        {
+            title: "REMINDER",
+            dataIndex: "reminderFrequency",
+            key: "reminderFrequency",
+            align: "center",
+        },
+        {
+            title: "ESCALATE AFTER",
+            key: "escalate",
+            align: "center",
+            render: (_, r) => formatTime(r.escalateAfter, r.escalateUnit),
+        },
+        {
+            title: "PRIORITY",
+            dataIndex: "priority",
+            key: "priority",
+            align: "center",
+            render: (p) => <Tag className="!rounded-full" color={PRIORITY_COLORS[p]}>{p}</Tag>,
+        },
+        {
+            title: "CHANNELS",
+            dataIndex: "channels",
+            key: "channels",
+            render: (c) => (Array.isArray(c) && c.length ? c.join(", ") : "—"),
         },
         {
             title: "STATUS",
             dataIndex: "status",
             key: "status",
-            width: 120,
             align: "center",
             render: (s) => (
                 <span
@@ -180,7 +208,6 @@ const SetAlertTime = () => {
         {
             title: "ACTION",
             key: "actions",
-            width: 110,
             align: "center",
             fixed: "right",
             render: (_, record) => (
@@ -209,7 +236,13 @@ const SetAlertTime = () => {
     const exportData = records.map((r, i) => ({
         "Sr No": (page - 1) * pageSize + i + 1,
         "Alert Name": r.alertName,
-        "Days Before Expiry": r.days,
+        Module: r.module,
+        Trigger: r.triggerType,
+        Threshold: `${r.thresholdValue} ${r.thresholdUnit}`,
+        "Reminder Frequency": r.reminderFrequency,
+        "Escalate After": r.escalateAfter ? `${r.escalateAfter} ${r.escalateUnit}` : "",
+        Priority: r.priority,
+        Channels: (r.channels || []).join(", "),
         Status: r.status,
     }));
 
@@ -224,7 +257,9 @@ const SetAlertTime = () => {
                         <span style={{ fontSize: 17, fontWeight: 700, color: "#1a1a2e" }}>
                             Set Alert Time
                         </span>
-                    
+                        <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                            Alert thresholds, reminders & escalation
+                        </span>
                     </div>
                     <Button
                         type="primary"
@@ -261,7 +296,7 @@ const SetAlertTime = () => {
                                     SEARCH
                                 </span>
                                 <Input
-                                    placeholder="Search alert name..."
+                                    placeholder="Alert name, module..."
                                     value={searchText}
                                     onChange={(e) => setSearchText(e.target.value)}
                                     onPressEnter={() => { setPage(1); fetchRecords(); }}
@@ -355,7 +390,7 @@ const SetAlertTime = () => {
                 onCancel={() => setModalVisible(false)}
                 onSave={handleSave}
                 editingRecord={editingRecord}
-                existingNames={records.map((r) => r.alertName)}
+                existingNames={allRecords.map((r) => r.alertName)}
             />
         </div>
     );

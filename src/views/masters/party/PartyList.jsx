@@ -206,7 +206,6 @@ const PartyList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -220,8 +219,6 @@ const PartyList = () => {
       title: "PARTY CODE",
       dataIndex: "partyCode",
       key: "partyCode",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -238,8 +235,6 @@ const PartyList = () => {
       title: "PARTY NAME",
       dataIndex: "partyName",
       key: "partyName",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -256,8 +251,6 @@ const PartyList = () => {
       title: "PARTY TYPE",
       dataIndex: "partyType",
       key: "partyType",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -269,8 +262,6 @@ const PartyList = () => {
       title: "CONTACT PERSON",
       dataIndex: "contactPerson",
       key: "contactPerson",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -282,8 +273,6 @@ const PartyList = () => {
       title: "MOBILE NUMBER",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -295,8 +284,6 @@ const PartyList = () => {
       title: "CITY",
       dataIndex: "city",
       key: "city",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -308,7 +295,6 @@ const PartyList = () => {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
-      width: 150,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -330,7 +316,6 @@ const PartyList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -497,7 +482,7 @@ const PartyList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1390 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />

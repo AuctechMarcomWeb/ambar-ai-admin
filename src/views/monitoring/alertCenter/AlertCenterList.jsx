@@ -268,7 +268,6 @@ const AlertCenterList = () => {
     {
       title: "Sr.No.",
       key: "index",
-      width: 70,
       align: "center",
       responsive: ["lg", "xl"],
       render: (_, __, index) => (
@@ -282,8 +281,6 @@ const AlertCenterList = () => {
       title: "ALERT ID",
       dataIndex: "alertId",
       key: "alertId",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -300,8 +297,6 @@ const AlertCenterList = () => {
       title: "EVENT TYPE",
       dataIndex: "eventType",
       key: "eventType",
-      width: 200,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span
@@ -318,8 +313,6 @@ const AlertCenterList = () => {
       title: "PRIORITY",
       dataIndex: "priority",
       key: "priority",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -331,8 +324,6 @@ const AlertCenterList = () => {
       title: "REFERENCE RECORD",
       dataIndex: "referenceRecord",
       key: "referenceRecord",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -344,8 +335,6 @@ const AlertCenterList = () => {
       title: "RESPONSIBLE EMPLOYEE",
       dataIndex: "responsibleEmployee",
       key: "responsibleEmployee",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -357,8 +346,6 @@ const AlertCenterList = () => {
       title: "ESCALATION LEVEL",
       dataIndex: "escalationLevel",
       key: "escalationLevel",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -370,8 +357,6 @@ const AlertCenterList = () => {
       title: "RAISED AT",
       dataIndex: "raisedAt",
       key: "raisedAt",
-      width: 180,
-      ellipsis: true,
       render: (text) => (
         <Tooltip title={text}>
           <span>{text || "—"}</span>
@@ -383,7 +368,6 @@ const AlertCenterList = () => {
       title: "ALERT STATUS",
       dataIndex: "alertStatus",
       key: "alertStatus",
-      width: 170,
       align: "center",
       render: (value) => (
         <Tooltip title={value}>
@@ -401,7 +385,6 @@ const AlertCenterList = () => {
     {
       title: "ACTION",
       key: "actions",
-      width: 140,
       align: "center",
       fixed: "right",
       render: (_, record) => (
@@ -577,7 +560,7 @@ const AlertCenterList = () => {
               rowKey="id"
               loading={loading}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: "max-content" }}
               size="small"
               responsive
             />
