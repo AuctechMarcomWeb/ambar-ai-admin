@@ -23,6 +23,8 @@ import TransporterList from "./views/masters/transporter/TransporterList";
 import VehicleList from "./views/masters/vehicle/VehicleList";
 import DriverList from "./views/masters/driver/DriverList";
 import AssetList from "./views/masters/asset/AssetList";
+import AssetCategoryList from "./views/masters/assetCategory/AssetCategoryList";
+import PurposeOfVisitList from "./views/masters/purposeOfVisit/PurposeOfVisitList";
 import MaterialList from "./views/masters/material/MaterialList";
 import UomList from "./views/masters/uom/UomList";
 import ExpenseCategoryList from "./views/masters/expenseCategory/ExpenseCategoryList";
@@ -135,6 +137,14 @@ const routes = [
   {
     path: "/masters/driver",
     element: DriverList,
+  },
+  {
+    path: "/masters/purpose-of-visit",
+    element: PurposeOfVisitList,
+  },
+  {
+    path: "/masters/asset-category",
+    element: AssetCategoryList,
   },
   {
     path: "/masters/asset",

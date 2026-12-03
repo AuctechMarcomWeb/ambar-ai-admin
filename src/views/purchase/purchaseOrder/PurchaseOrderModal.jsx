@@ -48,7 +48,6 @@ const PurchaseOrderModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && purchaseOrderData) {
         form.setFieldsValue({
-          poId: purchaseOrderData.poId,
           requestRef: purchaseOrderData.requestRef,
           vendor: purchaseOrderData.vendor,
           quotationNumber: purchaseOrderData.quotationNumber,
@@ -163,15 +162,6 @@ const PurchaseOrderModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="PO ID"
-              name="poId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

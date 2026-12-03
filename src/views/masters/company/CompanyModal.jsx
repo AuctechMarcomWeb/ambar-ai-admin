@@ -44,7 +44,6 @@ const CompanyModal = ({
       if ((mode === "edit" || mode === "view") && companyData) {
         form.setFieldsValue({
           companyName: companyData.companyName,
-          companyCode: companyData.companyCode,
           companyLogo: toFileList(companyData.companyLogo),
           gstNumber: companyData.gstNumber,
           panNumber: companyData.panNumber,
@@ -73,7 +72,6 @@ const CompanyModal = ({
 
       const payload = {
         companyName: values.companyName,
-        companyCode: values.companyCode,
         companyLogo: (values.companyLogo || []).map((file) => file.name).join(", "),
         gstNumber: values.gstNumber,
         panNumber: values.panNumber,
@@ -164,20 +162,6 @@ const CompanyModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter company name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Company Code"
-              name="companyCode"
-              rules={[
-                { required: true, message: "Please enter company code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter company code" size="middle" />
             </Form.Item>
           </Col>
 

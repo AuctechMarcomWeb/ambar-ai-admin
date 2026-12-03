@@ -35,7 +35,6 @@ const OutwardFollowupModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && followUpData) {
         form.setFieldsValue({
-          followupId: followUpData.followupId,
           outwardRef: followUpData.outwardRef,
           followUpDate: followUpData.followUpDate ? dayjs(followUpData.followUpDate) : undefined,
           vendorUpdate: followUpData.vendorUpdate,
@@ -142,15 +141,6 @@ const OutwardFollowupModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Follow-up ID"
-              name="followupId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

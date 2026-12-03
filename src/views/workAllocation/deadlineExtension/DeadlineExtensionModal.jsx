@@ -35,7 +35,6 @@ const DeadlineExtensionModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && extensionRequestData) {
         form.setFieldsValue({
-          requestId: extensionRequestData.requestId,
           taskRef: extensionRequestData.taskRef,
           requestedBy: extensionRequestData.requestedBy,
           originalDeadline: extensionRequestData.originalDeadline ? dayjs(extensionRequestData.originalDeadline) : undefined,
@@ -138,15 +137,6 @@ const DeadlineExtensionModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Request ID"
-              name="requestId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

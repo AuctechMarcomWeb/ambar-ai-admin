@@ -48,7 +48,6 @@ const GoodsReceiptModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && receiptData) {
         form.setFieldsValue({
-          receiptId: receiptData.receiptId,
           poRef: receiptData.poRef,
           vendor: receiptData.vendor,
           actualDeliveryDate: receiptData.actualDeliveryDate ? dayjs(receiptData.actualDeliveryDate) : undefined,
@@ -157,15 +156,6 @@ const GoodsReceiptModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Receipt ID"
-              name="receiptId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

@@ -34,7 +34,6 @@ const VendorModal = ({
       if ((mode === "edit" || mode === "view") && vendorData) {
         form.setFieldsValue({
           vendorName: vendorData.vendorName,
-          vendorCode: vendorData.vendorCode,
           vendorType: vendorData.vendorType,
           contactPerson: vendorData.contactPerson,
           mobileNumber: vendorData.mobileNumber,
@@ -166,16 +165,6 @@ const VendorModal = ({
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
-              label="Vendor Code"
-              name="vendorCode"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
               label="Vendor Type"
               name="vendorType"
               rules={[
@@ -249,7 +238,7 @@ const VendorModal = ({
               <Input placeholder="Enter pan number" size="middle" />
             </Form.Item>
           </Col>
-
+{/* 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
               label="Service Category"
@@ -264,7 +253,7 @@ const VendorModal = ({
                 ))}
               </Select>
             </Form.Item>
-          </Col>
+          </Col> */}
 
           <Col xs={24} sm={24} md={24}>
             <Form.Item

@@ -34,7 +34,6 @@ const PartyModal = ({
         form.setFieldsValue({
           partyType: partyData.partyType,
           partyName: partyData.partyName,
-          partyCode: partyData.partyCode,
           contactPerson: partyData.contactPerson,
           mobileNumber: partyData.mobileNumber,
           email: partyData.email,
@@ -103,7 +102,7 @@ const PartyModal = ({
   const getTitle = () => {
     switch (mode) {
       case "add":
-        return "Add Party";
+        return "Add Customer";
       case "edit":
         return "Edit Party";
       case "view":
@@ -145,7 +144,7 @@ const PartyModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
+          {/* <Col xs={24} sm={24} md={12}>
             <Form.Item
               label="Party Type"
               name="partyType"
@@ -162,7 +161,7 @@ const PartyModal = ({
                 ))}
               </Select>
             </Form.Item>
-          </Col>
+          </Col> */}
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
@@ -175,16 +174,6 @@ const PartyModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter party name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Party Code"
-              name="partyCode"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
             </Form.Item>
           </Col>
 

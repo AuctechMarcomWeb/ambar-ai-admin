@@ -33,9 +33,7 @@ const RouteModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && routeData) {
         form.setFieldsValue({
-          routeId: routeData.routeId,
           routeName: routeData.routeName,
-          routeCode: routeData.routeCode,
           originLocation: routeData.originLocation,
           destination: routeData.destination,
           intermediateStops: routeData.intermediateStops,
@@ -61,7 +59,6 @@ const RouteModal = ({
 
       const payload = {
         routeName: values.routeName,
-        routeCode: values.routeCode,
         originLocation: values.originLocation,
         destination: values.destination,
         intermediateStops: values.intermediateStops || [],
@@ -138,15 +135,6 @@ const RouteModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Route ID"
-              name="routeId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
@@ -159,20 +147,6 @@ const RouteModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter route name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Route Code"
-              name="routeCode"
-              rules={[
-                { required: true, message: "Please enter route code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter route code" size="middle" />
             </Form.Item>
           </Col>
 

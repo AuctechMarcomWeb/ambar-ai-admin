@@ -376,7 +376,9 @@ const PartyList = () => {
           <div className="flex flex-wrap items-center gap-2">
             <ShopOutlined className="text-xl text-[#c89a3d]" />
             <span className="text-[17px] font-bold text-gray-900">
-              Customer & Supplier Master
+              Customer   Master
+               {/* & Supplier  */}
+             
             </span>
           </div>
 
@@ -387,7 +389,7 @@ const PartyList = () => {
             size="middle"
             className="!rounded-md !font-semibold"
           >
-            Add Party
+            Add Customer
           </Button>
         </div>
 

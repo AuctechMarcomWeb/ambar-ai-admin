@@ -130,7 +130,13 @@ const ProcessingTimeList = () => {
     const filtered = allData.filter((item) => {
       if (status !== "All" && item.status !== status) return false;
       if (!searchText) return true;
-      return [item.ruleId, item.ruleName, item.activityType, item.durationUnit, item.facility]
+      return [
+        item.ruleId,
+        item.ruleName,
+        item.activityType,
+        item.durationUnit,
+        item.facility,
+      ]
         .join(" ")
         .toLowerCase()
         .includes(searchText);
@@ -372,9 +378,9 @@ const ProcessingTimeList = () => {
   const exportData = allData.map((item) => ({
     "Rule ID": item.ruleId,
     "Rule Name": item.ruleName,
-    "Module": item.module,
+    Module: item.module,
     "Activity Type": item.activityType,
-    "Facility": item.facility,
+    Facility: item.facility,
     "Vehicle Type": item.vehicleType,
     "Standard Duration": item.standardDuration,
     "Duration Unit": item.durationUnit,
@@ -383,7 +389,7 @@ const ProcessingTimeList = () => {
     "Applicable Working Hours": item.applicableWorkingHours,
     "Effective From": item.effectiveFrom,
     "Effective To": item.effectiveTo,
-    "Status": item.status,
+    Status: item.status,
   }));
 
   // ========== RENDER ==========
@@ -470,21 +476,39 @@ const ProcessingTimeList = () => {
             <div className="flex flex-wrap gap-2">
               <Button
                 icon={<FileExcelOutlined />}
-                onClick={() => handleExport("excel", exportData, "Operational_Processing_Time_Master")}
+                onClick={() =>
+                  handleExport(
+                    "excel",
+                    exportData,
+                    "Operational_Processing_Time_Master",
+                  )
+                }
                 className="!rounded-md !border-0 !bg-[#16a34a] !font-semibold !text-white hover:!bg-[#15803d]"
               >
                 Excel
               </Button>
               <Button
                 icon={<FilePdfOutlined />}
-                onClick={() => handleExport("csv", exportData, "Operational_Processing_Time_Master")}
+                onClick={() =>
+                  handleExport(
+                    "csv",
+                    exportData,
+                    "Operational_Processing_Time_Master",
+                  )
+                }
                 className="!rounded-md !border-0 !bg-[#06b6d4] !font-semibold !text-white hover:!bg-[#0891b2]"
               >
                 CSV
               </Button>
               <Button
                 icon={<PrinterOutlined />}
-                onClick={() => handleExport("print", exportData, "Operational_Processing_Time_Master")}
+                onClick={() =>
+                  handleExport(
+                    "print",
+                    exportData,
+                    "Operational_Processing_Time_Master",
+                  )
+                }
                 className="!rounded-md !border-0 !bg-gray-500 !font-semibold !text-white hover:!bg-gray-600"
               >
                 Print

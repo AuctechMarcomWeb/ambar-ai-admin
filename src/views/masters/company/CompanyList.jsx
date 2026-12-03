@@ -150,6 +150,7 @@ const CompanyList = () => {
         {
           ...values,
           id: nextId,
+          companyCode: `CMP-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,
       ]);

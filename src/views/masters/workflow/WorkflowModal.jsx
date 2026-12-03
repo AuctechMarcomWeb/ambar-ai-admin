@@ -38,9 +38,7 @@ const WorkflowModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && workflowData) {
         form.setFieldsValue({
-          workflowId: workflowData.workflowId,
           workflowName: workflowData.workflowName,
-          workflowCode: workflowData.workflowCode,
           module: workflowData.module,
           workflowType: workflowData.workflowType,
           department: workflowData.department,
@@ -71,7 +69,6 @@ const WorkflowModal = ({
 
       const payload = {
         workflowName: values.workflowName,
-        workflowCode: values.workflowCode,
         module: values.module,
         workflowType: values.workflowType,
         department: values.department,
@@ -153,15 +150,6 @@ const WorkflowModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Workflow ID"
-              name="workflowId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
@@ -174,20 +162,6 @@ const WorkflowModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter workflow name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Workflow Code"
-              name="workflowCode"
-              rules={[
-                { required: true, message: "Please enter workflow code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter workflow code" size="middle" />
             </Form.Item>
           </Col>
 

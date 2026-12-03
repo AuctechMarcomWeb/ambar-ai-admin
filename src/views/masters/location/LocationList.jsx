@@ -150,6 +150,7 @@ const LocationList = () => {
         {
           ...values,
           id: nextId,
+          locationCode: `LOC-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,
       ]);

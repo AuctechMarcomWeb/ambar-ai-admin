@@ -359,16 +359,6 @@ const VehicleModal = ({
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
-              label="Vehicle ID"
-              name="vehicleId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
               label="Registration Number"
               name="registrationNumber"
               rules={[
@@ -428,18 +418,18 @@ const VehicleModal = ({
             name="ownerTransporter"
             options={OWNER_TRANSPORTER_OPTIONS}
           />
-          <SelectField
+          {/* <SelectField
             label="Assigned Driver"
             name="assignedDriver"
             options={ASSIGNED_DRIVER_OPTIONS}
-          />
+          /> */}
           <SelectField
             label="Department"
             name="department"
             options={DEPARTMENT_OPTIONS}
           />
           <SelectField
-            label="Facility"
+            label="Company&Facility"
             name="facility"
             options={FACILITY_OPTIONS}
           />
@@ -454,12 +444,12 @@ const VehicleModal = ({
             required
           />
           <NumberField label="Odometer Reading (KM)" name="odometerReading" />
-          <TextField
+          {/* <TextField
             label="Last Trip ID"
             name="lastTripRef"
             placeholder="e.g. TRIP-0001"
-          />
-          <NumberField label="Trips This Month" name="tripsThisMonth" />
+          /> */}
+          {/* <NumberField label="Trips This Month" name="tripsThisMonth" /> */}
           <DateField label="Last Service Date" name="lastServiceDate" />
           <DateField label="Next Service Due" name="nextServiceDue" />
 

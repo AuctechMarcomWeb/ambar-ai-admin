@@ -54,7 +54,6 @@ const DispatchModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && dispatchData) {
         form.setFieldsValue({
-          dispatchId: dispatchData.dispatchId,
           orderNumber: dispatchData.orderNumber,
           orderDate: dispatchData.orderDate ? dayjs(dispatchData.orderDate) : undefined,
           customer: dispatchData.customer,
@@ -187,15 +186,6 @@ const DispatchModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Dispatch ID"
-              name="dispatchId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

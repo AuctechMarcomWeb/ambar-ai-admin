@@ -11,12 +11,12 @@ import {
   DatePicker,
 } from "antd";
 import dayjs from "dayjs";
+import { getActiveAssetCategories } from "../assetCategory/assetCategoryData";
 
 const { Option } = Select;
 const DATE_FORMAT = "YYYY-MM-DD";
 
 // ========== DROPDOWN OPTIONS (dummy) ==========
-const ASSET_CATEGORY_OPTIONS = ["Machinery","Building","Vehicle","IT Equipment","Furniture"];
 const ASSET_TYPE_OPTIONS = ["Production","Utility","Support","Office"];
 const DEPARTMENT_OPTIONS = ["Transport","HR","Finance","Production","Security","Dispatch","Purchase","Maintenance"];
 const FACILITY_OPTIONS = ["Noida Factory - Unit 1","Gurugram Warehouse","Pune Factory - Unit 2","Delhi Head Office"];
@@ -34,13 +34,14 @@ const AssetModal = ({
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
+  // Asset Category Master se aata hai (sirf Active categories)
+  const ASSET_CATEGORY_OPTIONS = getActiveAssetCategories();
+
   useEffect(() => {
     if (visible) {
       if ((mode === "edit" || mode === "view") && assetData) {
         form.setFieldsValue({
-          assetId: assetData.assetId,
           assetName: assetData.assetName,
-          assetCode: assetData.assetCode,
           assetCategory: assetData.assetCategory,
           assetType: assetData.assetType,
           serialNumber: assetData.serialNumber,
@@ -75,7 +76,6 @@ const AssetModal = ({
 
       const payload = {
         assetName: values.assetName,
-        assetCode: values.assetCode,
         assetCategory: values.assetCategory,
         assetType: values.assetType,
         serialNumber: values.serialNumber,
@@ -161,15 +161,6 @@ const AssetModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Asset ID"
-              name="assetId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
@@ -182,20 +173,6 @@ const AssetModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter asset name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Asset Code"
-              name="assetCode"
-              rules={[
-                { required: true, message: "Please enter asset code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter asset code" size="middle" />
             </Form.Item>
           </Col>
 
@@ -217,7 +194,7 @@ const AssetModal = ({
               </Select>
             </Form.Item>
           </Col>
-
+{/* 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
               label="Asset Type"
@@ -232,7 +209,7 @@ const AssetModal = ({
                 ))}
               </Select>
             </Form.Item>
-          </Col>
+          </Col> */}
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

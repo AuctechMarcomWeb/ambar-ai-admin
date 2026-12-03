@@ -32,7 +32,6 @@ const TransporterModal = ({
       if ((mode === "edit" || mode === "view") && transporterData) {
         form.setFieldsValue({
           transporterName: transporterData.transporterName,
-          transporterCode: transporterData.transporterCode,
           contactPerson: transporterData.contactPerson,
           mobileNumber: transporterData.mobileNumber,
           email: transporterData.email,
@@ -157,16 +156,6 @@ const TransporterModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter transporter name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Transporter Code"
-              name="transporterCode"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
             </Form.Item>
           </Col>
 

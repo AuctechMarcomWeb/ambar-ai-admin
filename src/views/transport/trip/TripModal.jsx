@@ -38,7 +38,6 @@ const TripModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && tripData) {
         form.setFieldsValue({
-          tripId: tripData.tripId,
           dispatchRef: tripData.dispatchRef,
           vehicleNumber: tripData.vehicleNumber,
           driverName: tripData.driverName,
@@ -155,15 +154,6 @@ const TripModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Trip ID"
-              name="tripId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

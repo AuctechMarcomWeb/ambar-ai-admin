@@ -144,6 +144,7 @@ const RouteList = () => {
         {
           ...values,
           id: nextId,
+          routeCode: `RC-${String(nextId).padStart(4, "0")}`,
           routeId: `RT-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,

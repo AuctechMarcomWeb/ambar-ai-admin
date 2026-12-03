@@ -50,7 +50,6 @@ const TaskModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && taskData) {
         form.setFieldsValue({
-          taskId: taskData.taskId,
           title: taskData.title,
           instructions: taskData.instructions,
           priority: taskData.priority,
@@ -169,15 +168,6 @@ const TaskModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Task ID"
-              name="taskId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

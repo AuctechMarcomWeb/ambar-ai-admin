@@ -137,6 +137,7 @@ const DesignationList = () => {
         {
           ...values,
           id: nextId,
+          designationCode: `DSG-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,
       ]);

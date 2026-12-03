@@ -31,7 +31,6 @@ const DesignationModal = ({
       if ((mode === "edit" || mode === "view") && designationData) {
         form.setFieldsValue({
           designationName: designationData.designationName,
-          designationCode: designationData.designationCode,
           department: designationData.department,
           description: designationData.description,
           status: designationData.status,
@@ -53,7 +52,6 @@ const DesignationModal = ({
 
       const payload = {
         designationName: values.designationName,
-        designationCode: values.designationCode,
         department: values.department,
         description: values.description,
         status: values.status,
@@ -137,20 +135,6 @@ const DesignationModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter designation name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Designation Code"
-              name="designationCode"
-              rules={[
-                { required: true, message: "Please enter designation code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter designation code" size="middle" />
             </Form.Item>
           </Col>
 

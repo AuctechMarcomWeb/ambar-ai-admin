@@ -171,6 +171,7 @@ const AssetList = () => {
         {
           ...values,
           id: nextId,
+          assetCode: `AC-${String(nextId).padStart(4, "0")}`,
           assetId: `AST-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,

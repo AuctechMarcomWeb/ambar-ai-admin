@@ -205,11 +205,13 @@ const MODULES = [
     key: "operational_masters",
     label: "Operational Masters",
     items: [
+      { key: "masters_asset_category", label: "Asset Category" },
       { key: "masters_asset", label: "Machinery & Asset" },
       { key: "masters_material", label: "Material Master" },
       { key: "masters_uom", label: "Unit of Measurement" },
       { key: "masters_expense_category", label: "Expense Category" },
       { key: "masters_compliance_category", label: "Compliance Doc Category" },
+      { key: "masters_purpose_of_visit", label: "Purpose of Visit" },
       { key: "masters_route", label: "Route & Destination" },
     ],
   },

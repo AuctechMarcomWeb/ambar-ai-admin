@@ -47,7 +47,6 @@ const RenewalModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && renewalData) {
         form.setFieldsValue({
-          renewalId: renewalData.renewalId,
           documentRef: renewalData.documentRef,
           currentExpiryDate: renewalData.currentExpiryDate ? dayjs(renewalData.currentExpiryDate) : undefined,
           applicationDate: renewalData.applicationDate ? dayjs(renewalData.applicationDate) : undefined,
@@ -160,15 +159,6 @@ const RenewalModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Renewal ID"
-              name="renewalId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

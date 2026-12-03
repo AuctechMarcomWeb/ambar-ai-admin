@@ -153,6 +153,7 @@ const UomList = () => {
         {
           ...values,
           id: nextId,
+          unitCode: `UOM-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,
       ]);

@@ -201,6 +201,7 @@ const ComplianceCategoryList = () => {
         {
           ...values,
           id: nextId,
+          categoryCode: `CC-${String(nextId).padStart(4, "0")}`,
           categoryId: `CMP-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,

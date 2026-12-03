@@ -49,7 +49,6 @@ const PodModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && podData) {
         form.setFieldsValue({
-          podId: podData.podId,
           tripRef: podData.tripRef,
           dispatchRef: podData.dispatchRef,
           customer: podData.customer,
@@ -166,15 +165,6 @@ const PodModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="POD ID"
-              name="podId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

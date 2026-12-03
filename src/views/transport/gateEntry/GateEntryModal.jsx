@@ -13,6 +13,7 @@ import {
 } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
+import { getActivePurposes } from "../../masters/purposeOfVisit/purposeOfVisitData";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -23,9 +24,8 @@ const MOVEMENT_TYPE_OPTIONS = ["Incoming","Outgoing"];
 const VEHICLE_NUMBER_OPTIONS = ["UP16 AB 1234","HR26 CD 5678","DL01 EF 9012","MH12 GH 3456"];
 const DRIVER_NAME_OPTIONS = ["Ramesh Yadav","Mohan Lal","Sanjay Kumar","Pappu Singh"];
 const TRANSPORTER_OPTIONS = ["Shree Ram Transport","Gati Roadways","VRL Logistics"];
-const PARTY_TYPE_OPTIONS = ["Supplier","Customer"];
+const PARTY_TYPE_OPTIONS = ["Vendor","Customer"];
 const PARTY_NAME_OPTIONS = ["Reliance Retail Ltd","Big Bazaar","Hindustan Unilever","Tata Steel Ltd","JK Paper Ltd"];
-const PURPOSE_OF_VISIT_OPTIONS = ["Material Delivery","Material Pickup","Dispatch","Vehicle Return","Service Visit","Other"];
 const SECURITY_STAFF_OPTIONS = ["Suresh Yadav","Ramesh Gupta","Mahesh Kumar"];
 const ENTRY_STATUS_OPTIONS = ["Inside Premises","Exited","Exception"];
 
@@ -48,11 +48,18 @@ const GateEntryModal = ({
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
+  // Purpose of Visit Master se aata hai — Active + selected Movement Type ke hisaab se
+  const movementType = Form.useWatch("movementType", form);
+  const currentPurpose = Form.useWatch("purposeOfVisit", form);
+  const PURPOSE_OF_VISIT_OPTIONS = getActivePurposes(movementType);
+  if (currentPurpose && !PURPOSE_OF_VISIT_OPTIONS.includes(currentPurpose)) {
+    PURPOSE_OF_VISIT_OPTIONS.unshift(currentPurpose); // purana / inactive value edit me dikhe
+  }
+
   useEffect(() => {
     if (visible) {
       if ((mode === "edit" || mode === "view") && gateEntryData) {
         form.setFieldsValue({
-          gateEntryId: gateEntryData.gateEntryId,
           movementType: gateEntryData.movementType,
           vehicleNumber: gateEntryData.vehicleNumber,
           driverName: gateEntryData.driverName,
@@ -170,15 +177,6 @@ const GateEntryModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Gate Entry ID"
-              name="gateEntryId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
@@ -255,7 +253,7 @@ const GateEntryModal = ({
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
-              label="Supplier / Customer"
+              label="Vendor / Customer"
               name="partyType"
               style={{ marginBottom: 14 }}
             >

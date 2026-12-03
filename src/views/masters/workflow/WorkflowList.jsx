@@ -195,6 +195,7 @@ const WorkflowList = () => {
         {
           ...values,
           id: nextId,
+          workflowCode: `WFC-${String(nextId).padStart(4, "0")}`,
           workflowId: `WF-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,

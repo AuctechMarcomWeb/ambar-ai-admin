@@ -38,7 +38,6 @@ const MaterialReturnModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && returnData) {
         form.setFieldsValue({
-          returnId: returnData.returnId,
           outwardRef: returnData.outwardRef,
           actualReturnDate: returnData.actualReturnDate ? dayjs(returnData.actualReturnDate) : undefined,
           sentQuantity: returnData.sentQuantity,
@@ -145,15 +144,6 @@ const MaterialReturnModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Return ID"
-              name="returnId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

@@ -30,7 +30,6 @@ const UomModal = ({
       if ((mode === "edit" || mode === "view") && unitData) {
         form.setFieldsValue({
           unitName: unitData.unitName,
-          unitCode: unitData.unitCode,
           unitType: unitData.unitType,
           description: unitData.description,
           status: unitData.status,
@@ -52,7 +51,6 @@ const UomModal = ({
 
       const payload = {
         unitName: values.unitName,
-        unitCode: values.unitCode,
         unitType: values.unitType,
         description: values.description,
         status: values.status,
@@ -136,20 +134,6 @@ const UomModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter unit name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Unit Code"
-              name="unitCode"
-              rules={[
-                { required: true, message: "Please enter unit code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter unit code" size="middle" />
             </Form.Item>
           </Col>
 

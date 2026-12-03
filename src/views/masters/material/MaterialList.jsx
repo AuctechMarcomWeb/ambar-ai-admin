@@ -144,6 +144,7 @@ const MaterialList = () => {
         {
           ...values,
           id: nextId,
+          materialCode: `MC-${String(nextId).padStart(4, "0")}`,
           materialId: `MAT-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,

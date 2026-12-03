@@ -182,6 +182,7 @@ const ExpenseCategoryList = () => {
         {
           ...values,
           id: nextId,
+          categoryCode: `EC-${String(nextId).padStart(4, "0")}`,
           categoryId: `EXP-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,

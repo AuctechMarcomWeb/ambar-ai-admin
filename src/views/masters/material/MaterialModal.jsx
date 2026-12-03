@@ -32,8 +32,6 @@ const MaterialModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && materialData) {
         form.setFieldsValue({
-          materialId: materialData.materialId,
-          materialCode: materialData.materialCode,
           materialName: materialData.materialName,
           materialCategory: materialData.materialCategory,
           materialDescription: materialData.materialDescription,
@@ -59,7 +57,6 @@ const MaterialModal = ({
       setLoading(true);
 
       const payload = {
-        materialCode: values.materialCode,
         materialName: values.materialName,
         materialCategory: values.materialCategory,
         materialDescription: values.materialDescription,
@@ -137,29 +134,6 @@ const MaterialModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Material ID"
-              name="materialId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Material Code"
-              name="materialCode"
-              rules={[
-                { required: true, message: "Please enter material code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter material code" size="middle" />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

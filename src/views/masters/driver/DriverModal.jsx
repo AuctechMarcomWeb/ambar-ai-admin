@@ -45,7 +45,6 @@ const DriverModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && driverData) {
         form.setFieldsValue({
-          driverId: driverData.driverId,
           driverName: driverData.driverName,
           mobileNumber: driverData.mobileNumber,
           identificationDetails: driverData.identificationDetails,
@@ -150,15 +149,6 @@ const DriverModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Driver ID"
-              name="driverId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item

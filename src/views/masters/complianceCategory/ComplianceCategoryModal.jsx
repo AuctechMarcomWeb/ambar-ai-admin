@@ -34,9 +34,7 @@ const ComplianceCategoryModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && complianceCategoryData) {
         form.setFieldsValue({
-          categoryId: complianceCategoryData.categoryId,
           categoryName: complianceCategoryData.categoryName,
-          categoryCode: complianceCategoryData.categoryCode,
           applicableTo: complianceCategoryData.applicableTo,
           description: complianceCategoryData.description,
           renewalRequired: complianceCategoryData.renewalRequired,
@@ -61,7 +59,6 @@ const ComplianceCategoryModal = ({
 
       const payload = {
         categoryName: values.categoryName,
-        categoryCode: values.categoryCode,
         applicableTo: values.applicableTo,
         description: values.description,
         renewalRequired: values.renewalRequired,
@@ -137,15 +134,6 @@ const ComplianceCategoryModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Category ID"
-              name="categoryId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
@@ -158,20 +146,6 @@ const ComplianceCategoryModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter category name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Category Code"
-              name="categoryCode"
-              rules={[
-                { required: true, message: "Please enter category code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter category code" size="middle" />
             </Form.Item>
           </Col>
 

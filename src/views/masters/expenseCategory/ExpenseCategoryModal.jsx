@@ -33,9 +33,7 @@ const ExpenseCategoryModal = ({
     if (visible) {
       if ((mode === "edit" || mode === "view") && expenseCategoryData) {
         form.setFieldsValue({
-          categoryId: expenseCategoryData.categoryId,
           categoryName: expenseCategoryData.categoryName,
-          categoryCode: expenseCategoryData.categoryCode,
           expenseType: expenseCategoryData.expenseType,
           description: expenseCategoryData.description,
           approvalRequired: expenseCategoryData.approvalRequired,
@@ -59,7 +57,6 @@ const ExpenseCategoryModal = ({
 
       const payload = {
         categoryName: values.categoryName,
-        categoryCode: values.categoryCode,
         expenseType: values.expenseType,
         description: values.description,
         approvalRequired: values.approvalRequired,
@@ -134,15 +131,6 @@ const ExpenseCategoryModal = ({
         style={{ marginTop: 10 }}
       >
         <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Category ID"
-              name="categoryId"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Auto generated" size="middle" disabled />
-            </Form.Item>
-          </Col>
 
           <Col xs={24} sm={24} md={12}>
             <Form.Item
@@ -155,20 +143,6 @@ const ExpenseCategoryModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter category name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Category Code"
-              name="categoryCode"
-              rules={[
-                { required: true, message: "Please enter category code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter category code" size="middle" />
             </Form.Item>
           </Col>
 

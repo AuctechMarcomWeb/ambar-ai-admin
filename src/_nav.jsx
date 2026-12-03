@@ -135,7 +135,7 @@ const useNav = () => {
       },
       {
         component: CNavItem,
-        name: "Customer & Supplier",
+        name: "Customer ",
         to: "/masters/party",
       },
       {
@@ -174,6 +174,11 @@ const useNav = () => {
     items: [
       {
         component: CNavItem,
+        name: "Asset Category",
+        to: "/masters/asset-category",
+      },
+      {
+        component: CNavItem,
         name: "Machinery & Asset",
         to: "/masters/asset",
       },
@@ -199,9 +204,14 @@ const useNav = () => {
       },
       {
         component: CNavItem,
-        name: "Route & Destination",
-        to: "/masters/route",
+        name: "Purpose of Visit",
+        to: "/masters/purpose-of-visit",
       },
+      // {
+      //   component: CNavItem,
+      //   name: "Route & Destination",
+      //   to: "/masters/route",
+      // },
     ],
   };
 
@@ -429,7 +439,7 @@ const useNav = () => {
     userManagementNav,
     adminMastersNav,
     operationalMastersNav,
-    workflowMastersNav,
+    // workflowMastersNav,
     // transportNav,
     // workAllocationNav,
     // complianceNav,

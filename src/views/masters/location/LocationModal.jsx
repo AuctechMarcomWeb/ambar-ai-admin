@@ -34,7 +34,6 @@ const LocationModal = ({
       if ((mode === "edit" || mode === "view") && locationData) {
         form.setFieldsValue({
           locationName: locationData.locationName,
-          locationCode: locationData.locationCode,
           company: locationData.company,
           locationType: locationData.locationType,
           address: locationData.address,
@@ -63,7 +62,6 @@ const LocationModal = ({
 
       const payload = {
         locationName: values.locationName,
-        locationCode: values.locationCode,
         company: values.company,
         locationType: values.locationType,
         address: values.address,
@@ -154,20 +152,6 @@ const LocationModal = ({
               style={{ marginBottom: 14 }}
             >
               <Input placeholder="Enter location name" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Location Code"
-              name="locationCode"
-              rules={[
-                { required: true, message: "Please enter location code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter location code" size="middle" />
             </Form.Item>
           </Col>
 

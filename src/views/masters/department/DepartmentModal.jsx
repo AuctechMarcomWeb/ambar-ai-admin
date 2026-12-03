@@ -31,7 +31,6 @@ const DepartmentModal = ({
       if ((mode === "edit" || mode === "view") && departmentData) {
         form.setFieldsValue({
           departmentName: departmentData.departmentName,
-          departmentCode: departmentData.departmentCode,
           departmentHead: departmentData.departmentHead,
           description: departmentData.description,
           status: departmentData.status,
@@ -53,7 +52,6 @@ const DepartmentModal = ({
 
       const payload = {
         departmentName: values.departmentName,
-        departmentCode: values.departmentCode,
         departmentHead: values.departmentHead,
         description: values.description,
         status: values.status,
@@ -140,47 +138,7 @@ const DepartmentModal = ({
             </Form.Item>
           </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Department Code"
-              name="departmentCode"
-              rules={[
-                { required: true, message: "Please enter department code" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter department code" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Department Head"
-              name="departmentHead"
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select department head" size="middle" showSearch allowClear>
-                {DEPARTMENT_HEAD_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={24}>
-            <Form.Item
-              label="Description"
-              name="description"
-              style={{ marginBottom: 14 }}
-            >
-              <TextArea rows={2} placeholder="Enter description" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
+             <Col xs={24} sm={24} md={12}>
             <Form.Item
               label="Status"
               name="status"
@@ -198,6 +156,34 @@ const DepartmentModal = ({
               </Select>
             </Form.Item>
           </Col>
+
+          {/* <Col xs={24} sm={24} md={12}>
+            <Form.Item
+              label="Department Head"
+              name="departmentHead"
+              style={{ marginBottom: 14 }}
+            >
+              <Select placeholder="Select department head" size="middle" showSearch allowClear>
+                {DEPARTMENT_HEAD_OPTIONS.map((item) => (
+                  <Option key={item} value={item}>
+                    {item}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col> */}
+
+          {/* <Col xs={24} sm={24} md={24}>
+            <Form.Item
+              label="Description"
+              name="description"
+              style={{ marginBottom: 14 }}
+            >
+              <TextArea rows={2} placeholder="Enter description" />
+            </Form.Item>
+          </Col> */}
+
+       
         </Row>
       </Form>
     </Modal>

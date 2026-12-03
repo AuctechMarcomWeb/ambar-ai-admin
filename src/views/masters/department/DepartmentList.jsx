@@ -153,6 +153,7 @@ const DepartmentList = () => {
         {
           ...values,
           id: nextId,
+          departmentCode: `DEPT-${String(nextId).padStart(4, "0")}`,
         },
         ...prev,
       ]);
@@ -238,16 +239,6 @@ const DepartmentList = () => {
       ),
     },
 
-    {
-      title: "DEPARTMENT HEAD",
-      dataIndex: "departmentHead",
-      key: "departmentHead",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
-    },
 
     {
       title: "STATUS",
@@ -312,7 +303,6 @@ const DepartmentList = () => {
   const exportData = allData.map((item) => ({
     "Department Name": item.departmentName,
     "Department Code": item.departmentCode,
-    "Department Head": item.departmentHead,
     "Description": item.description,
     "Status": item.status,
   }));
