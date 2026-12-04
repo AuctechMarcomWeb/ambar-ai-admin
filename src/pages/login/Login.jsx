@@ -70,37 +70,30 @@ const Login = () => {
     e.preventDefault();
     setLoading(true);
 
+    if (!formData.username || !formData.password) {
+      toast.error("Username and password required");
+      setLoading(false);
+      return;
+    }
+
     axios
       .post(`${import.meta.env.VITE_API_BASE_URL}Auth/login`, formData)
       .then((res) => {
         setLoading(false);
 
-        // if (res?.data?.data?.role !== "Admin") {
-        //   toast.error("Access denied. Only Admin can login here.");
-        //   return;
-        // }
-
-        setCookie("TMFS", res?.data?.data?.token, 30);
-
-        toast.success(res?.data?.message || "Login Successful");
-
-        navigate("/");
-        window.location.reload();
+        if (res?.data?.data?.token) {
+          setCookie("TMFS", res?.data?.data?.token, 30);
+          toast.success(res?.data?.message || "Login Successful");
+          navigate("/");
+          window.location.reload();
+        } else {
+          toast.error("Token not received. Please try again.");
+        }
       })
       .catch((error) => {
         setLoading(false);
-
-        console.log(error.response);
-        console.log(error.response?.data);
-
-        // Even if API fails, still login the user with a temporary token
-        const tempToken = "temp_" + Math.random().toString(36).substr(2, 9);
-        setCookie("TMFS", tempToken, 30);
-        
-        toast.success("Login Successful");
-
-        navigate("/");
-        window.location.reload();
+        const errorMessage = error?.response?.data?.message || error?.message || "Login failed";
+        toast.error(errorMessage);
       });
   };
 
