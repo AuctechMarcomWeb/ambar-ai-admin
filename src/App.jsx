@@ -10,6 +10,7 @@ import ScrollToTop from "./components/ScrollToTop";
 
 const DefaultLayout = React.lazy(() => import("./layout/DefaultLayout"));
 const Login = React.lazy(() => import("./pages/login/Login"));
+const ForgotPassword = React.lazy(() => import("./pages/forgotPassword/ForgotPassword"));
 const Register = React.lazy(() => import("./pages/register/Register"));
 const Page404 = React.lazy(() => import("./pages/page404/Page404"));
 const Page500 = React.lazy(() => import("./pages/page500/Page500"));
@@ -317,7 +318,7 @@ const AppLoader = () => (
 // ==========================================
 
 const App = () => {
-  const token = Cookies.get("TMFS");
+  const token = Cookies.get("AmberAI");
 
   const [loading, setLoading] = useState(true);
 
@@ -362,6 +363,8 @@ const App = () => {
             {/* PUBLIC ROUTES */}
 
             <Route path="/login" element={<Login />} />
+
+            <Route path="/forgot-password" element={<ForgotPassword />} />
 
             <Route path="/register" element={<Register />} />
 

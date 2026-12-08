@@ -1,189 +1,96 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
-  Table,
-  Button,
-  Input,
-  Select,
-  Modal,
-  message,
-  Pagination,
-  Tooltip,
+  Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
 import {
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  EyeOutlined,
-  FilterOutlined,
-  SettingOutlined,
-  ExclamationCircleOutlined,
-  FileExcelOutlined,
-  FilePdfOutlined,
-  PrinterOutlined,
-  UndoOutlined,
+  PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined,
+  FilterOutlined, SettingOutlined, ExclamationCircleOutlined,
+  FileExcelOutlined, FilePdfOutlined, PrinterOutlined, UndoOutlined,
 } from "@ant-design/icons";
 import AssetModal from "./AssetModal";
 import AssetViewModal from "./AssetViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
+import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
 
 const { Option } = Select;
 const { confirm } = Modal;
 
-// ========== DUMMY DATA (API removed) ==========
-const DUMMY_DATA = [
-  {
-    id: 1,
-    assetName: "CNC Machine",
-    assetCode: "CNC-01",
-    assetCategory: "Machinery",
-    assetType: "Production",
-    serialNumber: "CNC2023X01",
-    manufacturer: "Haas",
-    modelNumber: "VF-2",
-    purchaseValue: 1500000,
-    location: "Shop Floor A",
-    assetId: "AST-0001",
-    purchaseDate: "2026-02-11",
-    warrantyExpiry: "2026-02-11",
-    department: "Transport",
-    facility: "Noida Factory - Unit 1",
-    responsibleEmployee: "Rahul Sharma",
-    maintenanceFrequency: "Weekly",
-    lastMaintenanceDate: "2026-02-11",
-    nextMaintenanceDate: "2026-02-11",
-    status: "Active",
-  },
-  {
-    id: 2,
-    assetName: "Diesel Generator 250 KVA",
-    assetCode: "DG-01",
-    assetCategory: "Machinery",
-    assetType: "Utility",
-    serialNumber: "DG250K778",
-    manufacturer: "Cummins",
-    modelNumber: "C250D5",
-    purchaseValue: 1200000,
-    location: "Utility Block",
-    assetId: "AST-0002",
-    purchaseDate: "2026-03-12",
-    warrantyExpiry: "2026-03-12",
-    department: "HR",
-    facility: "Gurugram Warehouse",
-    responsibleEmployee: "Priya Verma",
-    maintenanceFrequency: "Monthly",
-    lastMaintenanceDate: "2026-03-12",
-    nextMaintenanceDate: "2026-03-12",
-    status: "Active",
-  },
-  {
-    id: 3,
-    assetName: "Warehouse Building",
-    assetCode: "BLD-WH1",
-    assetCategory: "Building",
-    assetType: "Support",
-    serialNumber: "NA",
-    manufacturer: "NA",
-    modelNumber: "NA",
-    purchaseValue: 25000000,
-    location: "Gurugram",
-    status: "Under Maintenance",
-    assetId: "AST-0003",
-    purchaseDate: "2026-04-13",
-    warrantyExpiry: "2026-04-13",
-    department: "Finance",
-    facility: "Pune Factory - Unit 2",
-    responsibleEmployee: "Amit Kumar",
-    maintenanceFrequency: "Quarterly",
-    lastMaintenanceDate: "2026-04-13",
-    nextMaintenanceDate: "2026-04-13",
-  },
-];
+const API = "assets"; // → /api/v1/assets
 
 const AssetList = () => {
-  // ========== STATE ==========
-  const [allData, setAllData] = useState(DUMMY_DATA);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
 
   // Filters
-  const [status, setStatus] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [search, setSearch] = useState("");
+  const [appliedStatus, setAppliedStatus] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
 
   // Pagination
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Modal
+  // Modals
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMode, setModalMode] = useState("add");
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [viewVisible, setViewVisible] = useState(false);
 
-  // ========== FETCH (dummy data filter) ==========
-  const fetchAssets = () => {
+  // ── Fetch
+  const fetchAssets = useCallback(async () => {
     setLoading(true);
-    const searchText = search.trim().toLowerCase();
+    try {
+      const params = new URLSearchParams();
+      params.set("page", page);
+      params.set("limit", pageSize);
+      params.set("isPagination", "true");
+      if (appliedStatus && appliedStatus !== "All") params.set("status", appliedStatus);
+      if (appliedSearch) params.set("search", appliedSearch);
 
-    const filtered = allData.filter((item) => {
-      if (status !== "All" && item.status !== status) return false;
-      if (!searchText) return true;
-      return [item.assetId, item.assetName, item.assetCode, item.assetCategory, item.facility, item.nextMaintenanceDate]
-        .join(" ")
-        .toLowerCase()
-        .includes(searchText);
-    });
+      const res = await getRequest(`${API}?${params.toString()}`);
+      setData(res?.data?.data || []);
+      setTotalRecords(res?.data?.pagination?.totalRecords || 0);
+    } catch (err) {
+      message.error(err?.response?.data?.message || "Failed to fetch assets");
+    } finally {
+      setLoading(false);
+    }
+  }, [page, pageSize, appliedStatus, appliedSearch]);
 
-    setTotalRecords(filtered.length);
-    setData(filtered.slice((page - 1) * pageSize, page * pageSize));
-    setLoading(false);
-  };
+  useEffect(() => { fetchAssets(); }, [fetchAssets]);
 
-  // ========== EFFECTS ==========
-  useEffect(() => {
-    fetchAssets();
-  }, [allData, status, search, page, pageSize]);
+  const handleApply = () => { setAppliedStatus(statusFilter); setAppliedSearch(search); setPage(1); };
+  const handleReset = () => { setStatusFilter("All"); setSearch(""); setAppliedStatus(""); setAppliedSearch(""); setPage(1); };
 
-  // ========== HANDLERS ==========
-  const handleAdd = () => {
-    setModalMode("add");
-    setSelectedAsset(null);
-    setModalVisible(true);
-  };
+  const handleAdd = () => { setModalMode("add"); setSelectedAsset(null); setModalVisible(true); };
+  const handleView = (r) => { setSelectedAsset(r); setViewVisible(true); };
+  const handleEdit = (r) => { setModalMode("edit"); setSelectedAsset(r); setModalVisible(true); };
 
-  const handleView = (record) => {
-    setSelectedAsset(record);
-    setViewVisible(true);
-  };
-
-  const handleEdit = (record) => {
-    setModalMode("edit");
-    setSelectedAsset(record);
-    setModalVisible(true);
-  };
-
-  const handleSave = (values) => {
-    if (modalMode === "add") {
-      const nextId = allData.length
-        ? Math.max(...allData.map((item) => item.id)) + 1
-        : 1;
-      setAllData((prev) => [
-        {
-          ...values,
-          id: nextId,
-          assetCode: `AC-${String(nextId).padStart(4, "0")}`,
-          assetId: `AST-${String(nextId).padStart(4, "0")}`,
-        },
-        ...prev,
-      ]);
-    } else {
-      setAllData((prev) =>
-        prev.map((item) =>
-          item.id === selectedAsset?.id
-            ? { ...item, ...values, assetId: item.assetId }
-            : item,
-        ),
-      );
+  const handleSave = async (values, mode, id) => {
+    try {
+      if (mode === "add") {
+        await postRequest({ url: API, cred: values });
+        message.success("Asset added successfully!");
+      } else {
+        const { updatePayload, statusPayload } = values;
+        if (Object.keys(updatePayload).length > 0) {
+          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
+        }
+        if (statusPayload) {
+          await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
+        }
+        message.success("Asset updated successfully!");
+      }
+      fetchAssets();
+    } catch (err) {
+      const errors = err?.response?.data?.errors;
+      const msg =
+        (errors?.length ? errors.map((e) => e.message).join(", ") : null) ||
+        err?.response?.data?.message || "Operation failed";
+      message.error(msg);
+      throw err;
     }
   };
 
@@ -195,338 +102,154 @@ const AssetList = () => {
       okText: "Yes, Delete",
       okType: "danger",
       cancelText: "Cancel",
-      onOk: () => {
-        setAllData((prev) => prev.filter((item) => item.id !== record.id));
-        message.success("Asset deleted successfully!");
+      onOk: async () => {
+        try {
+          await deleteRequest(`${API}/${record.id}`);
+          message.success("Asset deleted successfully!");
+          fetchAssets();
+        } catch (err) {
+          message.error(err?.response?.data?.message || "Delete failed");
+        }
       },
     });
   };
 
-  const handleReset = () => {
-    setStatus("All");
-    setSearch("");
-    setPage(1);
-    message.success("Filters reset successfully!");
-  };
-
   const handlePageChange = (newPage, newPageSize) => {
-    setPage(newPage);
-    if (newPageSize !== pageSize) {
-      setPageSize(newPageSize);
-      setPage(1);
-    }
+    if (newPageSize !== pageSize) { setPageSize(newPageSize); setPage(1); }
+    else setPage(newPage);
   };
 
-  // ========== COLUMNS ==========
+  // Status badge
+  const statusBadge = (val) => {
+    const map = {
+      ACTIVE:            "bg-green-100 text-green-700",
+      UNDER_MAINTENANCE: "bg-amber-100 text-amber-700",
+      INACTIVE:          "bg-red-100 text-red-700",
+    };
+    const label = { ACTIVE: "Active", UNDER_MAINTENANCE: "Under Maintenance", INACTIVE: "Inactive" };
+    return (
+      <span className={`inline-flex min-w-[76px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${map[val] || "bg-gray-100 text-gray-700"}`}>
+        {label[val] || val || "—"}
+      </span>
+    );
+  };
+
+  const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN") : "—";
+
   const columns = [
+    { title: "Sr.No.", key: "index", align: "center", width: 70, render: (_, __, i) => (page - 1) * pageSize + i + 1 },
+    { title: "ASSET ID",    dataIndex: "assetId",   key: "assetId",   render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
+    { title: "ASSET NAME",  dataIndex: "assetName", key: "assetName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
+    { title: "ASSET CODE",  dataIndex: "assetCode", key: "assetCode", render: (t) => <span>{t || "—"}</span> },
     {
-      title: "Sr.No.",
-      key: "index",
-      align: "center",
-      responsive: ["lg", "xl"],
-      render: (_, __, index) => (
-        <Tooltip title={`Row ${index + 1}`}>
-          <span>{(page - 1) * pageSize + index + 1}</span>
-        </Tooltip>
-      ),
+      title: "ASSET CATEGORY", key: "assetCategory",
+      render: (_, r) => <span>{r.assetCategory?.categoryName || "—"}</span>,
     },
-
     {
-      title: "ASSET ID",
-      dataIndex: "assetId",
-      key: "assetId",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span
-            className="font-semibold text-gray-900 cursor-pointer"
-            style={{ fontWeight: 600 }}
-          >
-            {text || "—"}
-          </span>
-        </Tooltip>
-      ),
+      title: "FACILITY", key: "facility",
+      render: (_, r) => <span>{r.facility?.locationName || "—"}</span>,
     },
-
     {
-      title: "ASSET NAME",
-      dataIndex: "assetName",
-      key: "assetName",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span
-            className="font-semibold text-gray-900 cursor-pointer"
-            style={{ fontWeight: 600 }}
-          >
-            {text || "—"}
-          </span>
-        </Tooltip>
-      ),
+      title: "NEXT MAINTENANCE", dataIndex: "nextMaintenanceDate", key: "nextMaintenanceDate",
+      render: (d) => <span>{fmtDate(d)}</span>,
     },
-
+    { title: "STATUS", dataIndex: "status", key: "status", align: "center", render: statusBadge },
     {
-      title: "ASSET CODE",
-      dataIndex: "assetCode",
-      key: "assetCode",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "ASSET CATEGORY",
-      dataIndex: "assetCategory",
-      key: "assetCategory",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "FACILITY",
-      dataIndex: "facility",
-      key: "facility",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "NEXT MAINTENANCE DATE",
-      dataIndex: "nextMaintenanceDate",
-      key: "nextMaintenanceDate",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "STATUS",
-      dataIndex: "status",
-      key: "status",
-      align: "center",
-      render: (value) => (
-        <Tooltip title={value}>
-          <span
-            className={`inline-flex min-w-[76px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
-              value === "Active"
-                ? "bg-green-100 text-green-700"
-                : value === "Under Maintenance"
-                  ? "bg-amber-100 text-amber-700"
-                  : "bg-red-100 text-red-700"
-            }`}
-          >
-            {value}
-          </span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "ACTION",
-      key: "actions",
-      align: "center",
-      fixed: "right",
+      title: "ACTION", key: "actions", align: "center", fixed: "right",
       render: (_, record) => (
         <div className="flex items-center justify-center gap-2">
-          <Tooltip title="View Asset">
-            <Button
-              size="small"
-              icon={<EyeOutlined />}
-              onClick={() => handleView(record)}
-            />
-          </Tooltip>
-
-          <Tooltip title="Edit Asset">
-            <Button
-              type="primary"
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => handleEdit(record)}
-            />
-          </Tooltip>
-
-          <Tooltip title="Delete Asset">
-            <Button
-              danger
-              size="small"
-              icon={<DeleteOutlined />}
-              onClick={() => handleDelete(record)}
-            />
-          </Tooltip>
+          <Tooltip title="View"><Button size="small" icon={<EyeOutlined />} onClick={() => handleView(record)} /></Tooltip>
+          <Tooltip title="Edit"><Button type="primary" size="small" icon={<EditOutlined />} onClick={() => handleEdit(record)} /></Tooltip>
+          <Tooltip title="Delete"><Button danger size="small" icon={<DeleteOutlined />} onClick={() => handleDelete(record)} /></Tooltip>
         </div>
       ),
     },
   ];
 
-  // ========== EXPORT DATA ==========
-  const exportData = allData.map((item) => ({
-    "Asset ID": item.assetId,
-    "Asset Name": item.assetName,
-    "Asset Code": item.assetCode,
-    "Asset Category": item.assetCategory,
-    "Asset Type": item.assetType,
-    "Serial Number": item.serialNumber,
-    "Manufacturer": item.manufacturer,
-    "Model Number": item.modelNumber,
-    "Purchase Date": item.purchaseDate,
-    "Purchase Value": item.purchaseValue,
-    "Warranty Expiry": item.warrantyExpiry,
-    "Department": item.department,
-    "Facility": item.facility,
-    "Location": item.location,
-    "Responsible Employee": item.responsibleEmployee,
-    "Maintenance Frequency": item.maintenanceFrequency,
-    "Last Maintenance Date": item.lastMaintenanceDate,
-    "Next Maintenance Date": item.nextMaintenanceDate,
-    "Status": item.status,
+  const exportData = data.map((item) => ({
+    "Asset ID":           item.assetId,
+    "Asset Name":         item.assetName,
+    "Asset Code":         item.assetCode,
+    "Category":           item.assetCategory?.categoryName || "",
+    "Facility":           item.facility?.locationName || "",
+    "Department":         item.department?.departmentName || "",
+    "Serial Number":      item.serialNumber || "",
+    "Manufacturer":       item.manufacturer || "",
+    "Purchase Date":      fmtDate(item.purchaseDate),
+    "Purchase Value":     item.purchaseValue ?? "",
+    "Next Maintenance":   fmtDate(item.nextMaintenanceDate),
+    "Status":             item.status,
   }));
 
-  // ========== RENDER ==========
   return (
     <div className="min-h-screen bg-gray-100">
       <div className="rounded-xl border border-gray-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
-        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <SettingOutlined className="text-xl text-[#c89a3d]" />
-            <span className="text-[17px] font-bold text-gray-900">
-              Machinery & Asset Master
-            </span>
-          </div>
 
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-            size="middle"
-            className="!rounded-md !font-semibold"
-          >
+        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <SettingOutlined className="text-xl text-[#c89a3d]" />
+            <span className="text-[17px] font-bold text-gray-900">Machinery &amp; Asset Master</span>
+          </div>
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd} size="middle" className="!rounded-md !font-semibold">
             Add Asset
           </Button>
         </div>
 
         <div className="p-4">
-          {/* Filters */}
           <div className="mb-3 flex flex-col gap-3 rounded-lg border border-gray-200 bg-slate-50 p-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">
-                  STATUS
-                </span>
-                <Select
-                  value={status}
-                  onChange={setStatus}
-                  size="middle"
-                  className="w-full sm:!w-[170px]"
-                >
+                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">STATUS</span>
+                <Select value={statusFilter} onChange={setStatusFilter} size="middle" className="w-full sm:!w-[200px]">
                   <Option value="All">All</Option>
-                  <Option value="Active">Active</Option>
-                  <Option value="Under Maintenance">Under Maintenance</Option>
-                  <Option value="Inactive">Inactive</Option>
+                  <Option value="ACTIVE">Active</Option>
+                  <Option value="UNDER_MAINTENANCE">Under Maintenance</Option>
+                  <Option value="INACTIVE">Inactive</Option>
                 </Select>
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">
-                  SEARCH
-                </span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">SEARCH</span>
                 <Input
-                  placeholder="Asset Name..."
+                  placeholder="Asset Name / Code / ID..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
+                  onPressEnter={handleApply}
                   size="middle"
                   allowClear
-                  className="w-full sm:!w-[230px]"
+                  className="w-full sm:!w-[240px]"
                 />
               </label>
 
               <div className="flex flex-wrap gap-2">
-                <Button
-                  type="primary"
-                  icon={<FilterOutlined />}
-                  onClick={() => {
-                    setPage(1);
-                    fetchAssets();
-                  }}
-                  size="middle"
-                  className="!rounded-md !font-semibold"
-                >
-                  Apply
-                </Button>
-                <Button
-                  icon={<UndoOutlined />}
-                  onClick={handleReset}
-                  size="middle"
-                  className="!rounded-md !font-semibold"
-                >
-                  Reset
-                </Button>
+                <Button type="primary" icon={<FilterOutlined />} onClick={handleApply} size="middle" className="!rounded-md !font-semibold">Apply</Button>
+                <Button icon={<UndoOutlined />} onClick={handleReset} size="middle" className="!rounded-md !font-semibold">Reset</Button>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Button
-                icon={<FileExcelOutlined />}
-                onClick={() => handleExport("excel", exportData, "Machinery_Asset_Master")}
-                className="!rounded-md !border-0 !bg-[#16a34a] !font-semibold !text-white hover:!bg-[#15803d]"
-              >
-                Excel
-              </Button>
-              <Button
-                icon={<FilePdfOutlined />}
-                onClick={() => handleExport("csv", exportData, "Machinery_Asset_Master")}
-                className="!rounded-md !border-0 !bg-[#06b6d4] !font-semibold !text-white hover:!bg-[#0891b2]"
-              >
-                CSV
-              </Button>
-              <Button
-                icon={<PrinterOutlined />}
-                onClick={() => handleExport("print", exportData, "Machinery_Asset_Master")}
-                className="!rounded-md !border-0 !bg-gray-500 !font-semibold !text-white hover:!bg-gray-600"
-              >
-                Print
-              </Button>
+              <Button icon={<FileExcelOutlined />} onClick={() => handleExport("excel", exportData, "Asset_Master")} className="!rounded-md !border-0 !bg-[#16a34a] !font-semibold !text-white">Excel</Button>
+              <Button icon={<FilePdfOutlined />} onClick={() => handleExport("csv", exportData, "Asset_Master")} className="!rounded-md !border-0 !bg-[#06b6d4] !font-semibold !text-white">CSV</Button>
+              <Button icon={<PrinterOutlined />} onClick={() => handleExport("print", exportData, "Asset_Master")} className="!rounded-md !border-0 !bg-gray-500 !font-semibold !text-white">Print</Button>
             </div>
           </div>
 
-          {/* Table */}
           <div className="overflow-hidden rounded-lg border border-gray-100">
-            <Table
-              columns={columns}
-              dataSource={data}
-              rowKey="id"
-              loading={loading}
-              pagination={false}
-              scroll={{ x: "max-content" }}
-              size="small"
-              responsive
-            />
+            <Table columns={columns} dataSource={data} rowKey="id" loading={loading} pagination={false} scroll={{ x: "max-content" }} size="small" />
           </div>
 
-          {/* Pagination */}
           <div className="mt-3 flex justify-end">
             <Pagination
-              current={page}
-              pageSize={pageSize}
-              total={totalRecords}
-              onChange={handlePageChange}
-              showSizeChanger
+              current={page} pageSize={pageSize} total={totalRecords}
+              onChange={handlePageChange} showSizeChanger
               showTotal={(total) => `Total ${total} records`}
-              pageSizeOptions={["5", "10", "20", "50", "100", "500", "1000"]}
-              responsive
+              pageSizeOptions={["5", "10", "20", "50", "100"]} responsive
             />
           </div>
         </div>
       </div>
 
-      {/* ========== MODAL ========== */}
       <AssetModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
@@ -535,7 +258,6 @@ const AssetList = () => {
         onSave={handleSave}
       />
 
-      {/* ========== VIEW MODAL ========== */}
       <AssetViewModal
         visible={viewVisible}
         onClose={() => setViewVisible(false)}

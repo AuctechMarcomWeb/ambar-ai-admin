@@ -27,13 +27,36 @@ const yellow = "text-[#fabf22]";
 
 const useNav = () => {
   const { user } = useContext(AppContext);
-  const role = user?.role;
-  const normalizedRole = String(role || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[\s_-]/g, "");
-  const isAdminUser =
-    ["admin", "superadmin"].includes(normalizedRole) || user?.isAdmin === true;
+  const role = user?.roles;
+
+  // console.log("role===========>>>>>>>>>",role)
+  
+  
+  // const normalizedRole = String(role || "")
+  //   .trim()
+  //   .toLowerCase()
+  //   .replace(/[\s_-]/g, "");
+  // const isAdminUser =
+  // ["SUPERADMIN", "ADMIN"].includes(normalizedRole) || user?.isAdmin === true;
+  
+  // console.log("isAdminUser===========>>>>>>>>>",isAdminUser)
+
+
+
+  const normalizedRoles = (Array.isArray(role) ? role : [role])
+  .filter(Boolean)
+  .map((r) =>
+    String(r).trim().toUpperCase().replace(/[\s_-]/g, "")
+  );
+
+const isAdminUser =
+  normalizedRoles.some((r) =>
+    ["SUPERADMIN", "ADMIN"].includes(r)
+  ) || user?.isAdmin === true;
+
+// console.log("isAdminUser===========>>>>>>>>>", isAdminUser);
+
+
 
   const getMenuAccess = () => {
     if (!user?.menuAccess) return {};
@@ -449,7 +472,18 @@ const useNav = () => {
     // aiAssistantNav,
   ].filter(Boolean);
 
-  return navItems;
+  const navItems1 = []
+
+  if(isAdminUser){
+
+    return navItems;
+  }else{
+    return navItems1;
+
+  }
+
+
+
 };
 
 export default useNav;

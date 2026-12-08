@@ -27,7 +27,7 @@ const AccessDenied = () => (
   </CContainer>
 )
 
-const ProtectedRoute = ({ route, user }) => {
+const ProtectedRoute = React.memo(({ route, user }) => {
   const RouteElement = route.element
 
   if (!route.permissionKey) {
@@ -35,16 +35,16 @@ const ProtectedRoute = ({ route, user }) => {
   }
 
   const menuAccess = getMenuAccess(user?.menuAccess)
-  const normalizedRole = String(user?.role || '')
+  const normalizedRole = String(user?.role || user?.roles?.[0] || '')
     .trim()
     .toLowerCase()
     .replace(/[\s_-]/g, '')
   const isAdminUser =
     ['admin', 'superadmin'].includes(normalizedRole) || user?.isAdmin === true
-  const hasAccess = isAdminUser || user?.role === '' || !!menuAccess[route.permissionKey]
+  const hasAccess = isAdminUser || !!menuAccess[route.permissionKey]
 
   return hasAccess ? <RouteElement /> : <AccessDenied />
-}
+})
 
 const AppContent = () => {
   const { user } = useContext(AppContext)

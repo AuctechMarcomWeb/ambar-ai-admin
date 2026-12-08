@@ -1,170 +1,140 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
-  Table,
-  Button,
-  Input,
-  Select,
-  Modal,
-  message,
-  Pagination,
-  Tooltip,
+  Table, Button, Input, Select, Modal, message,
+  Pagination, Tooltip,
 } from "antd";
 import {
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  EyeOutlined,
-  FilterOutlined,
-  BankOutlined,
-  ExclamationCircleOutlined,
-  FileExcelOutlined,
-  FilePdfOutlined,
-  PrinterOutlined,
-  UndoOutlined,
+  PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined,
+  FilterOutlined, BankOutlined, ExclamationCircleOutlined,
+  FileExcelOutlined, FilePdfOutlined, PrinterOutlined, UndoOutlined,
 } from "@ant-design/icons";
 import CompanyModal from "./CompanyModal";
 import CompanyViewModal from "./CompanyViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
+import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
 
 const { Option } = Select;
 const { confirm } = Modal;
 
-// ========== DUMMY DATA (API removed) ==========
-const DUMMY_DATA = [
-  {
-    id: 1,
-    companyName: "Amber Industries Pvt Ltd",
-    companyCode: "AMB-IND",
-    gstNumber: "09AABCA1234F1Z5",
-    panNumber: "AABCA1234F",
-    email: "info@amberind.com",
-    address: "Plot 21, Sector 63, Noida",
-    state: "Uttar Pradesh",
-    city: "Noida",
-    pincode: 201301,
-    companyLogo: "",
-    contactNumber: "9876544321",
-    status: "Active",
-  },
-  {
-    id: 2,
-    companyName: "Amber Logistics Ltd",
-    companyCode: "AMB-LOG",
-    gstNumber: "06AABCA5678G1Z2",
-    panNumber: "AABCA5678G",
-    email: "contact@amberlogistics.com",
-    address: "Udyog Vihar Phase 4, Gurugram",
-    state: "Haryana",
-    city: "Gurugram",
-    pincode: 122015,
-    companyLogo: "",
-    contactNumber: "9876545432",
-    status: "Active",
-  },
-  {
-    id: 3,
-    companyName: "Amber Foods Pvt Ltd",
-    companyCode: "AMB-FOOD",
-    gstNumber: "27AABCA9012H1Z8",
-    panNumber: "AABCA9012H",
-    email: "hello@amberfoods.com",
-    address: "MIDC Chakan, Pune",
-    state: "Maharashtra",
-    city: "Pune",
-    pincode: 410501,
-    companyLogo: "",
-    contactNumber: "9876546543",
-    status: "Inactive",
-  },
-];
+const API_BASE = "companies"; // → http://localhost:5000/api/v1/companies
 
 const CompanyList = () => {
-  // ========== STATE ==========
-  const [allData, setAllData] = useState(DUMMY_DATA);
+  // ── Data
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
 
-  // Filters
-  const [status, setStatus] = useState("All");
+  // ── Filters
+  const [statusFilter, setStatusFilter] = useState("All");
   const [search, setSearch] = useState("");
+  const [appliedStatus, setAppliedStatus] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
 
-  // Pagination
+  // ── Pagination
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Modal
+  // ── Modals
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMode, setModalMode] = useState("add");
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [viewVisible, setViewVisible] = useState(false);
 
-  // ========== FETCH (dummy data filter) ==========
-  const fetchCompanys = () => {
+  // ── Fetch from backend
+  const fetchCompanies = useCallback(async () => {
     setLoading(true);
-    const searchText = search.trim().toLowerCase();
+    try {
+      const params = new URLSearchParams();
+      params.set("page", page);
+      params.set("limit", pageSize);
+      params.set("isPagination", "true");
+      if (appliedStatus && appliedStatus !== "All") params.set("status", appliedStatus.toUpperCase());
+      if (appliedSearch) params.set("search", appliedSearch);
 
-    const filtered = allData.filter((item) => {
-      if (status !== "All" && item.status !== status) return false;
-      if (!searchText) return true;
-      return [item.companyName, item.companyCode, item.contactNumber, item.state, item.city]
-        .join(" ")
-        .toLowerCase()
-        .includes(searchText);
-    });
+      const res = await getRequest(`${API_BASE}?${params.toString()}`);
 
-    setTotalRecords(filtered.length);
-    setData(filtered.slice((page - 1) * pageSize, page * pageSize));
-    setLoading(false);
+      const companies = res?.data?.data || [];
+      const pagination = res?.data?.pagination || {};
+      setData(companies);
+      setTotalRecords(pagination.totalRecords || 0);
+    } catch (err) {
+      message.error(err?.response?.data?.message || "Failed to fetch companies");
+    } finally {
+      setLoading(false);
+    }
+  }, [page, pageSize, appliedStatus, appliedSearch]);
+
+  useEffect(() => {
+    fetchCompanies();
+  }, [fetchCompanies]);
+
+  // ── Apply filters
+  const handleApply = () => {
+    setAppliedStatus(statusFilter);
+    setAppliedSearch(search);
+    setPage(1);
   };
 
-  // ========== EFFECTS ==========
-  useEffect(() => {
-    fetchCompanys();
-  }, [allData, status, search, page, pageSize]);
+  // ── Reset filters
+  const handleReset = () => {
+    setStatusFilter("All");
+    setSearch("");
+    setAppliedStatus("");
+    setAppliedSearch("");
+    setPage(1);
+  };
 
-  // ========== HANDLERS ==========
+  // ── Add
   const handleAdd = () => {
     setModalMode("add");
     setSelectedCompany(null);
     setModalVisible(true);
   };
 
+  // ── View
   const handleView = (record) => {
     setSelectedCompany(record);
     setViewVisible(true);
   };
 
+  // ── Edit
   const handleEdit = (record) => {
     setModalMode("edit");
     setSelectedCompany(record);
     setModalVisible(true);
   };
 
-  const handleSave = (values) => {
-    if (modalMode === "add") {
-      const nextId = allData.length
-        ? Math.max(...allData.map((item) => item.id)) + 1
-        : 1;
-      setAllData((prev) => [
-        {
-          ...values,
-          id: nextId,
-          companyCode: `CMP-${String(nextId).padStart(4, "0")}`,
-        },
-        ...prev,
-      ]);
-    } else {
-      setAllData((prev) =>
-        prev.map((item) =>
-          item.id === selectedCompany?.id
-            ? { ...item, ...values }
-            : item,
-        ),
-      );
+  // ── Create / Update (called from modal)
+  const handleSave = async (values, mode, companyId) => {
+    try {
+      if (mode === "add") {
+        await postRequest({ url: API_BASE, cred: values });
+        message.success("Company added successfully!");
+      } else {
+        const { updatePayload, statusPayload } = values;
+
+        if (Object.keys(updatePayload).length > 0) {
+          await patchRequest({ url: `${API_BASE}/${companyId}`, cred: updatePayload });
+        }
+        if (statusPayload) {
+          await patchRequest({ url: `${API_BASE}/${companyId}/status`, cred: { status: statusPayload } });
+        }
+
+        message.success("Company updated successfully!");
+      }
+      fetchCompanies();
+    } catch (err) {
+      const errors = err?.response?.data?.errors;
+      const msg =
+        (errors?.length ? errors.map((e) => e.message).join(", ") : null) ||
+        err?.response?.data?.message ||
+        "Operation failed";
+      message.error(msg);
+      throw err;
     }
   };
 
+  // ── Soft Delete
   const handleDelete = (record) => {
     confirm({
       title: "Delete Company",
@@ -173,124 +143,89 @@ const CompanyList = () => {
       okText: "Yes, Delete",
       okType: "danger",
       cancelText: "Cancel",
-      onOk: () => {
-        setAllData((prev) => prev.filter((item) => item.id !== record.id));
-        message.success("Company deleted successfully!");
+      onOk: async () => {
+        try {
+          await deleteRequest(`${API_BASE}/${record.id}`);
+          message.success("Company deleted successfully!");
+          fetchCompanies();
+        } catch (err) {
+          message.error(err?.response?.data?.message || "Delete failed");
+        }
       },
     });
   };
 
-  const handleReset = () => {
-    setStatus("All");
-    setSearch("");
-    setPage(1);
-    message.success("Filters reset successfully!");
-  };
-
+  // ── Pagination
   const handlePageChange = (newPage, newPageSize) => {
-    setPage(newPage);
     if (newPageSize !== pageSize) {
       setPageSize(newPageSize);
       setPage(1);
+    } else {
+      setPage(newPage);
     }
   };
 
-  // ========== COLUMNS ==========
+  // ── Columns
   const columns = [
     {
       title: "Sr.No.",
       key: "index",
       align: "center",
-      responsive: ["lg", "xl"],
-      render: (_, __, index) => (
-        <Tooltip title={`Row ${index + 1}`}>
-          <span>{(page - 1) * pageSize + index + 1}</span>
-        </Tooltip>
-      ),
+      width: 70,
+      render: (_, __, index) => (page - 1) * pageSize + index + 1,
     },
-
     {
       title: "COMPANY NAME",
       dataIndex: "companyName",
       key: "companyName",
       render: (text) => (
         <Tooltip title={text}>
-          <span
-            className="font-semibold text-gray-900 cursor-pointer"
-            style={{ fontWeight: 600 }}
-          >
-            {text || "—"}
-          </span>
+          <span style={{ fontWeight: 600 }}>{text || "—"}</span>
         </Tooltip>
       ),
     },
-
     {
       title: "COMPANY CODE",
       dataIndex: "companyCode",
       key: "companyCode",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
+      render: (text) => <span>{text || "—"}</span>,
     },
-
     {
       title: "CONTACT NUMBER",
       dataIndex: "contactNumber",
       key: "contactNumber",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
+      render: (text) => <span>{text || "—"}</span>,
     },
-
     {
       title: "STATE",
       dataIndex: "state",
       key: "state",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
+      render: (text) => <span>{text || "—"}</span>,
     },
-
     {
       title: "CITY",
       dataIndex: "city",
       key: "city",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
+      render: (text) => <span>{text || "—"}</span>,
     },
-
     {
       title: "STATUS",
       dataIndex: "status",
       key: "status",
       align: "center",
-      render: (value) => (
-        <Tooltip title={value}>
+      render: (value) => {
+        const isActive = value === "ACTIVE";
+        return (
           <span
             className={`inline-flex min-w-[76px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
-              value === "Active"
-                ? "bg-green-100 text-green-700"
-                : value === "Under Maintenance"
-                  ? "bg-amber-100 text-amber-700"
-                  : "bg-red-100 text-red-700"
+              isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
             }`}
           >
-            {value}
+            {isActive ? "Active" : "Inactive"}
           </span>
-        </Tooltip>
-      ),
+        );
+      },
     },
-
     {
       title: "ACTION",
       key: "actions",
@@ -298,28 +233,18 @@ const CompanyList = () => {
       fixed: "right",
       render: (_, record) => (
         <div className="flex items-center justify-center gap-2">
-          <Tooltip title="View Company">
-            <Button
-              size="small"
-              icon={<EyeOutlined />}
-              onClick={() => handleView(record)}
-            />
+          <Tooltip title="View">
+            <Button size="small" icon={<EyeOutlined />} onClick={() => handleView(record)} />
           </Tooltip>
-
-          <Tooltip title="Edit Company">
+          <Tooltip title="Edit">
             <Button
-              type="primary"
-              size="small"
-              icon={<EditOutlined />}
+              type="primary" size="small" icon={<EditOutlined />}
               onClick={() => handleEdit(record)}
             />
           </Tooltip>
-
-          <Tooltip title="Delete Company">
+          <Tooltip title="Delete">
             <Button
-              danger
-              size="small"
-              icon={<DeleteOutlined />}
+              danger size="small" icon={<DeleteOutlined />}
               onClick={() => handleDelete(record)}
             />
           </Tooltip>
@@ -328,40 +253,32 @@ const CompanyList = () => {
     },
   ];
 
-  // ========== EXPORT DATA ==========
-  const exportData = allData.map((item) => ({
+  // ── Export data (current page)
+  const exportData = data.map((item) => ({
+    "Company ID": item.companyId,
     "Company Name": item.companyName,
     "Company Code": item.companyCode,
-    "Company Logo": item.companyLogo,
-    "GST Number": item.gstNumber,
-    "PAN Number": item.panNumber,
-    "Email": item.email,
     "Contact Number": item.contactNumber,
-    "Address": item.address,
     "State": item.state,
     "City": item.city,
-    "Pincode": item.pincode,
     "Status": item.status,
   }));
 
-  // ========== RENDER ==========
   return (
     <div className="min-h-screen bg-gray-100">
       <div className="rounded-xl border border-gray-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+
+        {/* Header */}
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <BankOutlined className="text-xl text-[#c89a3d]" />
             <span className="text-[17px] font-bold text-gray-900">
-              Company & Facility Master
+              Company &amp; Facility Master
             </span>
           </div>
-
           <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-            size="middle"
-            className="!rounded-md !font-semibold"
+            type="primary" icon={<PlusOutlined />} onClick={handleAdd}
+            size="middle" className="!rounded-md !font-semibold"
           >
             Add Company
           </Button>
@@ -376,14 +293,14 @@ const CompanyList = () => {
                   STATUS
                 </span>
                 <Select
-                  value={status}
-                  onChange={setStatus}
+                  value={statusFilter}
+                  onChange={setStatusFilter}
                   size="middle"
                   className="w-full sm:!w-[170px]"
                 >
                   <Option value="All">All</Option>
-                  <Option value="Active">Active</Option>
-                  <Option value="Inactive">Inactive</Option>
+                  <Option value="ACTIVE">Active</Option>
+                  <Option value="INACTIVE">Inactive</Option>
                 </Select>
               </label>
 
@@ -392,9 +309,10 @@ const CompanyList = () => {
                   SEARCH
                 </span>
                 <Input
-                  placeholder="Company Name..."
+                  placeholder="Company Name / Code / City..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
+                  onPressEnter={handleApply}
                   size="middle"
                   allowClear
                   className="w-full sm:!w-[230px]"
@@ -403,22 +321,14 @@ const CompanyList = () => {
 
               <div className="flex flex-wrap gap-2">
                 <Button
-                  type="primary"
-                  icon={<FilterOutlined />}
-                  onClick={() => {
-                    setPage(1);
-                    fetchCompanys();
-                  }}
-                  size="middle"
-                  className="!rounded-md !font-semibold"
+                  type="primary" icon={<FilterOutlined />} onClick={handleApply}
+                  size="middle" className="!rounded-md !font-semibold"
                 >
                   Apply
                 </Button>
                 <Button
-                  icon={<UndoOutlined />}
-                  onClick={handleReset}
-                  size="middle"
-                  className="!rounded-md !font-semibold"
+                  icon={<UndoOutlined />} onClick={handleReset}
+                  size="middle" className="!rounded-md !font-semibold"
                 >
                   Reset
                 </Button>
@@ -429,21 +339,21 @@ const CompanyList = () => {
               <Button
                 icon={<FileExcelOutlined />}
                 onClick={() => handleExport("excel", exportData, "Company_Facility_Master")}
-                className="!rounded-md !border-0 !bg-[#16a34a] !font-semibold !text-white hover:!bg-[#15803d]"
+                className="!rounded-md !border-0 !bg-[#16a34a] !font-semibold !text-white"
               >
                 Excel
               </Button>
               <Button
                 icon={<FilePdfOutlined />}
                 onClick={() => handleExport("csv", exportData, "Company_Facility_Master")}
-                className="!rounded-md !border-0 !bg-[#06b6d4] !font-semibold !text-white hover:!bg-[#0891b2]"
+                className="!rounded-md !border-0 !bg-[#06b6d4] !font-semibold !text-white"
               >
                 CSV
               </Button>
               <Button
                 icon={<PrinterOutlined />}
                 onClick={() => handleExport("print", exportData, "Company_Facility_Master")}
-                className="!rounded-md !border-0 !bg-gray-500 !font-semibold !text-white hover:!bg-gray-600"
+                className="!rounded-md !border-0 !bg-gray-500 !font-semibold !text-white"
               >
                 Print
               </Button>
@@ -460,7 +370,6 @@ const CompanyList = () => {
               pagination={false}
               scroll={{ x: "max-content" }}
               size="small"
-              responsive
             />
           </div>
 
@@ -473,14 +382,14 @@ const CompanyList = () => {
               onChange={handlePageChange}
               showSizeChanger
               showTotal={(total) => `Total ${total} records`}
-              pageSizeOptions={["5", "10", "20", "50", "100", "500", "1000"]}
+              pageSizeOptions={["5", "10", "20", "50", "100"]}
               responsive
             />
           </div>
         </div>
       </div>
 
-      {/* ========== MODAL ========== */}
+      {/* Add / Edit Modal */}
       <CompanyModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
@@ -489,7 +398,7 @@ const CompanyList = () => {
         onSave={handleSave}
       />
 
-      {/* ========== VIEW MODAL ========== */}
+      {/* View Modal */}
       <CompanyViewModal
         visible={viewVisible}
         onClose={() => setViewVisible(false)}

@@ -1,191 +1,150 @@
 import React, { useEffect, useState } from "react";
-import {
-  Modal,
-  Form,
-  Input,
-  Select,
-  Row,
-  Col,
-  message,
-} from "antd";
+import { Modal, Form, Input, Select, Row, Col, Spin } from "antd";
 
 const { Option } = Select;
-const { TextArea } = Input;
 
-// ========== DROPDOWN OPTIONS (dummy) ==========
-const DEPARTMENT_HEAD_OPTIONS = ["Rahul Sharma","Priya Verma","Amit Kumar","Neha Singh","Vikas Gupta","Suresh Yadav"];
-const STATUS_OPTIONS = ["Active","Inactive"];
-
-const DepartmentModal = ({
-  visible,
-  onClose,
-  mode = "add",
-  departmentData = null,
-  onSave,
-}) => {
+const DepartmentModal = ({ visible, onClose, mode = "add", departmentData = null, onSave }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (visible) {
-      if ((mode === "edit" || mode === "view") && departmentData) {
-        form.setFieldsValue({
-          departmentName: departmentData.departmentName,
-          departmentHead: departmentData.departmentHead,
-          description: departmentData.description,
-          status: departmentData.status,
-        });
-      } else if (mode === "add") {
-        form.resetFields();
-        form.setFieldsValue({
-          status: "Active",
-        });
-      }
+    if (!visible) return;
+    if ((mode === "edit" || mode === "view") && departmentData) {
+      form.setFieldsValue({
+        departmentName: departmentData.departmentName,
+        departmentCode: departmentData.departmentCode,
+        status: departmentData.status || "ACTIVE",
+      });
+    } else if (mode === "add") {
+      form.resetFields();
+      form.setFieldsValue({ status: "ACTIVE" });
     }
   }, [visible, mode, departmentData, form]);
 
-  // ========== SAVE (dummy, no API) ==========
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
 
-      const payload = {
-        departmentName: values.departmentName,
-        departmentHead: values.departmentHead,
-        description: values.description,
-        status: values.status,
-      };
+      if (mode === "add") {
+        // Create: name + code + status ek saath
+        const payload = {
+          departmentName: values.departmentName.trim(),
+          departmentCode: values.departmentCode.trim().toUpperCase(),
+          status: values.status,
+        };
+        await onSave(payload, mode, null);
 
-      onSave?.(payload);
-      message.success(
-        mode === "add"
-          ? "Department added successfully!"
-          : "Department updated successfully!",
-      );
+      } else {
+        // Update: name/code alag, status alag endpoint
+        const existing = departmentData;
+
+        const updatePayload = {};
+        if (values.departmentName.trim() !== existing.departmentName)
+          updatePayload.departmentName = values.departmentName.trim();
+        if (values.departmentCode.trim().toUpperCase() !== existing.departmentCode)
+          updatePayload.departmentCode = values.departmentCode.trim().toUpperCase();
+
+        // Status change → alag endpoint
+        const statusChanged = values.status !== existing.status;
+
+        await onSave(
+          { updatePayload, statusPayload: statusChanged ? values.status : null },
+          mode,
+          existing.id,
+        );
+      }
+
       form.resetFields();
       onClose();
-    } catch (error) {
-      console.error("Validation failed:", error);
+    } catch (err) {
+      // API error shown in parent
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCancel = () => {
-    form.resetFields();
-    onClose();
-  };
-
-  const isViewMode = mode === "view";
-
-  const getTitle = () => {
-    switch (mode) {
-      case "add":
-        return "Add Department";
-      case "edit":
-        return "Edit Department";
-      case "view":
-        return "View Department";
-      default:
-        return "Department";
-    }
-  };
+  const handleCancel = () => { form.resetFields(); onClose(); };
+  const isView = mode === "view";
+  const title = mode === "add" ? "Add Department" : mode === "edit" ? "Edit Department" : "View Department";
 
   return (
     <Modal
-      title={getTitle()}
+      title={title}
       open={visible}
       onCancel={handleCancel}
-      onOk={handleSubmit}
-      width={550}
+      onOk={isView ? onClose : handleSubmit}
+      okText={mode === "add" ? "Save" : "Update"}
+      cancelText={isView ? "Close" : "Cancel"}
+      okButtonProps={{ style: { display: isView ? "none" : "inline-block" }, loading }}
+      width={500}
       centered
       destroyOnHidden
-      confirmLoading={loading}
-      okText={mode === "add" ? "Save" : "Update"}
-      cancelText={isViewMode ? "Close" : "Cancel"}
-      okButtonProps={{
-        style: { display: isViewMode ? "none" : "inline-block" },
-      }}
       className="hide-scrollbar"
-      styles={{
-        body: {
-          maxHeight: "70vh",
-          overflowY: "auto",
-          scrollbarWidth: "none", // Firefox
-          msOverflowStyle: "none", // IE & Edge
-        },
-      }}
+      styles={{ body: { maxHeight: "60vh", overflowY: "auto", scrollbarWidth: "none" } }}
     >
-      <Form
-        form={form}
-        layout="vertical"
-        disabled={isViewMode}
-        style={{ marginTop: 10 }}
-      >
-        <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Department Name"
-              name="departmentName"
-              rules={[
-                { required: true, message: "Please enter department name" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter department name" size="middle" />
-            </Form.Item>
-          </Col>
+      <Spin spinning={loading}>
+        <Form form={form} layout="vertical" disabled={isView} style={{ marginTop: 10 }}>
+          <Row gutter={[16, 0]}>
 
-             <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Status"
-              name="status"
-              rules={[
-                { required: true, message: "Please select status" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select status" size="middle" showSearch>
-                {STATUS_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
+            {/* Department Name */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Department Name"
+                name="departmentName"
+                rules={[
+                  { required: true, message: "Department name is required" },
+                  { min: 2, message: "Minimum 2 characters" },
+                  { max: 150, message: "Maximum 150 characters" },
+                ]}
+                style={{ marginBottom: 14 }}
+              >
+                <Input placeholder="e.g. Human Resources" size="middle" />
+              </Form.Item>
+            </Col>
 
-          {/* <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Department Head"
-              name="departmentHead"
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select department head" size="middle" showSearch allowClear>
-                {DEPARTMENT_HEAD_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
+            {/* Department Code */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Department Code"
+                name="departmentCode"
+                rules={[
+                  { required: true, message: "Department code is required" },
+                  { min: 2, message: "Minimum 2 characters" },
+                  { max: 20, message: "Maximum 20 characters" },
+                  {
+                    pattern: /^[A-Za-z0-9-]+$/,
+                    message: "Only letters, numbers and hyphen allowed",
+                  },
+                ]}
+                style={{ marginBottom: 14 }}
+              >
+                <Input
+                  placeholder="e.g. HR"
+                  size="middle"
+                  style={{ textTransform: "uppercase" }}
+                />
+              </Form.Item>
+            </Col>
 
-          {/* <Col xs={24} sm={24} md={24}>
-            <Form.Item
-              label="Description"
-              name="description"
-              style={{ marginBottom: 14 }}
-            >
-              <TextArea rows={2} placeholder="Enter description" />
-            </Form.Item>
-          </Col> */}
+            {/* Status */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Status"
+                name="status"
+                rules={[{ required: true, message: "Status is required" }]}
+                style={{ marginBottom: 14 }}
+              >
+                <Select placeholder="Select status" size="middle">
+                  <Option value="ACTIVE">Active</Option>
+                  <Option value="INACTIVE">Inactive</Option>
+                </Select>
+              </Form.Item>
+            </Col>
 
-       
-        </Row>
-      </Form>
+          </Row>
+        </Form>
+      </Spin>
     </Modal>
   );
 };

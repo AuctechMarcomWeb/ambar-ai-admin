@@ -11,41 +11,27 @@ const DefaultLayout = () => {
   const [userData, setUserData] = useState(null);
   const { setRole } = useRoles();
   const { setUser } = useContext(AppContext);
+
   useEffect(() => {
-    const savedUser = localStorage.getItem("TMFS");
-    // if (!savedUser) return
-    const parsedUser = JSON.parse(savedUser);
-    setUserData(parsedUser);
-
-    // Dummy mode: Auth/profile API removed (backend not connected).
-    // Without a user, AppContent shows only a loading spinner on every page.
-    const profile = {
-      name: parsedUser?.name || "Admin",
-      fullName: parsedUser?.fullName || "Admin",
-      role: "SuperAdmin",
-      isAdmin: true,
-      menuAccess: "{}",
-    };
-    setUser(profile);
-    setRole(profile.role);
-
-    // 🔐 Fetch logged-in user profile (API - enable when backend is ready)
-    // getRequest("Auth/profile")
-    //   .then((res) => {
-    //     const profile = res?.data?.data;
-    //     setUser(profile);
-    //     setRole(profile?.role);
-    //   })
-    //   .catch((error) => {
-    //     if (error.response?.status === 401) {
-    //       deleteCookie("TMFS");
-    //       deleteCookie("username");
-    //       navigate("/login");
-    //     } else {
-    //       console.error("API Error:", error);
-    //     }
-    //   });
-  }, [navigate, setUser]);
+    // Profile ek baar fetch karo — empty dependency array ensures single call
+    getRequest("auth/profile")
+      .then((res) => {
+        const profile = res?.data?.data;
+        setUserData(profile);
+        setUser(profile);
+        setRole(profile?.roles?.[0] || profile?.role || "");
+      })
+      .catch((error) => {
+        if (error.response?.status === 401) {
+          deleteCookie("AmberAI");
+          deleteCookie("username");
+          navigate("/login");
+        } else {
+          console.error("Profile fetch error:", error.message);
+        }
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // ← empty array: runs once on mount only
 
   return (
     <div>

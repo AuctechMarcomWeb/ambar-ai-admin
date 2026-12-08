@@ -1,233 +1,138 @@
 import React from "react";
-import { Modal, Descriptions, Tag, Button } from "antd";
-import {
-  CarOutlined,
-  PaperClipOutlined,
-} from "@ant-design/icons";
-import dayjs from "dayjs";
-
-// ========== STATUS COLORS ==========
-const STATUS_COLORS = {
-  "Active": "bg-green-100 text-green-700",
-  "Under Maintenance": "bg-amber-100 text-amber-700",
-  "Inactive": "bg-red-100 text-red-700",
-};
+import { Modal, Descriptions, Button, Divider, Tag } from "antd";
+import { CarOutlined } from "@ant-design/icons";
 
 const DESC_STYLES = {
   label: { width: 200, fontWeight: 600, color: "#475569", background: "#f8fafc" },
   content: { color: "#0f172a" },
 };
 
-// ========== VALUE RENDERERS ==========
-const isEmpty = (value) =>
-  value === undefined ||
-  value === null ||
-  value === "" ||
-  (Array.isArray(value) && value.length === 0);
+const show = (val) =>
+  val === undefined || val === null || val === ""
+    ? <span style={{ color: "#9ca3af" }}>—</span>
+    : String(val);
 
-const show = (value) =>
-  isEmpty(value) ? <span className="text-gray-400">—</span> : String(value);
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }) : "—";
 
-const renderSelect = (value) =>
-  isEmpty(value) ? show(value) : <span className="font-medium">{value}</span>;
-
-const renderYesNo = (value) =>
-  isEmpty(value) ? (
-    show(value)
-  ) : (
-    <Tag color={value === "Yes" ? "green" : "red"} className="!rounded-full">
-      {value}
-    </Tag>
-  );
-
-const renderFiles = (value) =>
-  isEmpty(value) ? (
-    <span className="text-gray-400">No file uploaded</span>
-  ) : (
-    String(value)
-      .split(", ")
-      .filter(Boolean)
-      .map((name) => (
-        <Tag key={name} icon={<PaperClipOutlined />} className="!mb-1 !rounded-full">
-          {name}
-        </Tag>
-      ))
-  );
-
-const AVAILABILITY_COLORS = {
-  Available: "green",
-  "On Trip": "blue",
-  Loading: "gold",
-  Unloading: "gold",
-  "Under Maintenance": "orange",
-  "Not Available": "red",
+const AVAIL_LABELS = {
+  AVAILABLE:"Available", ON_TRIP:"On Trip", LOADING:"Loading",
+  UNLOADING:"Unloading", UNDER_MAINTENANCE:"Under Maintenance", NOT_AVAILABLE:"Not Available",
 };
-
-const renderAvailability = (value) =>
-  isEmpty(value) ? (
-    show(value)
-  ) : (
-    <Tag color={AVAILABILITY_COLORS[value] || "default"} className="!rounded-full">
-      {value}
-    </Tag>
-  );
-
-// Expiry date + days left (red = expired, amber = within 30 days)
-const renderExpiry = (value) => {
-  if (isEmpty(value)) return show(value);
-  const days = dayjs(value).startOf("day").diff(dayjs().startOf("day"), "day");
-  const color = days < 0 ? "red" : days <= 30 ? "gold" : "green";
-  const text = days < 0 ? `Expired ${-days}d ago` : `${days} days left`;
-  return (
-    <span>
-      {value}{" "}
-      <Tag color={color} className="!ml-1 !rounded-full">
-        {text}
-      </Tag>
-    </span>
-  );
+const AVAIL_COLORS = {
+  AVAILABLE:"green", ON_TRIP:"blue", LOADING:"gold",
+  UNLOADING:"orange", UNDER_MAINTENANCE:"warning", NOT_AVAILABLE:"red",
 };
+const OP_LABELS  = { ACTIVE:"Active", UNDER_MAINTENANCE:"Under Maintenance", INACTIVE:"Inactive" };
+const OP_COLORS  = { ACTIVE:"green", UNDER_MAINTENANCE:"orange", INACTIVE:"red" };
 
 const VehicleViewModal = ({ visible, onClose, record }) => {
   if (!record) return null;
 
-  // Vehicle Details
-  const section1Items = [
-    { key: "registrationNumber", label: "Registration Number", children: show(record.registrationNumber) },
-    { key: "vehicleType", label: "Vehicle Type", children: renderSelect(record.vehicleType) },
-    { key: "make", label: "Make / Brand", children: renderSelect(record.make) },
-    { key: "model", label: "Model", children: show(record.model) },
-    { key: "manufacturingYear", label: "Manufacturing Year", children: show(record.manufacturingYear) },
-    { key: "fuelType", label: "Fuel Type", children: renderSelect(record.fuelType) },
-    { key: "bodyType", label: "Body Type", children: renderSelect(record.bodyType) },
+  const vehicleItems = [
+    { key: "vehicleId",          label: "Vehicle ID",          children: show(record.vehicleId) },
+    { key: "registrationNumber", label: "Registration No.",    children: show(record.registrationNumber) },
+    { key: "vehicleType",        label: "Vehicle Type",        children: show(record.vehicleType) },
+    { key: "make",               label: "Make / Brand",        children: show(record.make) },
+    { key: "model",              label: "Model",               children: show(record.model) },
+    { key: "manufacturingYear",  label: "Manufacturing Year",  children: show(record.manufacturingYear) },
+    { key: "fuelType",           label: "Fuel Type",           children: show(record.fuelType) },
+    { key: "bodyType",           label: "Body Type",           children: show(record.bodyType) },
+    { key: "vehicleCapacity",    label: "Capacity",            children: record.vehicleCapacity ? `${record.vehicleCapacity} ${record.capacityUnit || ""}` : "—" },
+    { key: "chassisNumber",      label: "Chassis Number",      children: show(record.chassisNumber) },
+    { key: "engineNumber",       label: "Engine Number",       children: show(record.engineNumber) },
+  ];
+
+  const ownershipItems = [
+    { key: "ownershipType",    label: "Ownership Type",    children: show(record.ownershipType) },
+    { key: "ownerTransporter", label: "Owner/Transporter", children: show(record.ownerTransporter) },
+    { key: "assignedDriver",   label: "Assigned Driver",   children: show(record.assignedDriver) },
+    { key: "department",       label: "Department",        children: record.department?.departmentName || "—" },
+    { key: "facility",         label: "Facility",          children: record.facility?.locationName || "—" },
+  ];
+
+  const availabilityItems = [
     {
-      key: "vehicleCapacity",
-      label: "Capacity",
-      children: isEmpty(record.vehicleCapacity) ? show() : `${record.vehicleCapacity} ${record.capacityUnit || ""}`,
+      key: "currentAvailability", label: "Current Availability",
+      children: <Tag color={AVAIL_COLORS[record.currentAvailability] || "default"}>{AVAIL_LABELS[record.currentAvailability] || record.currentAvailability || "—"}</Tag>,
     },
-    { key: "chassisNumber", label: "Chassis Number", children: show(record.chassisNumber) },
-    { key: "engineNumber", label: "Engine Number", children: show(record.engineNumber) },
-    { key: "vehiclePhoto", label: "Vehicle Photo", children: renderFiles(record.vehiclePhoto), span: "filled" },
+    { key: "odometerReading", label: "Odometer (KM)", children: record.odometerReading ? `${record.odometerReading} KM` : "—" },
+    { key: "lastServiceDate", label: "Last Service",  children: fmtDate(record.lastServiceDate) },
+    { key: "nextServiceDue",  label: "Next Service",  children: fmtDate(record.nextServiceDue) },
+    { key: "gpsEnabled",      label: "GPS Enabled",   children: record.gpsEnabled ? "Yes" : "No" },
+    { key: "gpsDeviceId",     label: "GPS Device ID", children: show(record.gpsDeviceId) },
   ];
 
-  // Ownership & Assignment
-  const section2Items = [
-    { key: "ownershipType", label: "Ownership Type", children: renderSelect(record.ownershipType) },
-    { key: "ownerTransporter", label: "Owner / Transporter", children: renderSelect(record.ownerTransporter) },
-    { key: "assignedDriver", label: "Assigned Driver", children: renderSelect(record.assignedDriver) },
-    { key: "department", label: "Department", children: renderSelect(record.department) },
-    { key: "facility", label: "Facility", children: renderSelect(record.facility), span: "filled" },
+  const complianceItems = [
+    { key: "rcNumber",           label: "RC Number",         children: show(record.rcNumber) },
+    { key: "rcExpiry",           label: "RC Expiry",         children: fmtDate(record.rcExpiry) },
+    { key: "insurancePolicyNo",  label: "Insurance Policy",  children: show(record.insurancePolicyNo) },
+    { key: "insuranceCompany",   label: "Insurance Company", children: show(record.insuranceCompany) },
+    { key: "insuranceExpiry",    label: "Insurance Expiry",  children: fmtDate(record.insuranceExpiry) },
+    { key: "fitnessExpiry",      label: "Fitness Expiry",    children: fmtDate(record.fitnessExpiry) },
+    { key: "permitType",         label: "Permit Type",       children: show(record.permitType) },
+    { key: "permitNumber",       label: "Permit Number",     children: show(record.permitNumber) },
+    { key: "permitExpiry",       label: "Permit Expiry",     children: fmtDate(record.permitExpiry) },
+    { key: "pucExpiry",          label: "PUC Expiry",        children: fmtDate(record.pucExpiry) },
+    { key: "complianceDocuments",label: "Documents Link",    children: record.complianceDocuments
+        ? <a href={record.complianceDocuments} target="_blank" rel="noreferrer">{record.complianceDocuments}</a>
+        : "—", span: 2 },
   ];
-
-  // Availability & Utilisation
-  const section3Items = [
-    { key: "currentAvailability", label: "Current Availability", children: renderAvailability(record.currentAvailability) },
-    {
-      key: "odometerReading",
-      label: "Odometer Reading",
-      children: isEmpty(record.odometerReading) ? show() : `${Number(record.odometerReading).toLocaleString("en-IN")} KM`,
-    },
-    { key: "lastTripRef", label: "Last Trip ID", children: show(record.lastTripRef) },
-    { key: "tripsThisMonth", label: "Trips This Month", children: show(record.tripsThisMonth) },
-    { key: "lastServiceDate", label: "Last Service Date", children: show(record.lastServiceDate) },
-    { key: "nextServiceDue", label: "Next Service Due", children: renderExpiry(record.nextServiceDue) },
-    { key: "gpsEnabled", label: "GPS Enabled", children: renderYesNo(record.gpsEnabled) },
-    { key: "gpsDeviceId", label: "GPS Device ID", children: show(record.gpsDeviceId) },
-  ];
-
-  // Compliance Documents
-  const section4Items = [
-    { key: "rcNumber", label: "RC Number", children: show(record.rcNumber) },
-    { key: "rcExpiry", label: "RC Expiry", children: renderExpiry(record.rcExpiry) },
-    { key: "insurancePolicyNo", label: "Insurance Policy No.", children: show(record.insurancePolicyNo) },
-    { key: "insuranceCompany", label: "Insurance Company", children: show(record.insuranceCompany) },
-    { key: "insuranceExpiry", label: "Insurance Expiry", children: renderExpiry(record.insuranceExpiry) },
-    { key: "fitnessExpiry", label: "Fitness Expiry", children: renderExpiry(record.fitnessExpiry) },
-    { key: "permitType", label: "Permit Type", children: renderSelect(record.permitType) },
-    { key: "permitNumber", label: "Permit Number", children: show(record.permitNumber) },
-    { key: "permitExpiry", label: "Permit Expiry", children: renderExpiry(record.permitExpiry) },
-    { key: "pucExpiry", label: "PUC Expiry", children: renderExpiry(record.pucExpiry) },
-    { key: "complianceDocuments", label: "Documents Link", children: show(record.complianceDocuments), span: "filled" },
-    { key: "documentFiles", label: "Uploaded Documents", children: renderFiles(record.documentFiles), span: "filled" },
-    { key: "remarks", label: "Remarks", children: show(record.remarks), span: "filled" },
-  ];
-
-  const statusValue = record.operationalStatus;
 
   return (
     <Modal
       title={null}
       open={visible}
       onCancel={onClose}
-      width={860}
+      width={900}
       centered
       destroyOnHidden
-      footer={[
-        <Button key="close" type="primary" onClick={onClose}>
-          Close
-        </Button>,
-      ]}
+      footer={[<Button key="close" type="primary" onClick={onClose}>Close</Button>]}
       className="hide-scrollbar"
-      styles={{
-        body: {
-          maxHeight: "75vh",
-          overflowY: "auto",
-          scrollbarWidth: "none", // Firefox
-          msOverflowStyle: "none", // IE & Edge
-        },
-      }}
+      styles={{ body: { maxHeight: "80vh", overflowY: "auto", scrollbarWidth: "none" } }}
     >
-      {/* ========== HEADER ========== */}
+      {/* Header */}
       <div className="mb-4 mt-2 flex flex-wrap items-start justify-between gap-3 rounded-xl border border-gray-100 bg-slate-50 p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#fdf6e7] text-2xl text-[#c89a3d]">
             <CarOutlined />
           </div>
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500">
-              Vehicle Details
-            </div>
-            <div className="text-[18px] font-bold leading-tight text-gray-900">
-              {Array.isArray(record.registrationNumber) ? record.registrationNumber.join(", ") : record.registrationNumber || "—"}
-            </div>
-            <div className="mt-0.5 text-xs font-semibold text-slate-500">
-              {record.vehicleId}
+            <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500">Vehicle Details</div>
+            <div className="text-[18px] font-bold leading-tight text-gray-900">{record.registrationNumber || "—"}</div>
+            <div className="text-[13px] text-slate-400">
+              {record.vehicleId} · {record.vehicleType} {record.make ? `· ${record.make}` : ""}
             </div>
           </div>
         </div>
-
-        <div className="text-right">
-          <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500">
-            Operational Status
+        <div className="flex flex-col items-end gap-2">
+          <div>
+            <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 text-right">Operational</div>
+            <Tag color={OP_COLORS[record.operationalStatus] || "default"}>{OP_LABELS[record.operationalStatus] || record.operationalStatus}</Tag>
           </div>
-          <span
-            className={`inline-flex min-w-[90px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
-              STATUS_COLORS[statusValue] || "bg-gray-100 text-gray-700"
-            }`}
-          >
-            {statusValue || "—"}
-          </span>
+          <div>
+            <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 text-right">Availability</div>
+            <Tag color={AVAIL_COLORS[record.currentAvailability] || "default"}>{AVAIL_LABELS[record.currentAvailability] || record.currentAvailability}</Tag>
+          </div>
         </div>
       </div>
 
-      {/* ========== DETAILS ========== */}
-      {[
-        ["Vehicle Details", section1Items],
-        ["Ownership & Assignment", section2Items],
-        ["Availability & Utilisation", section3Items],
-        ["Compliance Documents", section4Items],
-      ].map(([title, items], index, all) => (
-        <Descriptions
-          key={title}
-          title={<span className="text-[13px] font-bold text-gray-800">{title}</span>}
-          bordered
-          size="small"
-          column={{ xs: 1, sm: 1, md: 2, lg: 2, xl: 2, xxl: 2 }}
-          items={items}
-          styles={DESC_STYLES}
-          style={index < all.length - 1 ? { marginBottom: 16 } : undefined}
-        />
-      ))}
+      <Descriptions title={<span className="text-[13px] font-bold text-gray-800">Vehicle Details</span>} bordered size="small" column={{ xs: 1, sm: 1, md: 2, lg: 2 }} items={vehicleItems} styles={DESC_STYLES} />
+      <Divider style={{ margin: "12px 0 8px" }} />
+      <Descriptions title={<span className="text-[13px] font-bold text-gray-800">Ownership & Assignment</span>} bordered size="small" column={{ xs: 1, sm: 1, md: 2, lg: 2 }} items={ownershipItems} styles={DESC_STYLES} />
+      <Divider style={{ margin: "12px 0 8px" }} />
+      <Descriptions title={<span className="text-[13px] font-bold text-gray-800">Availability & Utilisation</span>} bordered size="small" column={{ xs: 1, sm: 1, md: 2, lg: 2 }} items={availabilityItems} styles={DESC_STYLES} />
+      <Divider style={{ margin: "12px 0 8px" }} />
+      <Descriptions title={<span className="text-[13px] font-bold text-gray-800">Compliance Documents</span>} bordered size="small" column={{ xs: 1, sm: 1, md: 2, lg: 2 }} items={complianceItems} styles={DESC_STYLES} />
+
+      {record.remarks && (
+        <>
+          <Divider style={{ margin: "12px 0 8px" }} />
+          <div className="rounded-lg bg-slate-50 px-4 py-3">
+            <div className="text-[11px] font-bold uppercase text-slate-500 mb-1">Remarks</div>
+            <div className="text-sm text-gray-700">{record.remarks}</div>
+          </div>
+        </>
+      )}
     </Modal>
   );
 };

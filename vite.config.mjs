@@ -58,6 +58,26 @@ export default defineConfig({
     },
   },
 
+  build: {
+    // Chunk size warning threshold
+    chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        // Vendor libraries alag chunk me — browser cache me rehti hain
+        manualChunks: {
+          // React core
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          // Ant Design (sabse bada library — alag rakho)
+          "vendor-antd": ["antd", "@ant-design/icons"],
+          // CoreUI
+          "vendor-coreui": ["@coreui/react", "@coreui/icons-react"],
+          // Charts & date
+          "vendor-utils": ["dayjs", "axios"],
+        },
+      },
+    },
+  },
+
   server: {
     host: true,
     port: 5173,

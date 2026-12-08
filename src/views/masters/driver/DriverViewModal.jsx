@@ -1,130 +1,104 @@
 import React from "react";
-import { Modal, Descriptions, Tag, Button } from "antd";
-import {
-  UserOutlined,
-  PaperClipOutlined,
-} from "@ant-design/icons";
-
-// ========== STATUS COLORS ==========
-const STATUS_COLORS = {
-  "Active": "bg-green-100 text-green-700",
-  "Inactive": "bg-red-100 text-red-700",
-};
+import { Modal, Descriptions, Button, Divider } from "antd";
+import { UserOutlined } from "@ant-design/icons";
 
 const DESC_STYLES = {
   label: { width: 200, fontWeight: 600, color: "#475569", background: "#f8fafc" },
   content: { color: "#0f172a" },
 };
 
-// ========== VALUE RENDERERS ==========
-const isEmpty = (value) =>
-  value === undefined ||
-  value === null ||
-  value === "" ||
-  (Array.isArray(value) && value.length === 0);
+const show = (val) =>
+  val === undefined || val === null || val === ""
+    ? <span style={{ color: "#9ca3af" }}>—</span>
+    : String(val);
 
-const show = (value) =>
-  isEmpty(value) ? <span className="text-gray-400">—</span> : String(value);
-
-const renderSelect = (value) =>
-  isEmpty(value) ? show(value) : <span className="font-medium">{value}</span>;
-
-const renderFiles = (value) =>
-  isEmpty(value) ? (
-    <span className="text-gray-400">No file uploaded</span>
-  ) : (
-    String(value)
-      .split(", ")
-      .filter(Boolean)
-      .map((name) => (
-        <Tag key={name} icon={<PaperClipOutlined />} className="!mb-1 !rounded-full">
-          {name}
-        </Tag>
-      ))
-  );
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }) : "—";
 
 const DriverViewModal = ({ visible, onClose, record }) => {
   if (!record) return null;
 
-  // Basic Details
-  const section1Items = [
-    { key: "driverName", label: "Driver Name", children: show(record.driverName) },
-    { key: "mobileNumber", label: "Mobile Number", children: show(record.mobileNumber) },
-    { key: "identificationDetails", label: "Identification Details", children: show(record.identificationDetails) },
-    { key: "drivingLicenceNumber", label: "Driving Licence Number", children: show(record.drivingLicenceNumber) },
-    { key: "licenceExpiryDate", label: "Licence Expiry Date", children: show(record.licenceExpiryDate) },
-    { key: "transporter", label: "Transporter", children: renderSelect(record.transporter) },
-    { key: "assignedVehicle", label: "Assigned Vehicle", children: renderSelect(record.assignedVehicle) },
-    { key: "driverDocuments", label: "Driver Documents", children: renderFiles(record.driverDocuments), span: "filled" },
+  const isActive = record.status === "ACTIVE";
+
+  const basicItems = [
+    { key: "userId",   label: "Driver ID",     children: show(record.userId) },
+    { key: "name",     label: "Driver Name",   children: show(record.name) },
+    { key: "phone",    label: "Mobile Number", children: show(record.phone) },
+    { key: "email",    label: "Email",         children: show(record.email) },
+    { key: "gender",   label: "Gender",        children: show(record.gender) },
+    {
+      key: "status", label: "Status",
+      children: (
+        <span className={`inline-flex min-w-[80px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+          {isActive ? "Active" : "Inactive"}
+        </span>
+      ),
+    },
+    {
+      key: "createdAt", label: "Created At",
+      children: record.createdAt ? new Date(record.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "—",
+    },
   ];
 
-  const statusValue = record.status;
+  const identificationItems = [
+    { key: "identificationDetails",  label: "Identification Details", children: show(record.identificationDetails) },
+    { key: "drivingLicenceNumber",   label: "Driving Licence No.",    children: show(record.drivingLicenceNumber) },
+    { key: "licenceExpiryDate",      label: "Licence Expiry Date",    children: fmtDate(record.licenceExpiryDate) },
+  ];
+
+  const assignmentItems = [
+    { key: "transporter",    label: "Transporter",      children: show(record.transporter) },
+    { key: "assignedVehicle",label: "Assigned Vehicle", children: show(record.assignedVehicle) },
+  ];
 
   return (
     <Modal
       title={null}
       open={visible}
       onCancel={onClose}
-      width={860}
+      width={760}
       centered
       destroyOnHidden
-      footer={[
-        <Button key="close" type="primary" onClick={onClose}>
-          Close
-        </Button>,
-      ]}
+      footer={[<Button key="close" type="primary" onClick={onClose}>Close</Button>]}
       className="hide-scrollbar"
-      styles={{
-        body: {
-          maxHeight: "75vh",
-          overflowY: "auto",
-          scrollbarWidth: "none", // Firefox
-          msOverflowStyle: "none", // IE & Edge
-        },
-      }}
+      styles={{ body: { maxHeight: "75vh", overflowY: "auto", scrollbarWidth: "none" } }}
     >
-      {/* ========== HEADER ========== */}
+      {/* Header */}
       <div className="mb-4 mt-2 flex flex-wrap items-start justify-between gap-3 rounded-xl border border-gray-100 bg-slate-50 p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#fdf6e7] text-2xl text-[#c89a3d]">
             <UserOutlined />
           </div>
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500">
-              Driver Details
-            </div>
-            <div className="text-[18px] font-bold leading-tight text-gray-900">
-              {Array.isArray(record.driverName) ? record.driverName.join(", ") : record.driverName || "—"}
-            </div>
-            <div className="mt-0.5 text-xs font-semibold text-slate-500">
-              {record.driverId}
+            <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500">Driver Details</div>
+            <div className="text-[18px] font-bold leading-tight text-gray-900">{record.name || "—"}</div>
+            <div className="text-[13px] text-slate-400">
+              {record.userId} · {record.phone}
             </div>
           </div>
         </div>
-
         <div className="text-right">
-          <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500">
-            Status
-          </div>
-          <span
-            className={`inline-flex min-w-[90px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
-              STATUS_COLORS[statusValue] || "bg-gray-100 text-gray-700"
-            }`}
-          >
-            {statusValue || "—"}
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500">Status</div>
+          <span className={`inline-flex min-w-[90px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+            {isActive ? "Active" : "Inactive"}
           </span>
         </div>
       </div>
 
-      {/* ========== DETAILS ========== */}
-        <Descriptions
-          title={<span className="text-[13px] font-bold text-gray-800">Basic Details</span>}
-          bordered
-          size="small"
-          column={{ xs: 1, sm: 1, md: 2, lg: 2, xl: 2, xxl: 2 }}
-          items={section1Items}
-          styles={DESC_STYLES}
-        />
+      <Descriptions title={<span className="text-[13px] font-bold text-gray-800">Basic Details</span>} bordered size="small" column={{ xs: 1, sm: 1, md: 2, lg: 2 }} items={basicItems} styles={DESC_STYLES} />
+      <Divider style={{ margin: "12px 0 8px" }} />
+      <Descriptions title={<span className="text-[13px] font-bold text-gray-800">Identification Details</span>} bordered size="small" column={{ xs: 1, sm: 1, md: 2, lg: 2 }} items={identificationItems} styles={DESC_STYLES} />
+      <Divider style={{ margin: "12px 0 8px" }} />
+      <Descriptions title={<span className="text-[13px] font-bold text-gray-800">Assignment</span>} bordered size="small" column={{ xs: 1, sm: 1, md: 2, lg: 2 }} items={assignmentItems} styles={DESC_STYLES} />
+
+      {record.driverDocuments && (
+        <>
+          <Divider style={{ margin: "12px 0 8px" }} />
+          <div className="rounded-lg bg-slate-50 px-4 py-3">
+            <div className="text-[11px] font-bold uppercase text-slate-500 mb-1">Driver Documents</div>
+            <div className="text-sm text-gray-700">{record.driverDocuments}</div>
+          </div>
+        </>
+      )}
     </Modal>
   );
 };

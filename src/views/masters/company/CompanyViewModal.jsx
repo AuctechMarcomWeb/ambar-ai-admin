@@ -1,74 +1,64 @@
 import React from "react";
-import { Modal, Descriptions, Tag, Button } from "antd";
-import {
-  BankOutlined,
-  PaperClipOutlined,
-} from "@ant-design/icons";
-
-// ========== STATUS COLORS ==========
-const STATUS_COLORS = {
-  "Active": "bg-green-100 text-green-700",
-  "Inactive": "bg-red-100 text-red-700",
-};
+import { Modal, Descriptions, Button } from "antd";
+import { BankOutlined } from "@ant-design/icons";
 
 const DESC_STYLES = {
-  label: { width: 200, fontWeight: 600, color: "#475569", background: "#f8fafc" },
+  label: { width: 180, fontWeight: 600, color: "#475569", background: "#f8fafc" },
   content: { color: "#0f172a" },
 };
 
-// ========== VALUE RENDERERS ==========
-const isEmpty = (value) =>
-  value === undefined ||
-  value === null ||
-  value === "" ||
-  (Array.isArray(value) && value.length === 0);
-
-const show = (value) =>
-  isEmpty(value) ? <span className="text-gray-400">—</span> : String(value);
-
-const renderSelect = (value) =>
-  isEmpty(value) ? show(value) : <span className="font-medium">{value}</span>;
-
-const renderFiles = (value) =>
-  isEmpty(value) ? (
-    <span className="text-gray-400">No file uploaded</span>
-  ) : (
-    String(value)
-      .split(", ")
-      .filter(Boolean)
-      .map((name) => (
-        <Tag key={name} icon={<PaperClipOutlined />} className="!mb-1 !rounded-full">
-          {name}
-        </Tag>
-      ))
-  );
+const show = (val) =>
+  val === undefined || val === null || val === ""
+    ? <span style={{ color: "#9ca3af" }}>—</span>
+    : String(val);
 
 const CompanyViewModal = ({ visible, onClose, record }) => {
   if (!record) return null;
 
-  // Basic Details
-  const section1Items = [
-    { key: "companyName", label: "Company Name", children: show(record.companyName) },
-    { key: "companyCode", label: "Company Code", children: show(record.companyCode) },
-    { key: "companyLogo", label: "Company Logo", children: renderFiles(record.companyLogo) },
-    { key: "gstNumber", label: "GST Number", children: show(record.gstNumber) },
-    { key: "panNumber", label: "PAN Number", children: show(record.panNumber) },
-    { key: "email", label: "Email", children: show(record.email) },
-    { key: "contactNumber", label: "Contact Number", children: show(record.contactNumber) },
-    { key: "address", label: "Address", children: show(record.address), span: "filled" },
-    { key: "state", label: "State", children: renderSelect(record.state) },
-    { key: "city", label: "City", children: show(record.city) },
-    { key: "pincode", label: "Pincode", children: show(record.pincode), span: "filled" },
-  ];
+  const isActive = record.status === "ACTIVE";
 
-  const statusValue = record.status;
+  const items = [
+    { key: "companyId",     label: "Company ID",      children: show(record.companyId) },
+    { key: "companyName",   label: "Company Name",    children: show(record.companyName) },
+    { key: "companyCode",   label: "Company Code",    children: show(record.companyCode) },
+    { key: "contactNumber", label: "Contact Number",  children: show(record.contactNumber) },
+    { key: "state",         label: "State",           children: show(record.state) },
+    { key: "city",          label: "City",            children: show(record.city) },
+    {
+      key: "status",
+      label: "Status",
+      children: (
+        <span
+          className={`inline-flex min-w-[80px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
+            isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+          }`}
+        >
+          {isActive ? "Active" : "Inactive"}
+        </span>
+      ),
+    },
+    {
+      key: "createdAt",
+      label: "Created At",
+      children: record.createdAt
+        ? new Date(record.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+        : "—",
+    },
+    {
+      key: "updatedAt",
+      label: "Updated At",
+      children: record.updatedAt
+        ? new Date(record.updatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+        : "—",
+    },
+  ];
 
   return (
     <Modal
       title={null}
       open={visible}
       onCancel={onClose}
-      width={860}
+      width={800}
       centered
       destroyOnHidden
       footer={[
@@ -77,16 +67,9 @@ const CompanyViewModal = ({ visible, onClose, record }) => {
         </Button>,
       ]}
       className="hide-scrollbar"
-      styles={{
-        body: {
-          maxHeight: "75vh",
-          overflowY: "auto",
-          scrollbarWidth: "none", // Firefox
-          msOverflowStyle: "none", // IE & Edge
-        },
-      }}
+      styles={{ body: { maxHeight: "75vh", overflowY: "auto", scrollbarWidth: "none" } }}
     >
-      {/* ========== HEADER ========== */}
+      {/* Header */}
       <div className="mb-4 mt-2 flex flex-wrap items-start justify-between gap-3 rounded-xl border border-gray-100 bg-slate-50 p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#fdf6e7] text-2xl text-[#c89a3d]">
@@ -97,8 +80,9 @@ const CompanyViewModal = ({ visible, onClose, record }) => {
               Company Details
             </div>
             <div className="text-[18px] font-bold leading-tight text-gray-900">
-              {Array.isArray(record.companyName) ? record.companyName.join(", ") : record.companyName || "—"}
+              {record.companyName || "—"}
             </div>
+            <div className="text-[13px] text-slate-400">{record.companyId}</div>
           </div>
         </div>
 
@@ -108,23 +92,23 @@ const CompanyViewModal = ({ visible, onClose, record }) => {
           </div>
           <span
             className={`inline-flex min-w-[90px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
-              STATUS_COLORS[statusValue] || "bg-gray-100 text-gray-700"
+              isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
             }`}
           >
-            {statusValue || "—"}
+            {isActive ? "Active" : "Inactive"}
           </span>
         </div>
       </div>
 
-      {/* ========== DETAILS ========== */}
-        <Descriptions
-          title={<span className="text-[13px] font-bold text-gray-800">Basic Details</span>}
-          bordered
-          size="small"
-          column={{ xs: 1, sm: 1, md: 2, lg: 2, xl: 2, xxl: 2 }}
-          items={section1Items}
-          styles={DESC_STYLES}
-        />
+      {/* Details */}
+      <Descriptions
+        title={<span className="text-[13px] font-bold text-gray-800">Company Information</span>}
+        bordered
+        size="small"
+        column={{ xs: 1, sm: 1, md: 2, lg: 2 }}
+        items={items}
+        styles={DESC_STYLES}
+      />
     </Modal>
   );
 };

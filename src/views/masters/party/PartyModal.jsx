@@ -1,320 +1,208 @@
 import React, { useEffect, useState } from "react";
-import {
-  Modal,
-  Form,
-  Input,
-  Select,
-  Row,
-  Col,
-  message,
-  InputNumber,
-} from "antd";
+import { Modal, Form, Input, Select, Row, Col, Spin } from "antd";
 
 const { Option } = Select;
 const { TextArea } = Input;
 
-// ========== DROPDOWN OPTIONS (dummy) ==========
-const PARTY_TYPE_OPTIONS = ["Customer","Supplier"];
-const STATE_OPTIONS = ["Delhi","Gujarat","Haryana","Karnataka","Maharashtra","Rajasthan","Tamil Nadu","Uttar Pradesh","West Bengal"];
-const STATUS_OPTIONS = ["Active","Inactive"];
+const STATE_OPTIONS = [
+  "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Delhi","Goa",
+  "Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala",
+  "Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland",
+  "Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura",
+  "Uttar Pradesh","Uttarakhand","West Bengal",
+];
 
-const PartyModal = ({
-  visible,
-  onClose,
-  mode = "add",
-  partyData = null,
-  onSave,
-}) => {
+const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (visible) {
-      if ((mode === "edit" || mode === "view") && partyData) {
-        form.setFieldsValue({
-          partyType: partyData.partyType,
-          partyName: partyData.partyName,
-          contactPerson: partyData.contactPerson,
-          mobileNumber: partyData.mobileNumber,
-          email: partyData.email,
-          gstNumber: partyData.gstNumber,
-          panNumber: partyData.panNumber,
-          billingAddress: partyData.billingAddress,
-          shippingAddress: partyData.shippingAddress,
-          state: partyData.state,
-          city: partyData.city,
-          pincode: partyData.pincode,
-          status: partyData.status,
-        });
-      } else if (mode === "add") {
-        form.resetFields();
-        form.setFieldsValue({
-          status: "Active",
-        });
-      }
+    if (!visible) return;
+    if ((mode === "edit" || mode === "view") && partyData) {
+      form.setFieldsValue({
+        partyName:       partyData.partyName,
+        contactPerson:   partyData.contactPerson,
+        mobileNumber:    partyData.mobileNumber,
+        email:           partyData.email,
+        gstNumber:       partyData.gstNumber,
+        panNumber:       partyData.panNumber,
+        billingAddress:  partyData.billingAddress,
+        shippingAddress: partyData.shippingAddress,
+        state:           partyData.state,
+        city:            partyData.city,
+        pincode:         partyData.pincode,
+        status:          partyData.status || "ACTIVE",
+      });
+    } else if (mode === "add") {
+      form.resetFields();
+      form.setFieldsValue({ status: "ACTIVE" });
     }
   }, [visible, mode, partyData, form]);
 
-  // ========== SAVE (dummy, no API) ==========
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
 
-      const payload = {
-        partyType: values.partyType,
-        partyName: values.partyName,
-        contactPerson: values.contactPerson,
-        mobileNumber: values.mobileNumber,
-        email: values.email,
-        gstNumber: values.gstNumber,
-        panNumber: values.panNumber,
-        billingAddress: values.billingAddress,
-        shippingAddress: values.shippingAddress,
-        state: values.state,
-        city: values.city,
-        pincode: values.pincode,
-        status: values.status,
-      };
+      if (mode === "add") {
+        const payload = {
+          partyName:       values.partyName.trim(),
+          contactPerson:   values.contactPerson || null,
+          mobileNumber:    values.mobileNumber.trim(),
+          email:           values.email || null,
+          gstNumber:       values.gstNumber || null,
+          panNumber:       values.panNumber || null,
+          billingAddress:  values.billingAddress || null,
+          shippingAddress: values.shippingAddress || null,
+          state:           values.state || null,
+          city:            values.city || null,
+          pincode:         values.pincode ? String(values.pincode) : null,
+          status:          values.status,
+        };
+        await onSave(payload, mode, null);
+      } else {
+        const existing = partyData;
+        const updatePayload = {};
 
-      onSave?.(payload);
-      message.success(
-        mode === "add"
-          ? "Party added successfully!"
-          : "Party updated successfully!",
-      );
+        if (values.partyName.trim()         !== existing.partyName)       updatePayload.partyName       = values.partyName.trim();
+        if ((values.contactPerson || null)   !== (existing.contactPerson || null))   updatePayload.contactPerson   = values.contactPerson || null;
+        if (values.mobileNumber.trim()       !== existing.mobileNumber)    updatePayload.mobileNumber    = values.mobileNumber.trim();
+        if ((values.email || null)           !== (existing.email || null))           updatePayload.email           = values.email || null;
+        if ((values.gstNumber || null)       !== (existing.gstNumber || null))       updatePayload.gstNumber       = values.gstNumber || null;
+        if ((values.panNumber || null)       !== (existing.panNumber || null))       updatePayload.panNumber       = values.panNumber || null;
+        if ((values.billingAddress || null)  !== (existing.billingAddress || null))  updatePayload.billingAddress  = values.billingAddress || null;
+        if ((values.shippingAddress || null) !== (existing.shippingAddress || null)) updatePayload.shippingAddress = values.shippingAddress || null;
+        if ((values.state || null)           !== (existing.state || null))           updatePayload.state           = values.state || null;
+        if ((values.city || null)            !== (existing.city || null))            updatePayload.city            = values.city || null;
+        if ((values.pincode ? String(values.pincode) : null) !== (existing.pincode || null)) updatePayload.pincode = values.pincode ? String(values.pincode) : null;
+
+        const statusChanged = values.status !== existing.status;
+        await onSave({ updatePayload, statusPayload: statusChanged ? values.status : null }, mode, existing.id);
+      }
+
       form.resetFields();
       onClose();
-    } catch (error) {
-      console.error("Validation failed:", error);
+    } catch (err) {
+      // API error shown in parent
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCancel = () => {
-    form.resetFields();
-    onClose();
-  };
-
-  const isViewMode = mode === "view";
-
-  const getTitle = () => {
-    switch (mode) {
-      case "add":
-        return "Add Customer";
-      case "edit":
-        return "Edit Party";
-      case "view":
-        return "View Party";
-      default:
-        return "Party";
-    }
-  };
+  const handleCancel = () => { form.resetFields(); onClose(); };
+  const isView = mode === "view";
+  const title = { add: "Add Customer", edit: "Edit Customer", view: "View Customer" }[mode] || "Customer";
 
   return (
     <Modal
-      title={getTitle()}
+      title={title}
       open={visible}
       onCancel={handleCancel}
-      onOk={handleSubmit}
+      onOk={isView ? onClose : handleSubmit}
+      okText={mode === "add" ? "Save" : "Update"}
+      cancelText={isView ? "Close" : "Cancel"}
+      okButtonProps={{ style: { display: isView ? "none" : "inline-block" }, loading }}
       width={800}
       centered
       destroyOnHidden
-      confirmLoading={loading}
-      okText={mode === "add" ? "Save" : "Update"}
-      cancelText={isViewMode ? "Close" : "Cancel"}
-      okButtonProps={{
-        style: { display: isViewMode ? "none" : "inline-block" },
-      }}
       className="hide-scrollbar"
-      styles={{
-        body: {
-          maxHeight: "70vh",
-          overflowY: "auto",
-          scrollbarWidth: "none", // Firefox
-          msOverflowStyle: "none", // IE & Edge
-        },
-      }}
+      styles={{ body: { maxHeight: "70vh", overflowY: "auto", scrollbarWidth: "none" } }}
     >
-      <Form
-        form={form}
-        layout="vertical"
-        disabled={isViewMode}
-        style={{ marginTop: 10 }}
-      >
-        <Row gutter={[16, 0]}>
-          {/* <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Party Type"
-              name="partyType"
-              rules={[
-                { required: true, message: "Please select party type" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select party type" size="middle" showSearch allowClear>
-                {PARTY_TYPE_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
+      <Spin spinning={loading}>
+        <Form form={form} layout="vertical" disabled={isView} style={{ marginTop: 10 }}>
+          <Row gutter={[16, 0]}>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Party Name"
-              name="partyName"
-              rules={[
-                { required: true, message: "Please enter party name" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter party name" size="middle" />
-            </Form.Item>
-          </Col>
+            <Col xs={24} md={12}>
+              <Form.Item label="Party Name" name="partyName"
+                rules={[{ required: true, message: "Party name is required" }, { min: 2 }, { max: 200 }]}
+                style={{ marginBottom: 14 }}>
+                <Input placeholder="Enter party name" size="middle" />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Contact Person"
-              name="contactPerson"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter contact person" size="middle" />
-            </Form.Item>
-          </Col>
+            <Col xs={24} md={12}>
+              <Form.Item label="Contact Person" name="contactPerson" style={{ marginBottom: 14 }}>
+                <Input placeholder="Enter contact person" size="middle" />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Mobile Number"
-              name="mobileNumber"
-              rules={[
-                { required: true, message: "Please enter mobile number" },
-                { pattern: /^[0-9]{10}$/, message: "Please enter valid 10 digit number" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter mobile number" size="middle" maxLength={10} />
-            </Form.Item>
-          </Col>
+            <Col xs={24} md={12}>
+              <Form.Item label="Mobile Number" name="mobileNumber"
+                rules={[
+                  { required: true, message: "Mobile number is required" },
+                  { pattern: /^\+?\d{7,15}$/, message: "Enter a valid mobile number" },
+                ]}
+                style={{ marginBottom: 14 }}>
+                <Input placeholder="e.g. 9876543210" size="middle" maxLength={15} />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Email"
-              name="email"
-              rules={[
-                { type: "email", message: "Please enter valid email" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter email" size="middle" />
-            </Form.Item>
-          </Col>
+            <Col xs={24} md={12}>
+              <Form.Item label="Email" name="email"
+                rules={[{ type: "email", message: "Enter a valid email" }]}
+                style={{ marginBottom: 14 }}>
+                <Input placeholder="Enter email" size="middle" />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="GST Number"
-              name="gstNumber"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter gst number" size="middle" />
-            </Form.Item>
-          </Col>
+            <Col xs={24} md={12}>
+              <Form.Item label="GST Number" name="gstNumber" style={{ marginBottom: 14 }}>
+                <Input placeholder="Enter GST number" size="middle" />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="PAN Number"
-              name="panNumber"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter pan number" size="middle" />
-            </Form.Item>
-          </Col>
+            <Col xs={24} md={12}>
+              <Form.Item label="PAN Number" name="panNumber" style={{ marginBottom: 14 }}>
+                <Input placeholder="Enter PAN number" size="middle" style={{ textTransform: "uppercase" }} />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={24}>
-            <Form.Item
-              label="Billing Address"
-              name="billingAddress"
-              style={{ marginBottom: 14 }}
-            >
-              <TextArea rows={2} placeholder="Enter billing address" />
-            </Form.Item>
-          </Col>
+            <Col xs={24}>
+              <Form.Item label="Billing Address" name="billingAddress" style={{ marginBottom: 14 }}>
+                <TextArea rows={2} placeholder="Enter billing address" />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={24}>
-            <Form.Item
-              label="Shipping Address"
-              name="shippingAddress"
-              style={{ marginBottom: 14 }}
-            >
-              <TextArea rows={2} placeholder="Enter shipping address" />
-            </Form.Item>
-          </Col>
+            <Col xs={24}>
+              <Form.Item label="Shipping Address" name="shippingAddress" style={{ marginBottom: 14 }}>
+                <TextArea rows={2} placeholder="Enter shipping address" />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="State"
-              name="state"
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select state" size="middle" showSearch allowClear>
-                {STATE_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
+            <Col xs={24} md={12}>
+              <Form.Item label="State" name="state" style={{ marginBottom: 14 }}>
+                <Select placeholder="Select state" size="middle" showSearch allowClear>
+                  {STATE_OPTIONS.map((s) => <Option key={s} value={s}>{s}</Option>)}
+                </Select>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="City"
-              name="city"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter city" size="middle" />
-            </Form.Item>
-          </Col>
+            <Col xs={24} md={12}>
+              <Form.Item label="City" name="city" style={{ marginBottom: 14 }}>
+                <Input placeholder="Enter city" size="middle" />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Pincode"
-              name="pincode"
-              style={{ marginBottom: 14 }}
-            >
-              <InputNumber
-                min={0}
-                placeholder="Enter pincode"
-                style={{ width: "100%" }}
-                size="middle"
-              />
-            </Form.Item>
-          </Col>
+            <Col xs={24} md={12}>
+              <Form.Item label="Pincode" name="pincode" style={{ marginBottom: 14 }}>
+                <Input placeholder="Enter pincode" size="middle" maxLength={10} />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Status"
-              name="status"
-              rules={[
-                { required: true, message: "Please select status" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select status" size="middle" showSearch>
-                {STATUS_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-        </Row>
-      </Form>
+            <Col xs={24} md={12}>
+              <Form.Item label="Status" name="status"
+                rules={[{ required: true, message: "Status is required" }]}
+                style={{ marginBottom: 14 }}>
+                <Select size="middle">
+                  <Option value="ACTIVE">Active</Option>
+                  <Option value="INACTIVE">Inactive</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+
+          </Row>
+        </Form>
+      </Spin>
     </Modal>
   );
 };

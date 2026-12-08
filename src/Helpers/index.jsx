@@ -4,57 +4,56 @@ import Cookies from "js-cookie";
 import { confirmDialog } from "primereact/confirmdialog";
 
 // FETCHING TOKEN FROM COOKIE
-export const token = Cookies.get("TMFS");
+export const token = Cookies.get("AmberAI");
 
 export const request = async (props) => {
-  const token = Cookies.get("TMFS");
+  const token = Cookies.get("AmberAI");
+  const isGet = props?.method === "get" || props?.method === "GET";
   try {
-    const response = await axios?.[props?.method](
-      `${import.meta.env.VITE_API_BASE_URL}${props?.url}`,
-      props?.cred,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        withCredentials: true,
-      },
-    );
-
+    // GET ke liye axios.get(url, config) — 2 args
+    // POST/PATCH/DELETE ke liye axios.post(url, data, config) — 3 args
+    const config = {
+      headers: { Authorization: `Bearer ${token}` },
+      withCredentials: true,
+    };
+    const response = isGet
+      ? await axios.get(`${import.meta.env.VITE_API_BASE_URL}${props?.url}`, config)
+      : await axios[props?.method](
+          `${import.meta.env.VITE_API_BASE_URL}${props?.url}`,
+          props?.cred,
+          config,
+        );
     return response;
   } catch (error) {
     if (error?.response?.status === 401) {
-      deleteCookie("TMFS");
-      // window != undefined && (window.location.href = `${import.meta.env.VITE_SIGNUP_URL}`);
-      console.error("Unauthorized: Redirecting to login page");
+      deleteCookie("AmberAI");
+      window.location.href = "/login";
     }
     throw error;
   }
 };
 
 export const getRequest = async (url) => {
-  const token = Cookies.get("TMFS");
+  const token = Cookies.get("AmberAI");
   try {
     const response = await axios.get(
       `${import.meta.env.VITE_API_BASE_URL}${url}`,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       },
     );
-
     return response;
   } catch (error) {
-    if (error.response.status === 401) {
-      deleteCookie("TMFS");
-      console.error("Unauthorized: Redirecting to login page");
+    if (error?.response?.status === 401) {
+      deleteCookie("AmberAI");
+      window.location.href = "/login";
     }
     throw error;
   }
 };
 
 export const postRequest = async (props) => {
-  const token = Cookies.get("TMFS");
+  const token = Cookies.get("AmberAI");
   try {
     const response = await axios?.post(
       `${import.meta.env.VITE_API_BASE_URL}${props?.url}`,
@@ -69,7 +68,7 @@ export const postRequest = async (props) => {
     return response;
   } catch (error) {
     if (error?.response?.status === 401) {
-      deleteCookie("TMFS");
+      deleteCookie("AmberAI");
       window != undefined &&
         (window.location.href = `${import.meta.env.VITE_SIGNUP_URL}`);
       console.error("Unauthorized: Redirecting to login page");
@@ -79,7 +78,7 @@ export const postRequest = async (props) => {
 };
 
 export const putRequest = async (props) => {
-  const token = Cookies.get("TMFS");
+  const token = Cookies.get("AmberAI");
   try {
     const response = await axios?.put(
       `${import.meta.env.VITE_API_BASE_URL}${props?.url}`,
@@ -94,7 +93,7 @@ export const putRequest = async (props) => {
     return response;
   } catch (error) {
     if (error.response.status === 401) {
-      deleteCookie("TMFS");
+      deleteCookie("AmberAI");
       window != undefined &&
         (window.location.href = `${import.meta.env.VITE_SIGNUP_URL}`);
       console.error("Unauthorized: Redirecting to login page");
@@ -105,7 +104,7 @@ export const putRequest = async (props) => {
 };
 
 export const patchRequest = async (props) => {
-  const token = Cookies.get("TMFS");
+  const token = Cookies.get("AmberAI");
   try {
     const response = await axios?.patch(
       `${import.meta.env.VITE_API_BASE_URL}${props?.url}`,
@@ -120,7 +119,7 @@ export const patchRequest = async (props) => {
     return response;
   } catch (error) {
     if (error.response.status === 401) {
-      deleteCookie("TMFS");
+      deleteCookie("AmberAI");
       window != undefined &&
         (window.location.href = `${import.meta.env.VITE_SIGNUP_URL}`);
       console.error("Unauthorized: Redirecting to login page");
@@ -130,7 +129,7 @@ export const patchRequest = async (props) => {
   }
 };
 export const deleteRequest = async (url, data) => {
-  const token = Cookies.get("TMFS");
+  const token = Cookies.get("AmberAI");
   try {
     const response = await axios.delete(
       `${import.meta.env.VITE_API_BASE_URL}${url}`,
@@ -145,7 +144,7 @@ export const deleteRequest = async (url, data) => {
     return response;
   } catch (error) {
     if (error.response.status === 401) {
-      deleteCookie("TMFS");
+      deleteCookie("AmberAI");
       window != undefined &&
         (window.location.href = `${import.meta.env.VITE_SIGNUP_URL}`);
       console.error("Unauthorized: Redirecting to login page");
@@ -156,7 +155,7 @@ export const deleteRequest = async (url, data) => {
 };
 
 export const deleteRequest1 = async (url) => {
-  const token = Cookies.get("TMFS");
+  const token = Cookies.get("AmberAI");
   try {
     const confirmed = await confirmDeletion(
       "Are you sure you want to delete this item?",
@@ -178,7 +177,7 @@ export const deleteRequest1 = async (url) => {
   } catch (error) {
     if (error?.response?.status) {
       if (error.response.status === 401) {
-        deleteCookie("TMFS");
+        deleteCookie("AmberAI");
         console.error("Unauthorized: Redirecting to login page");
       }
     }
@@ -241,7 +240,7 @@ export const noTokenDeleteRequest = async (url) => {
 };
 
 export const fileUpload = async (props) => {
-  const token = Cookies.get("TMFS");
+  const token = Cookies.get("AmberAI");
   try {
     const response = await axios.post(
       `${import.meta.env.VITE_API_BASE_URL}${props?.url}`,
@@ -258,7 +257,7 @@ export const fileUpload = async (props) => {
     return response;
   } catch (error) {
     if (error?.response?.status === 401) {
-      deleteCookie("TMFS");
+      deleteCookie("AmberAI");
       window != undefined &&
         (window.location.href = `${import.meta.env.VITE_SIGNUP_URL}`);
       console.error("Unauthorized: Redirecting to login page");

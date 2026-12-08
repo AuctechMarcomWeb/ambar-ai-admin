@@ -1,305 +1,243 @@
 import React, { useEffect, useState } from "react";
-import {
-  Modal,
-  Form,
-  Input,
-  Select,
-  Row,
-  Col,
-  message,
-  InputNumber,
-} from "antd";
+import { Modal, Form, Input, Select, Row, Col, Spin } from "antd";
+import { getRequest } from "../../../Helpers";
 
 const { Option } = Select;
-const { TextArea } = Input;
 
-// ========== DROPDOWN OPTIONS (dummy) ==========
-const COMPANY_OPTIONS = ["Amber Industries Pvt Ltd","Amber Logistics Ltd","Amber Foods Pvt Ltd"];
-const LOCATION_TYPE_OPTIONS = ["Factory","Warehouse","Office"];
-const STATE_OPTIONS = ["Delhi","Gujarat","Haryana","Karnataka","Maharashtra","Rajasthan","Tamil Nadu","Uttar Pradesh","West Bengal"];
-const STATUS_OPTIONS = ["Active","Inactive"];
+const LOCATION_TYPE_OPTIONS = [
+  "PLANT", "WAREHOUSE", "DEPOT", "OFFICE", "FACTORY", "SHOWROOM", "STORE",
+];
 
-const LocationModal = ({
-  visible,
-  onClose,
-  mode = "add",
-  locationData = null,
-  onSave,
-}) => {
+const LocationModal = ({ visible, onClose, mode = "add", locationData = null, onSave }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
+  // Companies dropdown — backend se load
+  const [companies, setCompanies] = useState([]);
+  const [companiesLoading, setCompaniesLoading] = useState(false);
+
+  // ── Load active companies for dropdown
   useEffect(() => {
-    if (visible) {
-      if ((mode === "edit" || mode === "view") && locationData) {
-        form.setFieldsValue({
-          locationName: locationData.locationName,
-          company: locationData.company,
-          locationType: locationData.locationType,
-          address: locationData.address,
-          state: locationData.state,
-          city: locationData.city,
-          pincode: locationData.pincode,
-          contactPerson: locationData.contactPerson,
-          contactNumber: locationData.contactNumber,
-          email: locationData.email,
-          status: locationData.status,
-        });
-      } else if (mode === "add") {
-        form.resetFields();
-        form.setFieldsValue({
-          status: "Active",
-        });
+    if (!visible) return;
+    const loadCompanies = async () => {
+      setCompaniesLoading(true);
+      try {
+        const res = await getRequest("companies?isPagination=false&status=ACTIVE");
+        setCompanies(res?.data?.data || []);
+      } catch {
+        // silent fail — user will see empty dropdown
+      } finally {
+        setCompaniesLoading(false);
       }
+    };
+    loadCompanies();
+  }, [visible]);
+
+  // ── Pre-fill form
+  useEffect(() => {
+    if (!visible) return;
+    if ((mode === "edit" || mode === "view") && locationData) {
+      form.setFieldsValue({
+        locationName: locationData.locationName,
+        locationCode: locationData.locationCode,
+        companyId: locationData.companyId,         // UUID
+        locationType: locationData.locationType,
+        city: locationData.city,
+        status: locationData.status || "ACTIVE",
+      });
+    } else if (mode === "add") {
+      form.resetFields();
+      form.setFieldsValue({ status: "ACTIVE" });
     }
   }, [visible, mode, locationData, form]);
 
-  // ========== SAVE (dummy, no API) ==========
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
 
-      const payload = {
-        locationName: values.locationName,
-        company: values.company,
-        locationType: values.locationType,
-        address: values.address,
-        state: values.state,
-        city: values.city,
-        pincode: values.pincode,
-        contactPerson: values.contactPerson,
-        contactNumber: values.contactNumber,
-        email: values.email,
-        status: values.status,
-      };
+      if (mode === "add") {
+        const payload = {
+          locationName: values.locationName.trim(),
+          locationCode: values.locationCode.trim().toUpperCase(),
+          companyId: values.companyId,
+          locationType: values.locationType,
+          city: values.city.trim(),
+          status: values.status,
+        };
+        await onSave(payload, mode, null);
 
-      onSave?.(payload);
-      message.success(
-        mode === "add"
-          ? "Location added successfully!"
-          : "Location updated successfully!",
-      );
+      } else {
+        const existing = locationData;
+        const updatePayload = {};
+
+        if (values.locationName.trim() !== existing.locationName)
+          updatePayload.locationName = values.locationName.trim();
+        if (values.locationCode.trim().toUpperCase() !== existing.locationCode)
+          updatePayload.locationCode = values.locationCode.trim().toUpperCase();
+        if (values.companyId !== existing.companyId)
+          updatePayload.companyId = values.companyId;
+        if (values.locationType !== existing.locationType)
+          updatePayload.locationType = values.locationType;
+        if (values.city.trim() !== existing.city)
+          updatePayload.city = values.city.trim();
+
+        const statusChanged = values.status !== existing.status;
+
+        await onSave(
+          { updatePayload, statusPayload: statusChanged ? values.status : null },
+          mode,
+          existing.id,
+        );
+      }
+
       form.resetFields();
       onClose();
-    } catch (error) {
-      console.error("Validation failed:", error);
+    } catch (err) {
+      // API error shown in parent
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCancel = () => {
-    form.resetFields();
-    onClose();
-  };
-
-  const isViewMode = mode === "view";
-
-  const getTitle = () => {
-    switch (mode) {
-      case "add":
-        return "Add Location";
-      case "edit":
-        return "Edit Location";
-      case "view":
-        return "View Location";
-      default:
-        return "Location";
-    }
-  };
+  const handleCancel = () => { form.resetFields(); onClose(); };
+  const isView = mode === "view";
+  const title = mode === "add" ? "Add Location" : mode === "edit" ? "Edit Location" : "View Location";
 
   return (
     <Modal
-      title={getTitle()}
+      title={title}
       open={visible}
       onCancel={handleCancel}
-      onOk={handleSubmit}
-      width={800}
+      onOk={isView ? onClose : handleSubmit}
+      okText={mode === "add" ? "Save" : "Update"}
+      cancelText={isView ? "Close" : "Cancel"}
+      okButtonProps={{ style: { display: isView ? "none" : "inline-block" }, loading }}
+      width={700}
       centered
       destroyOnHidden
-      confirmLoading={loading}
-      okText={mode === "add" ? "Save" : "Update"}
-      cancelText={isViewMode ? "Close" : "Cancel"}
-      okButtonProps={{
-        style: { display: isViewMode ? "none" : "inline-block" },
-      }}
       className="hide-scrollbar"
-      styles={{
-        body: {
-          maxHeight: "70vh",
-          overflowY: "auto",
-          scrollbarWidth: "none", // Firefox
-          msOverflowStyle: "none", // IE & Edge
-        },
-      }}
+      styles={{ body: { maxHeight: "70vh", overflowY: "auto", scrollbarWidth: "none" } }}
     >
-      <Form
-        form={form}
-        layout="vertical"
-        disabled={isViewMode}
-        style={{ marginTop: 10 }}
-      >
-        <Row gutter={[16, 0]}>
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Location Name"
-              name="locationName"
-              rules={[
-                { required: true, message: "Please enter location name" },
-                { max: 100, message: "Cannot exceed 100 characters" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter location name" size="middle" />
-            </Form.Item>
-          </Col>
+      <Spin spinning={loading}>
+        <Form form={form} layout="vertical" disabled={isView} style={{ marginTop: 10 }}>
+          <Row gutter={[16, 0]}>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Company"
-              name="company"
-              rules={[
-                { required: true, message: "Please select company" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select company" size="middle" showSearch allowClear>
-                {COMPANY_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
+            {/* Location Name */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Location Name"
+                name="locationName"
+                rules={[
+                  { required: true, message: "Location name is required" },
+                  { min: 2, message: "Minimum 2 characters" },
+                  { max: 150, message: "Maximum 150 characters" },
+                ]}
+                style={{ marginBottom: 14 }}
+              >
+                <Input placeholder="e.g. Indore Main Plant" size="middle" />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Location Type"
-              name="locationType"
-              rules={[
-                { required: true, message: "Please select location type" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select location type" size="middle" showSearch allowClear>
-                {LOCATION_TYPE_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
+            {/* Location Code */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Location Code"
+                name="locationCode"
+                rules={[
+                  { required: true, message: "Location code is required" },
+                  { min: 2, message: "Minimum 2 characters" },
+                  { max: 20, message: "Maximum 20 characters" },
+                  {
+                    pattern: /^[A-Za-z0-9-]+$/,
+                    message: "Only letters, numbers and hyphen allowed",
+                  },
+                ]}
+                style={{ marginBottom: 14 }}
+              >
+                <Input
+                  placeholder="e.g. IND-01"
+                  size="middle"
+                  style={{ textTransform: "uppercase" }}
+                />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={24}>
-            <Form.Item
-              label="Address"
-              name="address"
-              style={{ marginBottom: 14 }}
-            >
-              <TextArea rows={2} placeholder="Enter address" />
-            </Form.Item>
-          </Col>
+            {/* Company */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Company"
+                name="companyId"
+                rules={[{ required: true, message: "Company is required" }]}
+                style={{ marginBottom: 14 }}
+              >
+                <Select
+                  placeholder={companiesLoading ? "Loading..." : "Select company"}
+                  size="middle"
+                  showSearch
+                  loading={companiesLoading}
+                  optionFilterProp="children"
+                  allowClear
+                >
+                  {companies.map((c) => (
+                    <Option key={c.id} value={c.id}>
+                      {c.companyName} ({c.companyCode})
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="State"
-              name="state"
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select state" size="middle" showSearch allowClear>
-                {STATE_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
+            {/* Location Type */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Location Type"
+                name="locationType"
+                rules={[{ required: true, message: "Location type is required" }]}
+                style={{ marginBottom: 14 }}
+              >
+                <Select placeholder="Select type" size="middle" showSearch allowClear>
+                  {LOCATION_TYPE_OPTIONS.map((t) => (
+                    <Option key={t} value={t}>{t}</Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="City"
-              name="city"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter city" size="middle" />
-            </Form.Item>
-          </Col>
+            {/* City */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="City"
+                name="city"
+                rules={[
+                  { required: true, message: "City is required" },
+                  { min: 2, message: "Minimum 2 characters" },
+                  { max: 100, message: "Maximum 100 characters" },
+                ]}
+                style={{ marginBottom: 14 }}
+              >
+                <Input placeholder="e.g. Indore" size="middle" />
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Pincode"
-              name="pincode"
-              style={{ marginBottom: 14 }}
-            >
-              <InputNumber
-                min={0}
-                placeholder="Enter pincode"
-                style={{ width: "100%" }}
-                size="middle"
-              />
-            </Form.Item>
-          </Col>
+            {/* Status */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Status"
+                name="status"
+                rules={[{ required: true, message: "Status is required" }]}
+                style={{ marginBottom: 14 }}
+              >
+                <Select placeholder="Select status" size="middle">
+                  <Option value="ACTIVE">Active</Option>
+                  <Option value="INACTIVE">Inactive</Option>
+                </Select>
+              </Form.Item>
+            </Col>
 
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Contact Person"
-              name="contactPerson"
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter contact person" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Contact Number"
-              name="contactNumber"
-              rules={[
-                { pattern: /^[0-9]{10}$/, message: "Please enter valid 10 digit number" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter contact number" size="middle" maxLength={10} />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Email"
-              name="email"
-              rules={[
-                { type: "email", message: "Please enter valid email" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Input placeholder="Enter email" size="middle" />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} md={12}>
-            <Form.Item
-              label="Status"
-              name="status"
-              rules={[
-                { required: true, message: "Please select status" },
-              ]}
-              style={{ marginBottom: 14 }}
-            >
-              <Select placeholder="Select status" size="middle" showSearch>
-                {STATUS_OPTIONS.map((item) => (
-                  <Option key={item} value={item}>
-                    {item}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-        </Row>
-      </Form>
+          </Row>
+        </Form>
+      </Spin>
     </Modal>
   );
 };

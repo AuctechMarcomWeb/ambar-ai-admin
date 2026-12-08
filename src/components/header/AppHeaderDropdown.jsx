@@ -38,8 +38,8 @@ const AppHeaderDropdown = () => {
   const userId = user?.userId || user?.user?.userId || "USR-000001";
   const firstLetter = name.charAt(0).toUpperCase();
   const logOut = () => {
-    deleteCookie("TMFS");
-    localStorage.removeItem("TMFS");
+    deleteCookie("AmberAI");
+    localStorage.removeItem("AmberAI");
     navigate("/login");
     window.location.reload();
   };
