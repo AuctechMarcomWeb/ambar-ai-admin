@@ -1,4 +1,4 @@
-/* eslint-disable react/no-unknown-property */
+﻿/* eslint-disable react/no-unknown-property */
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
@@ -15,10 +15,10 @@ const Login = () => {
   const navigate = useNavigate();
   const { setCookie } = useCookie();
 
-  // ── Mode: password login (true) ya OTP login (false)
+  // â”€â”€ Mode: password login (true) ya OTP login (false)
   const [loginWithPassword, setLoginWithPassword] = useState(true);
 
-  // ── OTP flow ka step: false = identifier entry, true = OTP entry
+  // â”€â”€ OTP flow ka step: false = identifier entry, true = OTP entry
   const [isOtp, setIsOtp] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -57,7 +57,7 @@ const Login = () => {
     setCanResend(false);
   };
 
-  // ── Token save karke navigate
+  // â”€â”€ Token save karke navigate
   const handleLoginSuccess = (token, user) => {
     const role = user?.roles;
     
@@ -92,10 +92,10 @@ if (isAdminUser) {
 
   };
 
-  /* ────────────────────────────────────────────
+  /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    * 1. Password Login
-   * POST /auth/login  →  { userId, password }
-   * ──────────────────────────────────────────── */
+   * POST /auth/login  â†’  { userId, password }
+   * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const handlePasswordLogin = (e) => {
     e.preventDefault();
 
@@ -127,10 +127,10 @@ if (isAdminUser) {
       });
   };
 
-  /* ────────────────────────────────────────────
+  /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    * 2. OTP Send
-   * POST /auth/login/otp/send  →  { identifier }
-   * ──────────────────────────────────────────── */
+   * POST /auth/login/otp/send  â†’  { identifier }
+   * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const sendOtp = (e) => {
     e.preventDefault();
 
@@ -157,10 +157,10 @@ if (isAdminUser) {
       });
   };
 
-  /* ────────────────────────────────────────────
+  /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    * 3. OTP Resend
-   * POST /auth/login/otp/resend  →  { challengeId }
-   * ──────────────────────────────────────────── */
+   * POST /auth/login/otp/resend  â†’  { challengeId }
+   * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const handleResend = (e) => {
     e.preventDefault();
     setLoading(true);
@@ -185,10 +185,10 @@ if (isAdminUser) {
       });
   };
 
-  /* ────────────────────────────────────────────
+  /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    * 4. OTP Verify
-   * POST /auth/login/otp/verify  →  { challengeId, otp }
-   * ──────────────────────────────────────────── */
+   * POST /auth/login/otp/verify  â†’  { challengeId, otp }
+   * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const verifyOtp = (e) => {
     e.preventDefault();
 
@@ -218,9 +218,9 @@ if (isAdminUser) {
       });
   };
 
-  /* ────────────────────────────────────────────
+  /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    * UI
-   * ──────────────────────────────────────────── */
+   * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   return (
     <div
       className="min-vh-100 d-flex justify-content-center align-items-center"
@@ -263,10 +263,10 @@ if (isAdminUser) {
 
                 <h3 className="mb-1 text-black">Login</h3>
 
-                {/* ══ OTP LOGIN FLOW ══ */}
+                {/* â•â• OTP LOGIN FLOW â•â• */}
                 {!loginWithPassword ? (
                   <>
-                    {/* OTP Step 2 — Enter OTP */}
+                    {/* OTP Step 2 â€” Enter OTP */}
                     {isOtp ? (
                       <form onSubmit={verifyOtp}>
                         <div className="input-block text-start mb-1">
@@ -329,7 +329,7 @@ if (isAdminUser) {
                         </div>
                       </form>
                     ) : (
-                      /* OTP Step 1 — Enter identifier */
+                      /* OTP Step 1 â€” Enter identifier */
                       <form onSubmit={sendOtp}>
                         <div className="input-block text-start mb-4">
                           <label className="col-form-label text-black">
@@ -338,7 +338,7 @@ if (isAdminUser) {
                           <input
                             type="text"
                             className="form-control bg-white text-black"
-                            placeholder="e.g. AMB90639"
+                            placeholder="User ID, Email ya Phone"
                             value={identifier}
                             onChange={(e) => setIdentifier(e.target.value)}
                             required
@@ -369,14 +369,14 @@ if (isAdminUser) {
                     )}
                   </>
                 ) : (
-                  /* ══ PASSWORD LOGIN FLOW ══ */
+                  /* â•â• PASSWORD LOGIN FLOW â•â• */
                   <form onSubmit={handlePasswordLogin}>
                     <div className="input-block text-start mb-2">
-                      <label className="col-form-label text-black">User ID</label>
+                      <label className="col-form-label text-black">User ID / Email</label>
                       <input
                         type="text"
                         className="form-control bg-white text-black"
-                        placeholder="e.g. AMB90639"
+                        placeholder="User ID, Email ya Phone"
                         name="userId"
                         value={formData.userId}
                         onChange={handleInputChange}
