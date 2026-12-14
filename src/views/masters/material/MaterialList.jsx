@@ -1,162 +1,83 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
-  Table,
-  Button,
-  Input,
-  Select,
-  Modal,
-  message,
-  Pagination,
-  Tooltip,
+  Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
 import {
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  EyeOutlined,
-  FilterOutlined,
-  InboxOutlined,
-  ExclamationCircleOutlined,
-  FileExcelOutlined,
-  FilePdfOutlined,
-  PrinterOutlined,
-  UndoOutlined,
+  PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined,
+  FilterOutlined, ExclamationCircleOutlined,
+  FileExcelOutlined, FilePdfOutlined, PrinterOutlined, UndoOutlined,
 } from "@ant-design/icons";
+import { InboxOutlined } from "@ant-design/icons";
 import MaterialModal from "./MaterialModal";
 import MaterialViewModal from "./MaterialViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
+import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
 
 const { Option } = Select;
 const { confirm } = Modal;
 
-// ========== DUMMY DATA (API removed) ==========
-const DUMMY_DATA = [
-  {
-    id: 1,
-    materialCode: "RM-STL-01",
-    materialName: "Steel Sheet 2mm",
-    materialCategory: "Raw Material",
-    materialSpecification: "IS 2062 Grade A",
-    defaultUnit: "KG",
-    hsnCode: "7208",
-    minimumQuantity: 500,
-    materialId: "MAT-0001",
-    materialDescription: "Sample material description 1",
-    status: "Active",
-  },
-  {
-    id: 2,
-    materialCode: "PK-BOX-01",
-    materialName: "Corrugated Box",
-    materialCategory: "Packing Material",
-    materialSpecification: "5 Ply, 18x12x10",
-    defaultUnit: "PCS",
-    hsnCode: "4819",
-    minimumQuantity: 1000,
-    materialId: "MAT-0002",
-    materialDescription: "Sample material description 2",
-    status: "Active",
-  },
-  {
-    id: 3,
-    materialCode: "CN-OIL-01",
-    materialName: "Hydraulic Oil",
-    materialCategory: "Consumables",
-    materialSpecification: "ISO VG 68",
-    defaultUnit: "LTR",
-    hsnCode: "2710",
-    minimumQuantity: 200,
-    materialId: "MAT-0003",
-    materialDescription: "Sample material description 3",
-    status: "Inactive",
-  },
+const API = "materials";
+
+const CATEGORY_OPTIONS = [
+  "Raw Material", "Finished Goods", "Packing Material", "Spare Parts", "Consumables",
 ];
 
 const MaterialList = () => {
-  // ========== STATE ==========
-  const [allData, setAllData] = useState(DUMMY_DATA);
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [totalRecords, setTotalRecords] = useState(0);
-
-  // Filters
-  const [status, setStatus] = useState("All");
-  const [search, setSearch] = useState("");
-
-  // Pagination
-  const [page, setPage] = useState(1);
+  const [data, setData]                   = useState([]);
+  const [loading, setLoading]             = useState(false);
+  const [totalRecords, setTotalRecords]   = useState(0);
+  const [statusFilter, setStatusFilter]   = useState("All");
+  const [search, setSearch]               = useState("");
+  const [appliedStatus, setAppliedStatus] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const [page, setPage]       = useState(1);
   const [pageSize, setPageSize] = useState(10);
-
-  // Modal
-  const [modalVisible, setModalVisible] = useState(false);
-  const [modalMode, setModalMode] = useState("add");
+  const [modalVisible, setModalVisible]   = useState(false);
+  const [modalMode, setModalMode]         = useState("add");
   const [selectedMaterial, setSelectedMaterial] = useState(null);
-  const [viewVisible, setViewVisible] = useState(false);
+  const [viewVisible, setViewVisible]     = useState(false);
 
-  // ========== FETCH (dummy data filter) ==========
-  const fetchMaterials = () => {
+  const fetchMaterials = useCallback(async () => {
     setLoading(true);
-    const searchText = search.trim().toLowerCase();
+    try {
+      const params = new URLSearchParams();
+      params.set("page", page); params.set("limit", pageSize); params.set("isPagination", "true");
+      if (appliedStatus && appliedStatus !== "All") params.set("status", appliedStatus);
+      if (appliedSearch) params.set("search", appliedSearch);
+      const res = await getRequest(`${API}?${params.toString()}`);
+      setData(res?.data?.data || []);
+      setTotalRecords(res?.data?.pagination?.totalRecords || 0);
+    } catch (err) {
+      message.error(err?.response?.data?.message || "Failed to fetch materials");
+    } finally { setLoading(false); }
+  }, [page, pageSize, appliedStatus, appliedSearch]);
 
-    const filtered = allData.filter((item) => {
-      if (status !== "All" && item.status !== status) return false;
-      if (!searchText) return true;
-      return [item.materialId, item.materialCode, item.materialName, item.materialCategory, item.defaultUnit]
-        .join(" ")
-        .toLowerCase()
-        .includes(searchText);
-    });
+  useEffect(() => { fetchMaterials(); }, [fetchMaterials]);
 
-    setTotalRecords(filtered.length);
-    setData(filtered.slice((page - 1) * pageSize, page * pageSize));
-    setLoading(false);
-  };
+  const handleApply = () => { setAppliedStatus(statusFilter); setAppliedSearch(search); setPage(1); };
+  const handleReset = () => { setStatusFilter("All"); setSearch(""); setAppliedStatus(""); setAppliedSearch(""); setPage(1); };
+  const handleAdd  = () => { setModalMode("add"); setSelectedMaterial(null); setModalVisible(true); };
+  const handleView = (r) => { setSelectedMaterial(r); setViewVisible(true); };
+  const handleEdit = (r) => { setModalMode("edit"); setSelectedMaterial(r); setModalVisible(true); };
 
-  // ========== EFFECTS ==========
-  useEffect(() => {
-    fetchMaterials();
-  }, [allData, status, search, page, pageSize]);
-
-  // ========== HANDLERS ==========
-  const handleAdd = () => {
-    setModalMode("add");
-    setSelectedMaterial(null);
-    setModalVisible(true);
-  };
-
-  const handleView = (record) => {
-    setSelectedMaterial(record);
-    setViewVisible(true);
-  };
-
-  const handleEdit = (record) => {
-    setModalMode("edit");
-    setSelectedMaterial(record);
-    setModalVisible(true);
-  };
-
-  const handleSave = (values) => {
-    if (modalMode === "add") {
-      const nextId = allData.length
-        ? Math.max(...allData.map((item) => item.id)) + 1
-        : 1;
-      setAllData((prev) => [
-        {
-          ...values,
-          id: nextId,
-          materialCode: `MC-${String(nextId).padStart(4, "0")}`,
-          materialId: `MAT-${String(nextId).padStart(4, "0")}`,
-        },
-        ...prev,
-      ]);
-    } else {
-      setAllData((prev) =>
-        prev.map((item) =>
-          item.id === selectedMaterial?.id
-            ? { ...item, ...values, materialId: item.materialId }
-            : item,
-        ),
-      );
+  const handleSave = async (values, mode, id) => {
+    try {
+      if (mode === "add") {
+        await postRequest({ url: API, cred: values });
+        message.success("Material added successfully!");
+      } else {
+        const { updatePayload, statusPayload } = values;
+        if (Object.keys(updatePayload).length > 0)
+          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
+        if (statusPayload)
+          await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
+        message.success("Material updated successfully!");
+      }
+      fetchMaterials();
+    } catch (err) {
+      const errors = err?.response?.data?.errors;
+      message.error((errors?.length ? errors.map(e => e.message).join(", ") : null) || err?.response?.data?.message || "Operation failed");
+      throw err;
     }
   };
 
@@ -164,337 +85,117 @@ const MaterialList = () => {
     confirm({
       title: "Delete Material",
       icon: <ExclamationCircleOutlined />,
-      content: `Are you sure you want to delete "${record.materialCode}"?`,
-      okText: "Yes, Delete",
-      okType: "danger",
-      cancelText: "Cancel",
-      onOk: () => {
-        setAllData((prev) => prev.filter((item) => item.id !== record.id));
-        message.success("Material deleted successfully!");
+      content: `Delete "${record.materialName}"?`,
+      okText: "Yes, Delete", okType: "danger", cancelText: "Cancel",
+      onOk: async () => {
+        try {
+          await deleteRequest(`${API}/${record.id}`);
+          message.success("Material deleted!"); fetchMaterials();
+        } catch (err) { message.error(err?.response?.data?.message || "Delete failed"); }
       },
     });
   };
 
-  const handleReset = () => {
-    setStatus("All");
-    setSearch("");
-    setPage(1);
-    message.success("Filters reset successfully!");
-  };
-
   const handlePageChange = (newPage, newPageSize) => {
-    setPage(newPage);
-    if (newPageSize !== pageSize) {
-      setPageSize(newPageSize);
-      setPage(1);
-    }
+    if (newPageSize !== pageSize) { setPageSize(newPageSize); setPage(1); } else setPage(newPage);
   };
 
-  // ========== COLUMNS ==========
   const columns = [
+    { title: "Sr.No.", key: "index", align: "center", width: 70, render: (_, __, i) => (page - 1) * pageSize + i + 1 },
+    { title: "MATERIAL ID",   dataIndex: "materialId",   key: "materialId",   render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
+    { title: "MATERIAL CODE", dataIndex: "materialCode", key: "materialCode", render: (t) => <span style={{ fontWeight: 600, color: "#2563eb" }}>{t || "â€”"}</span> },
+    { title: "MATERIAL NAME", dataIndex: "materialName", key: "materialName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
     {
-      title: "Sr.No.",
-      key: "index",
-      align: "center",
-      responsive: ["lg", "xl"],
-      render: (_, __, index) => (
-        <Tooltip title={`Row ${index + 1}`}>
-          <span>{(page - 1) * pageSize + index + 1}</span>
-        </Tooltip>
-      ),
+      title: "MATERIAL CATEGORY", dataIndex: "materialCategory", key: "materialCategory",
+      render: (t) => t ? <span style={{ color: "#059669" }}>{t}</span> : "â€”",
     },
-
+    { title: "DEFAULT UNIT", dataIndex: "defaultUnit", key: "defaultUnit", align: "center", render: (t) => t || "â€”" },
     {
-      title: "MATERIAL ID",
-      dataIndex: "materialId",
-      key: "materialId",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span
-            className="font-semibold text-gray-900 cursor-pointer"
-            style={{ fontWeight: 600 }}
-          >
-            {text || "—"}
-          </span>
-        </Tooltip>
-      ),
+      title: "STATUS", dataIndex: "status", key: "status", align: "center",
+      render: (val) => {
+        const isActive = val === "ACTIVE";
+        return <span className={`inline-flex min-w-[76px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{isActive ? "Active" : "Inactive"}</span>;
+      },
     },
-
     {
-      title: "MATERIAL CODE",
-      dataIndex: "materialCode",
-      key: "materialCode",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span
-            className="font-semibold text-gray-900 cursor-pointer"
-            style={{ fontWeight: 600 }}
-          >
-            {text || "—"}
-          </span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "MATERIAL NAME",
-      dataIndex: "materialName",
-      key: "materialName",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "MATERIAL CATEGORY",
-      dataIndex: "materialCategory",
-      key: "materialCategory",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "DEFAULT UNIT",
-      dataIndex: "defaultUnit",
-      key: "defaultUnit",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "STATUS",
-      dataIndex: "status",
-      key: "status",
-      align: "center",
-      render: (value) => (
-        <Tooltip title={value}>
-          <span
-            className={`inline-flex min-w-[76px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
-              value === "Active"
-                ? "bg-green-100 text-green-700"
-                : value === "Under Maintenance"
-                  ? "bg-amber-100 text-amber-700"
-                  : "bg-red-100 text-red-700"
-            }`}
-          >
-            {value}
-          </span>
-        </Tooltip>
-      ),
-    },
-
-    {
-      title: "ACTION",
-      key: "actions",
-      align: "center",
-      fixed: "right",
+      title: "ACTION", key: "actions", align: "center", fixed: "right",
       render: (_, record) => (
         <div className="flex items-center justify-center gap-2">
-          <Tooltip title="View Material">
-            <Button
-              size="small"
-              icon={<EyeOutlined />}
-              onClick={() => handleView(record)}
-            />
-          </Tooltip>
-
-          <Tooltip title="Edit Material">
-            <Button
-              type="primary"
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => handleEdit(record)}
-            />
-          </Tooltip>
-
-          <Tooltip title="Delete Material">
-            <Button
-              danger
-              size="small"
-              icon={<DeleteOutlined />}
-              onClick={() => handleDelete(record)}
-            />
-          </Tooltip>
+          <Tooltip title="View"><Button size="small" icon={<EyeOutlined />} onClick={() => handleView(record)} /></Tooltip>
+          <Tooltip title="Edit"><Button type="primary" size="small" icon={<EditOutlined />} onClick={() => handleEdit(record)} /></Tooltip>
+          <Tooltip title="Delete"><Button danger size="small" icon={<DeleteOutlined />} onClick={() => handleDelete(record)} /></Tooltip>
         </div>
       ),
     },
   ];
 
-  // ========== EXPORT DATA ==========
-  const exportData = allData.map((item) => ({
-    "Material ID": item.materialId,
-    "Material Code": item.materialCode,
-    "Material Name": item.materialName,
-    "Material Category": item.materialCategory,
-    "Material Description": item.materialDescription,
-    "Material Specification": item.materialSpecification,
-    "Default Unit": item.defaultUnit,
-    "HSN Code": item.hsnCode,
-    "Minimum Quantity": item.minimumQuantity,
-    "Status": item.status,
+  const exportData = data.map((item) => ({
+    "Material ID":       item.materialId,
+    "Material Code":     item.materialCode,
+    "Material Name":     item.materialName,
+    "Material Category": item.materialCategory || "",
+    "Default Unit":      item.defaultUnit || "",
+    "HSN Code":          item.hsnCode || "",
+    "Min Quantity":      item.minimumQuantity ?? "",
+    "Status":            item.status,
   }));
 
-  // ========== RENDER ==========
   return (
     <div className="min-h-screen bg-gray-100">
       <div className="rounded-xl border border-gray-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
-        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <InboxOutlined className="text-xl text-[#c89a3d]" />
-            <span className="text-[17px] font-bold text-gray-900">
-              Material Master
-            </span>
-          </div>
 
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-            size="middle"
-            className="!rounded-md !font-semibold"
-          >
-            Add Material
+        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <InboxOutlined className="text-xl text-[#c89a3d]" />
+            <span className="text-[17px] font-bold text-gray-900">Material Master</span>
+          </div>
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd} size="middle" className="!rounded-md !font-semibold">
+            + Add Material
           </Button>
         </div>
 
         <div className="p-4">
-          {/* Filters */}
           <div className="mb-3 flex flex-col gap-3 rounded-lg border border-gray-200 bg-slate-50 p-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">
-                  STATUS
-                </span>
-                <Select
-                  value={status}
-                  onChange={setStatus}
-                  size="middle"
-                  className="w-full sm:!w-[170px]"
-                >
+                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">STATUS</span>
+                <Select value={statusFilter} onChange={setStatusFilter} size="middle" className="w-full sm:!w-[170px]">
                   <Option value="All">All</Option>
-                  <Option value="Active">Active</Option>
-                  <Option value="Inactive">Inactive</Option>
+                  <Option value="ACTIVE">Active</Option>
+                  <Option value="INACTIVE">Inactive</Option>
                 </Select>
               </label>
-
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">
-                  SEARCH
-                </span>
-                <Input
-                  placeholder="Material Code..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  size="middle"
-                  allowClear
-                  className="w-full sm:!w-[230px]"
-                />
+                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">SEARCH</span>
+                <Input placeholder="Material Code / Name..." value={search} onChange={(e) => setSearch(e.target.value)} onPressEnter={handleApply} size="middle" allowClear className="w-full sm:!w-[240px]" />
               </label>
-
               <div className="flex flex-wrap gap-2">
-                <Button
-                  type="primary"
-                  icon={<FilterOutlined />}
-                  onClick={() => {
-                    setPage(1);
-                    fetchMaterials();
-                  }}
-                  size="middle"
-                  className="!rounded-md !font-semibold"
-                >
-                  Apply
-                </Button>
-                <Button
-                  icon={<UndoOutlined />}
-                  onClick={handleReset}
-                  size="middle"
-                  className="!rounded-md !font-semibold"
-                >
-                  Reset
-                </Button>
+                <Button type="primary" icon={<FilterOutlined />} onClick={handleApply} size="middle" className="!rounded-md !font-semibold">Apply</Button>
+                <Button icon={<UndoOutlined />} onClick={handleReset} size="middle" className="!rounded-md !font-semibold">Reset</Button>
               </div>
             </div>
-
             <div className="flex flex-wrap gap-2">
-              <Button
-                icon={<FileExcelOutlined />}
-                onClick={() => handleExport("excel", exportData, "Material_Master")}
-                className="!rounded-md !border-0 !bg-[#16a34a] !font-semibold !text-white hover:!bg-[#15803d]"
-              >
-                Excel
-              </Button>
-              <Button
-                icon={<FilePdfOutlined />}
-                onClick={() => handleExport("csv", exportData, "Material_Master")}
-                className="!rounded-md !border-0 !bg-[#06b6d4] !font-semibold !text-white hover:!bg-[#0891b2]"
-              >
-                CSV
-              </Button>
-              <Button
-                icon={<PrinterOutlined />}
-                onClick={() => handleExport("print", exportData, "Material_Master")}
-                className="!rounded-md !border-0 !bg-gray-500 !font-semibold !text-white hover:!bg-gray-600"
-              >
-                Print
-              </Button>
+              <Button icon={<FileExcelOutlined />} onClick={() => handleExport("excel", exportData, "Material_Master")} className="!rounded-md !border-0 !bg-[#16a34a] !font-semibold !text-white">Excel</Button>
+              <Button icon={<FilePdfOutlined />} onClick={() => handleExport("csv", exportData, "Material_Master")} className="!rounded-md !border-0 !bg-[#06b6d4] !font-semibold !text-white">CSV</Button>
+              <Button icon={<PrinterOutlined />} onClick={() => handleExport("print", exportData, "Material_Master")} className="!rounded-md !border-0 !bg-gray-500 !font-semibold !text-white">Print</Button>
             </div>
           </div>
 
-          {/* Table */}
           <div className="overflow-hidden rounded-lg border border-gray-100">
-            <Table
-              columns={columns}
-              dataSource={data}
-              rowKey="id"
-              loading={loading}
-              pagination={false}
-              scroll={{ x: "max-content" }}
-              size="small"
-              responsive
-            />
+            <Table columns={columns} dataSource={data} rowKey="id" loading={loading} pagination={false} scroll={{ x: "max-content" }} size="small" />
           </div>
 
-          {/* Pagination */}
           <div className="mt-3 flex justify-end">
-            <Pagination
-              current={page}
-              pageSize={pageSize}
-              total={totalRecords}
-              onChange={handlePageChange}
-              showSizeChanger
-              showTotal={(total) => `Total ${total} records`}
-              pageSizeOptions={["5", "10", "20", "50", "100", "500", "1000"]}
-              responsive
-            />
+            <Pagination current={page} pageSize={pageSize} total={totalRecords} onChange={handlePageChange} showSizeChanger showTotal={(total) => `Total ${total} records`} pageSizeOptions={["5","10","20","50","100"]} responsive />
           </div>
         </div>
       </div>
 
-      {/* ========== MODAL ========== */}
-      <MaterialModal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-        mode={modalMode}
-        materialData={selectedMaterial}
-        onSave={handleSave}
-      />
-
-      {/* ========== VIEW MODAL ========== */}
-      <MaterialViewModal
-        visible={viewVisible}
-        onClose={() => setViewVisible(false)}
-        record={selectedMaterial}
-      />
+      <MaterialModal visible={modalVisible} onClose={() => setModalVisible(false)} mode={modalMode} materialData={selectedMaterial} onSave={handleSave} />
+      <MaterialViewModal visible={viewVisible} onClose={() => setViewVisible(false)} record={selectedMaterial} />
     </div>
   );
 };
 
 export default MaterialList;
+

@@ -17,19 +17,19 @@ const { confirm } = Modal;
 const API = "employees";
 
 const EmployeeList = () => {
-  const [data, setData]                   = useState([]);
-  const [loading, setLoading]             = useState(false);
-  const [totalRecords, setTotalRecords]   = useState(0);
-  const [statusFilter, setStatusFilter]   = useState("All");
-  const [search, setSearch]               = useState("");
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [search, setSearch] = useState("");
   const [appliedStatus, setAppliedStatus] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
-  const [page, setPage]       = useState(1);
+  const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [modalVisible, setModalVisible]   = useState(false);
-  const [modalMode, setModalMode]         = useState("add");
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalMode, setModalMode] = useState("add");
   const [selectedEmployee, setSelectedEmployee] = useState(null);
-  const [viewVisible, setViewVisible]     = useState(false);
+  const [viewVisible, setViewVisible] = useState(false);
 
   const fetchEmployees = useCallback(async () => {
     setLoading(true);
@@ -50,7 +50,7 @@ const EmployeeList = () => {
 
   const handleApply = () => { setAppliedStatus(statusFilter); setAppliedSearch(search); setPage(1); };
   const handleReset = () => { setStatusFilter("All"); setSearch(""); setAppliedStatus(""); setAppliedSearch(""); setPage(1); };
-  const handleAdd  = () => { setModalMode("add"); setSelectedEmployee(null); setModalVisible(true); };
+  const handleAdd = () => { setModalMode("add"); setSelectedEmployee(null); setModalVisible(true); };
   const handleView = (r) => { setSelectedEmployee(r); setViewVisible(true); };
   const handleEdit = (r) => { setModalMode("edit"); setSelectedEmployee(r); setModalVisible(true); };
 
@@ -61,8 +61,8 @@ const EmployeeList = () => {
         message.success("Employee added successfully!");
       } else {
         const { updatePayload, statusPayload } = values;
-        if (Object.keys(updatePayload).length > 0)
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
+        // Always call update — backend handles unchanged fields gracefully
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         if (statusPayload)
           await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
         message.success("Employee updated successfully!");
@@ -101,6 +101,13 @@ const EmployeeList = () => {
     { title: "MOBILE NUMBER", dataIndex: "phone", key: "phone", render: (t) => <span>{t || "—"}</span> },
     { title: "DEPARTMENT", key: "dept", render: (_, r) => <span>{r.department?.departmentName || "—"}</span> },
     { title: "DESIGNATION", key: "desig", render: (_, r) => <span>{r.designation?.designationName || "—"}</span> },
+    {
+      title: "ROLE",
+      key: "roles",
+      render: (_, r) => (
+        <span>{r.roles?.length ? r.roles.join(", ") : "—"}</span>
+      ),
+    },
     { title: "REPORTING SENIOR", key: "senior", render: (_, r) => <span>{r.reportingSenior?.name || "—"}</span> },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
@@ -124,15 +131,15 @@ const EmployeeList = () => {
   ];
 
   const exportData = data.map((item) => ({
-    "Employee ID":    item.empId || item.userId,
-    "Name":           item.name,
-    "Phone":          item.phone,
-    "Email":          item.email || "",
-    "Department":     item.department?.departmentName || "",
-    "Designation":    item.designation?.designationName || "",
+    "Employee ID": item.empId || item.userId,
+    "Name": item.name,
+    "Phone": item.phone,
+    "Email": item.email || "",
+    "Department": item.department?.departmentName || "",
+    "Designation": item.designation?.designationName || "",
     "Reporting Senior": item.reportingSenior?.name || "",
     "Date of Joining": item.dateOfJoining ? new Date(item.dateOfJoining).toLocaleDateString("en-IN") : "",
-    "Status":         item.status,
+    "Status": item.status,
   }));
 
   return (
@@ -178,7 +185,7 @@ const EmployeeList = () => {
             <Table columns={columns} dataSource={data} rowKey="id" loading={loading} pagination={false} scroll={{ x: "max-content" }} size="small" />
           </div>
           <div className="mt-3 flex justify-end">
-            <Pagination current={page} pageSize={pageSize} total={totalRecords} onChange={handlePageChange} showSizeChanger showTotal={(total) => `Total ${total} records`} pageSizeOptions={["5","10","20","50","100"]} responsive />
+            <Pagination current={page} pageSize={pageSize} total={totalRecords} onChange={handlePageChange} showSizeChanger showTotal={(total) => `Total ${total} records`} pageSizeOptions={["5", "10", "20", "50", "100"]} responsive />
           </div>
         </div>
       </div>

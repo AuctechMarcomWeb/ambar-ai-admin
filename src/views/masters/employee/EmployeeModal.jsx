@@ -16,6 +16,7 @@ const ROLE_OPTIONS = [
   { value: "DISPATCH",          label: "Dispatch" },
   { value: "GATE",              label: "Gate" },
   { value: "LOADING",           label: "Loading" },
+  { value: "ACCOUNT",           label: "Account" },
   { value: "EMPLOYEE",          label: "Employee" },
 ];
 
@@ -84,28 +85,36 @@ const EmployeeModal = ({ visible, onClose, mode = "add", employeeData = null, on
       values.dateOfJoining = values.dateOfJoining ? values.dateOfJoining.format(DATE_FORMAT) : null;
 
       if (mode === "add") {
-        await onSave(values, mode, null);
+        // roles hamesha array ensure karo
+        const payload = {
+          ...values,
+          roles: Array.isArray(values.roles)
+            ? values.roles
+            : values.roles ? [values.roles] : ["EMPLOYEE"],
+        };
+        await onSave(payload, mode, null);
       } else {
-        const ex = employeeData;
-        const updatePayload = {};
-        const s = (v) => v || null;
-
-        if (values.name.trim()                 !== ex.name)                updatePayload.name                       = values.name.trim();
-        if (values.phone.trim()                !== ex.phone)               updatePayload.phone                      = values.phone.trim();
-        if (s(values.email)                    !== s(ex.email))            updatePayload.email                      = s(values.email);
-        if (values.gender                      !== ex.gender)              updatePayload.gender                     = values.gender;
-        if (JSON.stringify(values.roles?.sort()) !== JSON.stringify(ex.roles?.sort())) updatePayload.roles = values.roles;
-        if (s(values.departmentId)             !== s(ex.departmentId))     updatePayload.departmentId               = s(values.departmentId);
-        if (s(values.designationId)            !== s(ex.designationId))    updatePayload.designationId              = s(values.designationId);
-        if (s(values.reportingSeniorId)        !== s(ex.reportingSeniorId))updatePayload.reportingSeniorId          = s(values.reportingSeniorId);
-        if (s(values.facilityId)               !== s(ex.facilityId))       updatePayload.facilityId                 = s(values.facilityId);
-        if (values.dateOfJoining               !== (ex.dateOfJoining ? dayjs(ex.dateOfJoining).format(DATE_FORMAT) : null)) updatePayload.dateOfJoining = values.dateOfJoining;
-        if (s(values.address)                  !== s(ex.address))          updatePayload.address                    = s(values.address);
-        if (s(values.operationalResponsibilities) !== s(ex.operationalResponsibilities)) updatePayload.operationalResponsibilities = s(values.operationalResponsibilities);
-        if (s(values.profilePhoto)             !== s(ex.profilePhoto))     updatePayload.profilePhoto               = s(values.profilePhoto);
-
-        const statusChanged = values.status !== ex.status;
-        await onSave({ updatePayload, statusPayload: statusChanged ? values.status : null }, mode, ex.id);
+        // Edit mode: saari updated values ek saath bhejo — backend PATCH ignore karega unchanged fields
+        const payload = {
+          name:                       values.name?.trim(),
+          phone:                      values.phone?.trim(),
+          email:                      values.email || null,
+          gender:                     values.gender,
+          // roles hamesha array hona chahiye
+          roles: Array.isArray(values.roles)
+            ? values.roles
+            : values.roles ? [values.roles] : [],
+          departmentId:               values.departmentId || null,
+          designationId:              values.designationId || null,
+          reportingSeniorId:          values.reportingSeniorId || null,
+          facilityId:                 values.facilityId || null,
+          dateOfJoining:              values.dateOfJoining || null,
+          address:                    values.address || null,
+          operationalResponsibilities: values.operationalResponsibilities || null,
+          profilePhoto:               values.profilePhoto || null,
+        };
+        const statusPayload = values.status !== employeeData?.status ? values.status : null;
+        await onSave({ updatePayload: payload, statusPayload }, mode, employeeData.id);
       }
 
       form.resetFields();
@@ -235,7 +244,7 @@ const EmployeeModal = ({ visible, onClose, mode = "add", employeeData = null, on
               <Form.Item label="Assigned Role" name="roles"
                 rules={[{ required: true, message: "At least one role required" }]}
                 style={{ marginBottom: 14 }}>
-                <Select  placeholder="Select role(s)" size="middle">
+                <Select mode="multiple" placeholder="Select role(s)" size="middle">
                   {ROLE_OPTIONS.map((r) => (
                     <Option key={r.value} value={r.value}>{r.label}</Option>
                   ))}

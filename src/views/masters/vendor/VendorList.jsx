@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
@@ -15,7 +15,7 @@ import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../H
 const { Option } = Select;
 const { confirm } = Modal;
 
-const API = "vendors"; // → /api/v1/vendors
+const API = "vendors"; // â†’ /api/v1/vendors
 
 const VendorList = () => {
   const [data, setData]                   = useState([]);
@@ -35,7 +35,7 @@ const VendorList = () => {
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [viewVisible, setViewVisible]   = useState(false);
 
-  // ── Fetch
+  // â”€â”€ Fetch
   const fetchVendors = useCallback(async () => {
     setLoading(true);
     try {
@@ -72,8 +72,7 @@ const VendorList = () => {
         message.success("Vendor added successfully!");
       } else {
         const { updatePayload, statusPayload } = values;
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         }
         if (statusPayload) {
           await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
@@ -117,11 +116,11 @@ const VendorList = () => {
 
   const columns = [
     { title: "Sr.No.", key: "index", align: "center", width: 70, render: (_, __, i) => (page - 1) * pageSize + i + 1 },
-    { title: "VENDOR CODE", dataIndex: "vendorCode", key: "vendorCode", render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
-    { title: "VENDOR NAME", dataIndex: "vendorName", key: "vendorName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
-    { title: "VENDOR TYPE", dataIndex: "vendorType", key: "vendorType", render: (t) => <span>{t || "—"}</span> },
-    { title: "SERVICE CATEGORY", dataIndex: "serviceCategory", key: "serviceCategory", render: (t) => <span>{t || "—"}</span> },
-    { title: "MOBILE NUMBER", dataIndex: "mobileNumber", key: "mobileNumber", render: (t) => <span>{t || "—"}</span> },
+    { title: "VENDOR CODE", dataIndex: "vendorCode", key: "vendorCode", render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
+    { title: "VENDOR NAME", dataIndex: "vendorName", key: "vendorName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
+    { title: "VENDOR TYPE", dataIndex: "vendorType", key: "vendorType", render: (t) => <span>{t || "â€”"}</span> },
+    { title: "SERVICE CATEGORY", dataIndex: "serviceCategory", key: "serviceCategory", render: (t) => <span>{t || "â€”"}</span> },
+    { title: "MOBILE NUMBER", dataIndex: "mobileNumber", key: "mobileNumber", render: (t) => <span>{t || "â€”"}</span> },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
       render: (val) => {
@@ -216,3 +215,4 @@ const VendorList = () => {
 };
 
 export default VendorList;
+

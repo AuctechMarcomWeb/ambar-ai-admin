@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message,
   Pagination, Tooltip,
@@ -16,31 +16,31 @@ import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../H
 const { Option } = Select;
 const { confirm } = Modal;
 
-const API_BASE = "companies"; // → http://localhost:5000/api/v1/companies
+const API_BASE = "companies"; // â†’ http://localhost:5000/api/v1/companies
 
 const CompanyList = () => {
-  // ── Data
+  // â”€â”€ Data
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
 
-  // ── Filters
+  // â”€â”€ Filters
   const [statusFilter, setStatusFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [appliedStatus, setAppliedStatus] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
 
-  // ── Pagination
+  // â”€â”€ Pagination
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // ── Modals
+  // â”€â”€ Modals
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMode, setModalMode] = useState("add");
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [viewVisible, setViewVisible] = useState(false);
 
-  // ── Fetch from backend
+  // â”€â”€ Fetch from backend
   const fetchCompanies = useCallback(async () => {
     setLoading(true);
     try {
@@ -68,14 +68,14 @@ const CompanyList = () => {
     fetchCompanies();
   }, [fetchCompanies]);
 
-  // ── Apply filters
+  // â”€â”€ Apply filters
   const handleApply = () => {
     setAppliedStatus(statusFilter);
     setAppliedSearch(search);
     setPage(1);
   };
 
-  // ── Reset filters
+  // â”€â”€ Reset filters
   const handleReset = () => {
     setStatusFilter("All");
     setSearch("");
@@ -84,27 +84,27 @@ const CompanyList = () => {
     setPage(1);
   };
 
-  // ── Add
+  // â”€â”€ Add
   const handleAdd = () => {
     setModalMode("add");
     setSelectedCompany(null);
     setModalVisible(true);
   };
 
-  // ── View
+  // â”€â”€ View
   const handleView = (record) => {
     setSelectedCompany(record);
     setViewVisible(true);
   };
 
-  // ── Edit
+  // â”€â”€ Edit
   const handleEdit = (record) => {
     setModalMode("edit");
     setSelectedCompany(record);
     setModalVisible(true);
   };
 
-  // ── Create / Update (called from modal)
+  // â”€â”€ Create / Update (called from modal)
   const handleSave = async (values, mode, companyId) => {
     try {
       if (mode === "add") {
@@ -113,8 +113,7 @@ const CompanyList = () => {
       } else {
         const { updatePayload, statusPayload } = values;
 
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API_BASE}/${companyId}`, cred: updatePayload });
+        await patchRequest({ url: `${API_BASE}/${companyId}`, cred: updatePayload });
         }
         if (statusPayload) {
           await patchRequest({ url: `${API_BASE}/${companyId}/status`, cred: { status: statusPayload } });
@@ -134,7 +133,7 @@ const CompanyList = () => {
     }
   };
 
-  // ── Soft Delete
+  // â”€â”€ Soft Delete
   const handleDelete = (record) => {
     confirm({
       title: "Delete Company",
@@ -155,7 +154,7 @@ const CompanyList = () => {
     });
   };
 
-  // ── Pagination
+  // â”€â”€ Pagination
   const handlePageChange = (newPage, newPageSize) => {
     if (newPageSize !== pageSize) {
       setPageSize(newPageSize);
@@ -165,7 +164,7 @@ const CompanyList = () => {
     }
   };
 
-  // ── Columns
+  // â”€â”€ Columns
   const columns = [
     {
       title: "Sr.No.",
@@ -180,7 +179,7 @@ const CompanyList = () => {
       key: "companyName",
       render: (text) => (
         <Tooltip title={text}>
-          <span style={{ fontWeight: 600 }}>{text || "—"}</span>
+          <span style={{ fontWeight: 600 }}>{text || "â€”"}</span>
         </Tooltip>
       ),
     },
@@ -188,25 +187,25 @@ const CompanyList = () => {
       title: "COMPANY CODE",
       dataIndex: "companyCode",
       key: "companyCode",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "â€”"}</span>,
     },
     {
       title: "CONTACT NUMBER",
       dataIndex: "contactNumber",
       key: "contactNumber",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "â€”"}</span>,
     },
     {
       title: "STATE",
       dataIndex: "state",
       key: "state",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "â€”"}</span>,
     },
     {
       title: "CITY",
       dataIndex: "city",
       key: "city",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "â€”"}</span>,
     },
     {
       title: "STATUS",
@@ -253,7 +252,7 @@ const CompanyList = () => {
     },
   ];
 
-  // ── Export data (current page)
+  // â”€â”€ Export data (current page)
   const exportData = data.map((item) => ({
     "Company ID": item.companyId,
     "Company Name": item.companyName,
@@ -409,3 +408,4 @@ const CompanyList = () => {
 };
 
 export default CompanyList;
+

@@ -101,21 +101,33 @@ const isAdminUser =
 
   // ---------- USER MANAGEMENT ----------
   const userManagementItems = [
-    hasAccess("usermgmt_list") && {
-      component: CNavItem,
-      name: "User List",
-      to: "/user-list",
-    },
-    hasAccess("usermgmt_access") && {
-      component: CNavItem,
-      name: "User Access",
-      to: "/user-access",
-    },
-    hasAccess("usermgmt_menu") && {
-      component: CNavItem,
-      name: "User Menu Access",
-      to: "/user-menu-access",
-    },
+    // hasAccess("usermgmt_list") && {
+    //   component: CNavItem,
+    //   name: "User List",
+    //   to: "/user-list",
+    // },
+
+         {
+        component: CNavItem,
+        name: "Driver Master",
+        to: "/masters/driver",
+      },
+
+     {
+        component: CNavItem,
+        name: "Employee Master",
+        to: "/masters/employee",
+      },
+    // hasAccess("usermgmt_access") && {
+    //   component: CNavItem,
+    //   name: "User Access",
+    //   to: "/user-access",
+    // },
+    // hasAccess("usermgmt_menu") && {
+    //   component: CNavItem,
+    //   name: "User Menu Access",
+    //   to: "/user-menu-access",
+    // },
   ].filter(Boolean);
 
   const userManagementNav = userManagementItems.length > 0 && {
@@ -151,11 +163,7 @@ const isAdminUser =
         name: "Designation Master",
         to: "/masters/designation",
       },
-      {
-        component: CNavItem,
-        name: "Employee Master",
-        to: "/masters/employee",
-      },
+     
       {
         component: CNavItem,
         name: "Customer ",
@@ -176,11 +184,7 @@ const isAdminUser =
         name: "Vehicle Master",
         to: "/masters/vehicle",
       },
-      {
-        component: CNavItem,
-        name: "Driver Master",
-        to: "/masters/driver",
-      },
+ 
       {
         component: CNavItem,
         name: "SetAlertTime Master",
@@ -210,11 +214,7 @@ const isAdminUser =
         name: "Material Master",
         to: "/masters/material",
       },
-      {
-        component: CNavItem,
-        name: "Unit of Measurement",
-        to: "/masters/uom",
-      },
+    
       {
         component: CNavItem,
         name: "Expense Category",

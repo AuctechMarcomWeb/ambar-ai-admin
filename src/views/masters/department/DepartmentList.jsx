@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
@@ -15,7 +15,7 @@ import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../H
 const { Option } = Select;
 const { confirm } = Modal;
 
-const API = "departments"; // → /api/v1/departments
+const API = "departments"; // â†’ /api/v1/departments
 
 const DepartmentList = () => {
   const [data, setData] = useState([]);
@@ -38,7 +38,7 @@ const DepartmentList = () => {
   const [selectedDepartment, setSelectedDepartment] = useState(null);
   const [viewVisible, setViewVisible] = useState(false);
 
-  // ── Fetch
+  // â”€â”€ Fetch
   const fetchDepartments = useCallback(async () => {
     setLoading(true);
     try {
@@ -61,7 +61,7 @@ const DepartmentList = () => {
 
   useEffect(() => { fetchDepartments(); }, [fetchDepartments]);
 
-  // ── Apply / Reset
+  // â”€â”€ Apply / Reset
   const handleApply = () => {
     setAppliedStatus(statusFilter);
     setAppliedSearch(search);
@@ -76,7 +76,7 @@ const DepartmentList = () => {
     setPage(1);
   };
 
-  // ── CRUD handlers
+  // â”€â”€ CRUD handlers
   const handleAdd = () => { setModalMode("add"); setSelectedDepartment(null); setModalVisible(true); };
   const handleView = (r) => { setSelectedDepartment(r); setViewVisible(true); };
   const handleEdit = (r) => { setModalMode("edit"); setSelectedDepartment(r); setModalVisible(true); };
@@ -89,12 +89,11 @@ const DepartmentList = () => {
         message.success("Department added successfully!");
 
       } else {
-        // Update: name/code → PATCH /:id  |  status → PATCH /:id/status
+        // Update: name/code â†’ PATCH /:id  |  status â†’ PATCH /:id/status
         const { updatePayload, statusPayload } = values;
 
         // Name/code update (agar kuch badla)
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         }
 
         // Status update (agar badla)
@@ -141,7 +140,7 @@ const DepartmentList = () => {
     else setPage(newPage);
   };
 
-  // ── Columns
+  // â”€â”€ Columns
   const columns = [
     {
       title: "Sr.No.", key: "index", align: "center", width: 70,
@@ -149,11 +148,11 @@ const DepartmentList = () => {
     },
     {
       title: "DEPARTMENT NAME", dataIndex: "departmentName", key: "departmentName",
-      render: (text) => <span style={{ fontWeight: 600 }}>{text || "—"}</span>,
+      render: (text) => <span style={{ fontWeight: 600 }}>{text || "â€”"}</span>,
     },
     {
       title: "DEPARTMENT CODE", dataIndex: "departmentCode", key: "departmentCode",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "â€”"}</span>,
     },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
@@ -274,3 +273,4 @@ const DepartmentList = () => {
 };
 
 export default DepartmentList;
+

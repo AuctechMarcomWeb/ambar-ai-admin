@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
@@ -71,8 +71,7 @@ const TransporterList = () => {
         message.success("Transporter added successfully!");
       } else {
         const { updatePayload, statusPayload } = values;
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         }
         if (statusPayload) {
           await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
@@ -116,11 +115,11 @@ const TransporterList = () => {
 
   const columns = [
     { title: "Sr.No.", key: "index", align: "center", width: 70, render: (_, __, i) => (page - 1) * pageSize + i + 1 },
-    { title: "TRANSPORTER CODE", dataIndex: "transporterCode", key: "transporterCode", render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
-    { title: "TRANSPORTER NAME", dataIndex: "transporterName", key: "transporterName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
-    { title: "CONTACT PERSON", dataIndex: "contactPerson", key: "contactPerson", render: (t) => <span>{t || "—"}</span> },
-    { title: "MOBILE NUMBER", dataIndex: "mobileNumber", key: "mobileNumber", render: (t) => <span>{t || "—"}</span> },
-    { title: "SERVICE AREA", dataIndex: "serviceArea", key: "serviceArea", render: (t) => <span>{t || "—"}</span> },
+    { title: "TRANSPORTER CODE", dataIndex: "transporterCode", key: "transporterCode", render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
+    { title: "TRANSPORTER NAME", dataIndex: "transporterName", key: "transporterName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
+    { title: "CONTACT PERSON", dataIndex: "contactPerson", key: "contactPerson", render: (t) => <span>{t || "â€”"}</span> },
+    { title: "MOBILE NUMBER", dataIndex: "mobileNumber", key: "mobileNumber", render: (t) => <span>{t || "â€”"}</span> },
+    { title: "SERVICE AREA", dataIndex: "serviceArea", key: "serviceArea", render: (t) => <span>{t || "â€”"}</span> },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
       render: (val) => {
@@ -212,3 +211,4 @@ const TransporterList = () => {
 };
 
 export default TransporterList;
+

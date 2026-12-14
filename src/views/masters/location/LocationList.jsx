@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
@@ -15,7 +15,7 @@ import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../H
 const { Option } = Select;
 const { confirm } = Modal;
 
-const API = "locations"; // → /api/v1/locations
+const API = "locations"; // â†’ /api/v1/locations
 
 const LocationList = () => {
   const [data, setData] = useState([]);
@@ -38,7 +38,7 @@ const LocationList = () => {
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [viewVisible, setViewVisible] = useState(false);
 
-  // ── Fetch locations
+  // â”€â”€ Fetch locations
   const fetchLocations = useCallback(async () => {
     setLoading(true);
     try {
@@ -61,7 +61,7 @@ const LocationList = () => {
 
   useEffect(() => { fetchLocations(); }, [fetchLocations]);
 
-  // ── Filters
+  // â”€â”€ Filters
   const handleApply = () => {
     setAppliedStatus(statusFilter);
     setAppliedSearch(search);
@@ -76,7 +76,7 @@ const LocationList = () => {
     setPage(1);
   };
 
-  // ── CRUD
+  // â”€â”€ CRUD
   const handleAdd = () => { setModalMode("add"); setSelectedLocation(null); setModalVisible(true); };
   const handleView = (r) => { setSelectedLocation(r); setViewVisible(true); };
   const handleEdit = (r) => { setModalMode("edit"); setSelectedLocation(r); setModalVisible(true); };
@@ -89,9 +89,7 @@ const LocationList = () => {
       } else {
         const { updatePayload, statusPayload } = values;
 
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
-        }
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         if (statusPayload) {
           await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
         }
@@ -134,7 +132,7 @@ const LocationList = () => {
     else setPage(newPage);
   };
 
-  // ── Columns
+  // â”€â”€ Columns
   const columns = [
     {
       title: "Sr.No.", key: "index", align: "center", width: 70,
@@ -142,25 +140,25 @@ const LocationList = () => {
     },
     {
       title: "LOCATION NAME", dataIndex: "locationName", key: "locationName",
-      render: (text) => <span style={{ fontWeight: 600 }}>{text || "—"}</span>,
+      render: (text) => <span style={{ fontWeight: 600 }}>{text || "â€”"}</span>,
     },
     {
       title: "LOCATION CODE", dataIndex: "locationCode", key: "locationCode",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "â€”"}</span>,
     },
     {
       title: "COMPANY", key: "company",
       render: (_, record) => (
-        <span>{record.company?.companyName || "—"}</span>
+        <span>{record.company?.companyName || "â€”"}</span>
       ),
     },
     {
       title: "LOCATION TYPE", dataIndex: "locationType", key: "locationType",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "â€”"}</span>,
     },
     {
       title: "CITY", dataIndex: "city", key: "city",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "â€”"}</span>,
     },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
@@ -284,3 +282,4 @@ const LocationList = () => {
 };
 
 export default LocationList;
+

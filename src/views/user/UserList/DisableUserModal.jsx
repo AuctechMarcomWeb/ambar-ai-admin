@@ -1,93 +1,71 @@
 import React, { useState } from "react";
 import { Button, message } from "antd";
 import { AlertTriangle } from "lucide-react";
+import { patchRequest } from "../../../Helpers";
 
 const DisableUserModal = ({ isOpen, onClose, user, onSuccess }) => {
   const [loading, setLoading] = useState(false);
 
-  if (!isOpen) return null;
+  if (!isOpen || !user) return null;
 
-  const isCurrentlyActive = user?.status === "Active";
-  const newStatus = isCurrentlyActive ? "Inactive" : "Active";
+  // Backend uses ACTIVE/INACTIVE
+  const isCurrentlyActive = user?.status === "ACTIVE" || user?.status === "Active";
+  const newStatus  = isCurrentlyActive ? "INACTIVE" : "ACTIVE";
   const actionText = isCurrentlyActive ? "disable" : "enable";
 
-  // ========== CONFIRM (dummy, no API) ==========
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     setLoading(true);
-    message.success(`User ${actionText}d successfully!`);
-    onSuccess?.({
-      id: user?.id,
-      status: newStatus,
-      loginAccess: newStatus === "Active" ? "Enabled" : "Disabled",
-    }); // Update parent list
-    onClose?.();
-    setLoading(false);
+    try {
+      // ── API: PATCH /users/:id/status
+      await patchRequest({
+        url:  `users/${user.id}/status`,
+        cred: { status: newStatus },
+      });
+      message.success(`User ${actionText}d successfully!`);
+      onSuccess?.();
+      onClose?.();
+    } catch (err) {
+      message.error(
+        err?.response?.data?.message || `Failed to ${actionText} user`
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-md overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
-        {/* Body */}
         <div className="p-6 text-center">
-          <div
-            className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full ${
-              isCurrentlyActive
-                ? "bg-red-100 text-red-600"
-                : "bg-green-100 text-green-600"
-            }`}
-          >
+          <div className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full ${
+            isCurrentlyActive ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"
+          }`}>
             <AlertTriangle size={30} />
           </div>
 
-          <h4 className="mb-2 text-xl font-bold text-slate-900">
-            Are you sure?
-          </h4>
+          <h4 className="mb-2 text-xl font-bold text-slate-900">Are you sure?</h4>
 
           <p className="mb-6 text-sm leading-6 text-slate-500">
             You are about to <strong>{actionText}</strong> login access for{" "}
-            <strong className="text-slate-800">
-              {user?.fullName?.replace("\n", " ") || "this user"}
-            </strong>
-            .
+            <strong className="text-slate-800">{user?.name || "this user"}</strong>.
             <br />
-            Their login access will be <strong>{newStatus}</strong>.
+            Their status will become <strong>{isCurrentlyActive ? "Inactive" : "Active"}</strong>.
           </p>
 
-          {/* Actions */}
           <div className="flex justify-center gap-3">
-            <Button
-              size="large"
-              onClick={onClose}
-              style={{
-                height: 44,
-                borderRadius: 8,
-                fontWeight: 600,
-                minWidth: 120,
-              }}
-            >
+            <Button size="large" onClick={onClose}
+              style={{ height: 44, borderRadius: 8, fontWeight: 600, minWidth: 120 }}>
               No, Cancel
             </Button>
-
-            <Button
-              type="primary"
-              size="large"
-              loading={loading}
+            <Button type="primary" size="large" loading={loading}
               danger={isCurrentlyActive}
               onClick={handleConfirm}
               style={{
-                height: 44,
-                borderRadius: 8,
-                fontWeight: 600,
-                minWidth: 140,
-                background: !isCurrentlyActive ? "#16a34a" : undefined,
-                borderColor: !isCurrentlyActive ? "#16a34a" : undefined,
-              }}
-            >
-              {loading
-                ? "Processing..."
-                : isCurrentlyActive
-                  ? "Yes, Disable"
-                  : "Yes, Enable"}
+                height: 44, borderRadius: 8, fontWeight: 600, minWidth: 140,
+                background:    !isCurrentlyActive ? "#16a34a" : undefined,
+                borderColor:   !isCurrentlyActive ? "#16a34a" : undefined,
+              }}>
+              {loading ? "Processing..." : isCurrentlyActive ? "Yes, Disable" : "Yes, Enable"}
             </Button>
           </div>
         </div>

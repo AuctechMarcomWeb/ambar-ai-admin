@@ -1,863 +1,395 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
-  Table,
-  Card,
-  Button,
-  Select,
-  Input,
-  Space,
-  Tag,
-  Tooltip,
-  Modal,
-  message,
-  Grid,
-  Pagination,
+  Table, Card, Button, Select, Input, Space, Tag,
+  Tooltip, Modal, message, Grid, Pagination,
 } from "antd";
 import {
-  Users,
-  UserCheck,
-  UserX,
-  Shield,
-  List,
-  RotateCcw,
-  FileSpreadsheet,
-  FileText,
-  Printer,
-  Edit,
-  KeyRound,
-  Lock,
-  Eye,
-  EyeOff,
-  LogIn,
+  Users, List, RotateCcw, FileSpreadsheet, FileText,
+  Printer, Edit, KeyRound, Lock, Eye, EyeOff,
 } from "lucide-react";
-import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { SearchOutlined } from "@ant-design/icons";
 import { handleExport } from "../../../Utils/exportUtils";
 import ResetPasswordModal from "./ResetPasswordModal";
 import UserFormModal from "./EditUserModal";
 import DisableUserModal from "./DisableUserModal";
-import {
-  DUMMY_USERS,
-  ROLE_OPTIONS,
-  DESIGNATION_OPTIONS,
-  DEPARTMENT_OPTIONS,
-} from "../userDummyData";
+import { getRequest, postRequest, patchRequest } from "../../../Helpers";
 
 const { Option } = Select;
 const { useBreakpoint } = Grid;
 
-const normalizeText = (value) =>
-  String(value || "")
-    .trim()
-    .toLowerCase();
+// Role → display label
+const ROLE_LABEL = {
+  SUPERADMIN: "Super Admin", ADMIN: "Admin", HOD: "HOD",
+  DIRECTOR: "Director", TRANSPORT_MANAGER: "Transport Manager",
+  DISPATCH: "Dispatch", GATE: "Gate", LOADING: "Loading",
+  ACCOUNT: "Account",
+  EMPLOYEE: "Employee", DRIVER_TRANSPORTER: "Driver/Transporter",
+};
 
-// ============================================
-// MAIN COMPONENT
-// ============================================
+const ROLE_COLOR = {
+  SUPERADMIN: "purple", ADMIN: "blue", HOD: "cyan",
+  DIRECTOR: "gold", TRANSPORT_MANAGER: "geekblue",
+  DISPATCH: "orange", GATE: "lime", LOADING: "green",
+  ACCOUNT: "magenta",
+  EMPLOYEE: "default", DRIVER_TRANSPORTER: "volcano",
+};
+
+const ALL_ROLES = Object.keys(ROLE_LABEL); // SUPERADMIN, ADMIN, HOD, DIRECTOR, TRANSPORT_MANAGER, DISPATCH, GATE, LOADING, ACCOUNT, EMPLOYEE, DRIVER_TRANSPORTER
+
 const UserList = () => {
-  // ========== STATE ==========
-  const [users, setUsers] = useState(DUMMY_USERS);
-  const [loading] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
-  const roles = ROLE_OPTIONS.map((name) => ({ id: name, roleName: name }));
-  const [role, setRole] = useState("All Roles");
-  const designations = DESIGNATION_OPTIONS.map((name) => ({ id: name, name }));
-  const designationLoading = false;
-  const [designation, setDesignation] = useState("All Designations");
-  const [department, setDepartment] = useState("All Departments");
-  // Filters
-  const [status, setStatus] = useState("All");
-  const [search, setSearch] = useState("");
-  const [cards, setCards] = useState({
-    totalUsers: 0,
-    activeUsers: 0,
-    inactiveUsers: 0,
-    rolesAssigned: 0,
-  });
-  // Password visibility
-  const [showPassword, setShowPassword] = useState({});
-
-  // Modal visibility
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [resetModalVisible, setResetModalVisible] = useState(false);
-  const [disableModalVisible, setDisableModalVisible] = useState(false);
-  const [addModalVisible, setAddModalVisible] = useState(false);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
-  // ========== RESPONSIVE BREAKPOINTS ==========
   const screens = useBreakpoint();
 
-  // ========== CARDS (from dummy data) ==========
+  // ── Data
+  const [users, setUsers]             = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [designations, setDesignations] = useState([]);
+  const [loading, setLoading]         = useState(false);
+  const [totalRecords, setTotalRecords] = useState(0);
+
+  // ── Filters
+  const [roleFilter, setRoleFilter]         = useState("All Roles");
+  const [deptFilter, setDeptFilter]         = useState("All Departments");
+  const [desigFilter, setDesigFilter]       = useState("All Designations");
+  const [statusFilter, setStatusFilter]     = useState("All");
+  const [search, setSearch]                 = useState("");
+  const [appliedSearch, setAppliedSearch]   = useState("");
+
+  // ── Pagination
+  const [page, setPage]       = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // ── Password visibility
+  const [showPassword, setShowPassword] = useState({});
+
+  // ── Modals
+  const [selectedUser, setSelectedUser]           = useState(null);
+  const [editModalVisible, setEditModalVisible]   = useState(false);
+  const [resetModalVisible, setResetModalVisible] = useState(false);
+  const [disableModalVisible, setDisableModalVisible] = useState(false);
+
+  // ── Load dropdowns once
   useEffect(() => {
-    setCards({
-      totalUsers: users.length,
-      activeUsers: users.filter((u) => u.status === "Active").length,
-      inactiveUsers: users.filter((u) => u.status !== "Active").length,
-      rolesAssigned: new Set(users.map((u) => u.role)).size,
-    });
-  }, [users]);
+    const loadDropdowns = async () => {
+      try {
+        const [dRes, dsRes] = await Promise.all([
+          getRequest("departments?isPagination=false&status=ACTIVE"),
+          getRequest("designations?isPagination=false&status=ACTIVE"),
+        ]);
+        setDepartments(dRes?.data?.data || []);
+        setDesignations(dsRes?.data?.data || []);
+      } catch { /* silent */ }
+    };
+    loadDropdowns();
+  }, []);
 
-  // ========== FILTERS ==========
-  const filteredUsers = users.filter((item) => {
-    const loginAccessMatch = item.loginAccess === "Enabled";
-    const roleMatch =
-      role === "All Roles" || normalizeText(item.role) === normalizeText(role);
-    const statusMatch = status === "All" || normalizeText(item.status) === normalizeText(status);
-    const designationMatch =
-      designation === "All Designations" ||
-      normalizeText(item.designation) === normalizeText(designation);
-    const departmentMatch =
-      department === "All Departments" ||
-      normalizeText(item.department) === normalizeText(department);
-    const searchText = search.trim().toLowerCase();
-    const searchMatch =
-      !searchText ||
-      item.fullName.toLowerCase().includes(searchText) ||
-      item.username.toLowerCase().includes(searchText) ||
-      item.userId.toLowerCase().includes(searchText) ||
-      item.contact.toLowerCase().includes(searchText) ||
-      item.email.toLowerCase().includes(searchText);
+  // ── Fetch users from backend
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      params.set("page", page);
+      params.set("limit", pageSize);
 
-    return (
-      loginAccessMatch &&
-      roleMatch &&
-      designationMatch &&
-      departmentMatch &&
-      statusMatch &&
-      searchMatch
-    );
+      // Role filter — backend accepts comma-separated
+      if (roleFilter !== "All Roles")  params.set("role", roleFilter);
+      if (statusFilter !== "All")      params.set("status", statusFilter);
+      if (appliedSearch)               params.set("search", appliedSearch);
+
+      const res = await getRequest(`users?${params.toString()}`);
+      const data = res?.data?.data || [];
+      setUsers(data);
+      setTotalRecords(res?.data?.pagination?.totalRecords || 0);
+    } catch (err) {
+      message.error(err?.response?.data?.message || "Failed to fetch users");
+    } finally {
+      setLoading(false);
+    }
+  }, [page, pageSize, roleFilter, statusFilter, appliedSearch]);
+
+  useEffect(() => { fetchUsers(); }, [fetchUsers]);
+
+  // Client-side filter for dept/desig (not supported in backend users API directly)
+  const filteredUsers = users.filter((u) => {
+    const deptMatch  = deptFilter  === "All Departments"  || u.departmentId  === deptFilter;
+    const desigMatch = desigFilter === "All Designations" || u.designationId === desigFilter;
+    return deptMatch && desigMatch;
   });
 
+  // ── Handlers
+  const handleSearch = () => { setAppliedSearch(search); setPage(1); };
   const handleReset = () => {
-    setRole("All Roles");
-    setDesignation("All Designations");
-    setDepartment("All Departments");
-    setStatus("All");
-    setSearch("");
-    setPage(1);
-    message.success("Filters reset successfully!");
+    setRoleFilter("All Roles"); setDeptFilter("All Departments");
+    setDesigFilter("All Designations"); setStatusFilter("All");
+    setSearch(""); setAppliedSearch(""); setPage(1);
   };
 
-  // ========== STATS ==========
+  const handleEdit    = (r) => { setSelectedUser(r); setEditModalVisible(true); };
+  const handleReset2  = (r) => { setSelectedUser(r); setResetModalVisible(true); };
+  const handleDisable = (r) => { setSelectedUser(r); setDisableModalVisible(true); };
 
-  // ========== HANDLERS ==========
-  const handleEdit = (record) => {
-    setSelectedUser(record);
-    setEditModalVisible(true);
+  const togglePassword = (id) =>
+    setShowPassword((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  // After modal save — refresh list
+  const handleRefresh = () => fetchUsers();
+
+  // ── Status update (Disable/Enable)
+  const handleStatusUpdate = async (userId, newStatus) => {
+    try {
+      await patchRequest({ url: `users/${userId}/status`, cred: { status: newStatus } });
+      message.success(`User ${newStatus === "ACTIVE" ? "enabled" : "disabled"} successfully!`);
+      fetchUsers();
+    } catch (err) {
+      message.error(err?.response?.data?.message || "Status update failed");
+    }
   };
 
-  const handleResetPassword = (record) => {
-    setSelectedUser(record);
-    setResetModalVisible(true);
-  };
-
-  const handleDisable = (record) => {
-    setSelectedUser(record);
-    setDisableModalVisible(true);
-  };
-
-  const handleAdd = () => {
-    setAddModalVisible(true);
-  };
-
-  // Dummy mode - login as user is disabled (no API)
-  const handleUserLogin = (record) => {
-    message.info(`Login as ${record.fullName} (dummy mode - API not connected)`);
-  };
-  const togglePasswordVisibility = (userId) => {
-    setShowPassword((prev) => ({
-      ...prev,
-      [userId]: !prev[userId],
-    }));
-  };
-
-  // ========== SAVE CALLBACK (dummy, local state) ==========
-  const handleRefresh = (savedUser) => {
-    if (!savedUser) return;
-    setUsers((prev) => {
-      const exists = prev.some((u) => u.id === savedUser.id);
-      return exists
-        ? prev.map((u) => (u.id === savedUser.id ? { ...u, ...savedUser } : u))
-        : [savedUser, ...prev];
-    });
-  };
-
-  const handleDepartmentChange = (value) => {
-    setDepartment(value);
-    setPage(1);
-  };
-
-  const handleRoleChange = (value) => {
-    setRole(value);
-    setPage(1);
-  };
-
-  const handleStatusChange = (value) => {
-    setStatus(value);
-    setPage(1);
-  };
-
-  const handleDesignationChange = (value) => {
-    setDesignation(value);
-    setPage(1);
-  };
-
-  const handleSearchChange = (event) => {
-    setSearch(event.target.value);
-    setPage(1);
-  };
-
-  // ========== TABLE COLUMNS ==========
+  // ── Columns
   const columns = [
     {
-      title: "Sr. No.",
-      key: "id",
-      align: "center",
-      render: (_, __, index) =>
-        (page - 1) * pageSize + index + 1,
+      title: "Sr.", key: "sr", align: "center", width: 55,
+      render: (_, __, i) => (page - 1) * pageSize + i + 1,
     },
-
     {
-      title: "FULL NAME",
-      dataIndex: "fullName",
-      key: "fullName",
+      title: "EMP ID", key: "empId", width: 110,
+      render: (_, r) => (
+        <span className="font-semibold text-blue-700">{r.empId || r.userId}</span>
+      ),
     },
-
     {
-      title: "USERID",
-      dataIndex: "username",
-      key: "username",
+      title: "FULL NAME", dataIndex: "name", key: "name", width: 160,
+      render: (t) => <span className="font-semibold">{t}</span>,
     },
-
     {
-      title: "PASSWORD",
-      dataIndex: "password",
-      key: "password",
-      align: "center",
+      title: "PASSWORD", dataIndex: "password", key: "password", align: "center", width: 130,
       render: (text, record) => (
-        <div className="flex items-center justify-center gap-2">
-          <span>
-            {showPassword[record.id] ? text : "••••••••"}
-          </span>
-
-          <Button
-            type="text"
-            size="small"
-            icon={
-              showPassword[record.id] ? (
-                <EyeOff size={16} />
-              ) : (
-                <Eye size={16} />
-              )
-            }
-            onClick={() => togglePasswordVisibility(record.id)}
+        <div className="flex items-center justify-center gap-1">
+          <span className="text-sm">{showPassword[record.id] ? text : "••••••••"}</span>
+          <Button type="text" size="small"
+            icon={showPassword[record.id] ? <EyeOff size={14} /> : <Eye size={14} />}
+            onClick={() => togglePassword(record.id)}
           />
         </div>
       ),
     },
-
     {
-      title: "ROLE",
-      dataIndex: "role",
-      key: "role",
-      align: "center",
-      render: (role) => (
-        <Tag className="!rounded-full" color="blue">
-          {role}
+      title: "ROLE", key: "roles", align: "center", width: 160,
+      render: (_, r) => (r.roles || []).map((role) => (
+        <Tag key={role} className="!rounded-full !mb-0.5" color={ROLE_COLOR[role] || "default"}>
+          {ROLE_LABEL[role] || role}
+        </Tag>
+      )),
+    },
+    {
+      title: "DESIGNATION", key: "desig", align: "center", width: 160,
+      render: (_, r) => r.designation?.designationName || r.designationId || "—",
+    },
+    {
+      title: "DEPARTMENT", key: "dept", align: "center", width: 150,
+      render: (_, r) => r.department?.departmentName || r.departmentId || "—",
+    },
+    {
+      title: "FACILITY", key: "facility", width: 150,
+      render: (_, r) => r.facility?.locationName || r.facilityId || "—",
+    },
+    {
+      title: "REPORTING SENIOR", key: "senior", width: 160,
+      render: (_, r) => r.reportingSenior?.name || "—",
+    },
+    {
+      title: "MOBILE", dataIndex: "phone", key: "phone", align: "center", width: 130,
+    },
+    {
+      title: "EMAIL", dataIndex: "email", key: "email", width: 220,
+      render: (t) => <span className="text-xs">{t}</span>,
+    },
+    {
+      title: "STATUS", dataIndex: "status", key: "status", align: "center", width: 90,
+      render: (s) => (
+        <Tag className="!rounded-full" color={s === "ACTIVE" ? "green" : "default"}>
+          {s === "ACTIVE" ? "Active" : "Inactive"}
         </Tag>
       ),
     },
-
-
-{
-  title: "DESIGNATION",
-  dataIndex: "designation",
-  key: "designation",
-  align: "center",
-  render: (_, record) => {
-    const value = String(
-      record.designation || record.role || ""
-    ).trim();
-
-    return value || "-";
-  },
-},
-
     {
-      title: "DEPARTMENT",
-      dataIndex: "department",
-      key: "department",
-      align: "center",
-    },
-
-    {
-      title: "FACILITY",
-      dataIndex: "facility",
-      key: "facility",
-    },
-
-    {
-      title: "REPORTING SENIOR",
-      dataIndex: "reportingSenior",
-      key: "reportingSenior",
-      render: (value) => value || "-",
-    },
-
-    {
-      title: "MOBILE (OTP LOGIN)",
-      dataIndex: "contact",
-      key: "contact",
-      align: "center",
-    },
-
-    {
-      title: "EMAIL",
-      dataIndex: "email",
-      key: "email",
-    },
-
-    {
-      title: "LOGIN ACCESS",
-      dataIndex: "loginAccess",
-      key: "loginAccess",
-    },
-
-    {
-      title: "STATUS",
-      dataIndex: "status",
-      key: "status",
-      align: "center",
-      render: (status) => (
-        <Tag  className="!rounded-full" color={status === "Active" ? "green" : "default"} >
-          {status}
-        </Tag>
-      ),
-    },
-
-    {
-      title: "ACTION",
-      key: "action",
-      align: "center",
+      title: "ACTION", key: "action", align: "center", fixed: "right", width: 110,
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Login">
-            <Button
-              type="primary"
-              size="small"
-              icon={<LogIn size={14} />}
-              onClick={() => handleUserLogin(record)}
-              disabled={record.loginAccess !== "Enabled"}
-            />
-          </Tooltip>
-
           <Tooltip title="Edit User">
-            <Button
-              type="primary"
-              size="small"
-              icon={<Edit size={14} />}
-              onClick={() => handleEdit(record)}
-            />
+            <Button type="primary" size="small" icon={<Edit size={13} />}
+              onClick={() => handleEdit(record)} />
           </Tooltip>
-
           <Tooltip title="Reset Password">
-            <Button
-              size="small"
-              icon={<KeyRound size={14} />}
-              style={{
-                backgroundColor: "#faad14",
-                color: "#fff",
-                borderColor: "#faad14",
-              }}
-              onClick={() => handleResetPassword(record)}
-            />
+            <Button size="small" icon={<KeyRound size={13} />}
+              style={{ backgroundColor: "#faad14", color: "#fff", borderColor: "#faad14" }}
+              onClick={() => handleReset2(record)} />
           </Tooltip>
-
-          <Tooltip
-            title={
-              record.loginAccess === "Enabled"
-                ? "Disable User"
-                : "Enable User"
-            }
-          >
-            <Button
-              danger
-              size="small"
-              icon={<Lock size={14} />}
-              onClick={() => handleDisable(record)}
+          <Tooltip title={record.status === "ACTIVE" ? "Disable User" : "Enable User"}>
+            <Button danger={record.status === "ACTIVE"} size="small" icon={<Lock size={13} />}
+              onClick={() => {
+                const newStatus = record.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+                Modal.confirm({
+                  title: `${newStatus === "INACTIVE" ? "Disable" : "Enable"} User`,
+                  content: `${newStatus === "INACTIVE" ? "Disable" : "Enable"} "${record.name}"?`,
+                  okType: newStatus === "INACTIVE" ? "danger" : "primary",
+                  okText: newStatus === "INACTIVE" ? "Disable" : "Enable",
+                  onOk: () => handleStatusUpdate(record.id, newStatus),
+                });
+              }}
             />
           </Tooltip>
         </Space>
       ),
     },
   ];
-  const exportData = filteredUsers.map((item) => ({
-    User_ID: item.userId,
-    Full_Name: item.fullName,
-    Role: item.role,
-    Designation: item.designation,
-    Department: item.department,
-    Company: item.company,
-    Facility: item.facility,
-    Reporting_Senior: item.reportingSenior,
-    Approval_Authority: item.approvalAuthority,
-    Record_Visibility: item.recordVisibility,
-    Operational_Responsibilities: item.operationalResponsibilities,
-    Source: item.source,
-    Mobile: item.contact,
-    Email: item.email,
-    Username: item.username,
-    Login_Access: item.loginAccess,
-    Status: item.status,
-    Last_Login: item.lastLogin,
+
+  const exportData = filteredUsers.map((u) => ({
+    "Emp ID":          u.empId || u.userId,
+    "Full Name":       u.name,
+    "Roles":           (u.roles || []).map((r) => ROLE_LABEL[r] || r).join(", "),
+    "Designation":     u.designation?.designationName || "",
+    "Department":      u.department?.departmentName || "",
+    "Facility":        u.facility?.locationName || "",
+    "Reporting Senior":u.reportingSenior?.name || "",
+    "Mobile":          u.phone,
+    "Email":           u.email,
+    "Status":          u.status,
   }));
 
-  // ========== RENDER ==========
   return (
-    <div
-      style={{
-        padding: screens.xs ? "12px" : screens.sm ? "16px" : "24px",
-        background: "#f5f6fa",
-        minHeight: "100vh",
-      }}
-    >
+    <div style={{ padding: screens.xs ? 12 : 20, background: "#f5f6fa", minHeight: "100vh" }}>
+
       {/* Header */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          marginBottom: screens.xs ? 12 : 20,
-        }}
-      >
-        <Users size={screens.xs ? 24 : 32} color="#1a1f36" />
-        <h1
-          style={{
-            fontSize: screens.xs ? 18 : screens.sm ? 20 : 24,
-            fontWeight: 700,
-            color: "#1a1f36",
-            margin: 0,
-          }}
-        >
-          User List
-        </h1>
+      <div className="flex items-center gap-3 mb-5">
+        <Users size={28} color="#1a1f36" />
+        <h1 className="text-xl font-bold text-[#1a1f36] m-0">User List</h1>
       </div>
 
-      {/* KPI Cards - Responsive Grid */}
-      {/* <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-     
-        <Card
-          style={{
-            borderTop: "5px solid #C74634",
-            borderRadius: "12px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-          }}
-          bodyStyle={{ padding: "16px 20px" }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-[22px] lg:text-[28px] font-bold text-[#C74634]">
-                {cards.totalUsers}
-              </div>
-              <div className="text-[10px] lg:text-[11px] font-bold text-gray-400 uppercase tracking-wide mt-1">
-                TOTAL USERS
-              </div>
-            </div>
+      {/* Filters */}
+      <Card className="rounded-xl mb-4 border border-gray-100"
+        bodyStyle={{ padding: "14px 20px" }}>
+        <div className="flex flex-wrap gap-4 items-end">
 
-            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-[#FEF2F0] flex items-center justify-center">
-              <Users size={24} color="#C74634" />
-            </div>
-          </div>
-        </Card>
-
-
-        <Card
-          style={{
-            borderTop: "5px solid #2E8B57",
-            borderRadius: "12px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-          }}
-          bodyStyle={{ padding: "16px 20px" }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-[22px] lg:text-[28px] font-bold text-[#2E8B57]">
-                {cards.activeUsers}
-              </div>
-              <div className="text-[10px] lg:text-[11px] font-bold text-gray-400 uppercase tracking-wide mt-1">
-                ACTIVE USERS
-              </div>
-            </div>
-
-            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-[#EAF7EF] flex items-center justify-center">
-              <UserCheck size={24} color="#2E8B57" />
-            </div>
-          </div>
-        </Card>
-
-    
-        <Card
-          style={{
-            borderTop: "5px solid #C59A32",
-            borderRadius: "12px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-          }}
-          bodyStyle={{ padding: "16px 20px" }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-[22px] lg:text-[28px] font-bold text-[#C59A32]">
-                {cards.inactiveUsers}
-              </div>
-              <div className="text-[10px] lg:text-[11px] font-bold text-gray-400 uppercase tracking-wide mt-1">
-                INACTIVE USERS
-              </div>
-            </div>
-
-            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-[#FCF3E7] flex items-center justify-center">
-              <UserX size={24} color="#C59A32" />
-            </div>
-          </div>
-        </Card>
-
-
-        <Card
-          style={{
-            borderTop: "5px solid #2B6D8F",
-            borderRadius: "12px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-          }}
-          bodyStyle={{ padding: "16px 20px" }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-[22px] lg:text-[28px] font-bold text-[#2B6D8F]">
-                {cards.rolesAssigned}
-              </div>
-              <div className="text-[10px] lg:text-[11px] font-bold text-gray-400 uppercase tracking-wide mt-1">
-                ROLES ASSIGNED
-              </div>
-            </div>
-
-            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-[#EAF5FD] flex items-center justify-center">
-              <Shield size={24} color="#2B6D8F" />
-            </div>
-          </div>
-        </Card>
-      </div> */}
-      {/* Filters - Responsive */}
-      <Card
-        style={{
-          borderRadius: "12px",
-          marginBottom: screens.xs ? 12 : 16,
-          border: "1px solid #f0f0f0",
-        }}
-        bodyStyle={{ padding: screens.xs ? "12px 16px" : "16px 20px" }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: screens.xs ? 10 : 16,
-            alignItems: "flex-end",
-          }}
-        >
-          <div style={{ flex: screens.xs ? "1 1 100%" : "0 1 auto" }}>
-            <div
-              style={{
-                fontSize: 10,
-                fontWeight: 700,
-                color: "#9ca3af",
-                textTransform: "uppercase",
-                marginBottom: 4,
-              }}
-            >
-              Role
-            </div>
-            <Select
-              value={role}
-              onChange={handleRoleChange}
-              style={{ width: screens.xs ? "100%" : 150 }}
-            >
+          {/* Role */}
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase text-gray-400">Role</span>
+            <Select value={roleFilter} onChange={(v) => { setRoleFilter(v); setPage(1); }} style={{ width: 170 }}>
               <Option value="All Roles">All Roles</Option>
-
-              {roles.map((item) => (
-                <Option key={item.id} value={item.roleName}>
-                  {item.roleName}
-                </Option>
-              ))}
+              {ALL_ROLES.map((r) => <Option key={r} value={r}>{ROLE_LABEL[r]}</Option>)}
             </Select>
-          </div>
+          </label>
 
-          <div style={{ flex: screens.xs ? "1 1 100%" : "0 1 auto" }}>
-            <div
-              style={{
-                fontSize: 10,
-                fontWeight: 700,
-                color: "#9ca3af",
-                textTransform: "uppercase",
-                marginBottom: 4,
-              }}
-            >
-              Department
-            </div>
-            <Select
-              showSearch
-              value={department}
-              onChange={handleDepartmentChange}
-              optionFilterProp="children"
-              style={{ width: screens.xs ? "100%" : 170 }}
-            >
+          {/* Department */}
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase text-gray-400">Department</span>
+            <Select showSearch value={deptFilter} onChange={(v) => { setDeptFilter(v); setPage(1); }}
+              optionFilterProp="children" style={{ width: 180 }}>
               <Option value="All Departments">All Departments</Option>
-              {DEPARTMENT_OPTIONS.map((item) => (
-                <Option key={item} value={item}>
-                  {item}
-                </Option>
-              ))}
+              {departments.map((d) => <Option key={d.id} value={d.id}>{d.departmentName}</Option>)}
             </Select>
-          </div>
+          </label>
 
-          <div style={{ flex: screens.xs ? "1 1 100%" : "0 1 auto" }}>
-            <div
-              style={{
-                fontSize: 10,
-                fontWeight: 700,
-                color: "#9ca3af",
-                textTransform: "uppercase",
-                marginBottom: 4,
-              }}
-            >
-              Designation
-            </div>
-            <Select
-              showSearch
-              value={designation}
-              onChange={handleDesignationChange}
-              loading={designationLoading}
-              optionFilterProp="children"
-              style={{ width: screens.xs ? "100%" : 170 }}
-            >
+          {/* Designation */}
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase text-gray-400">Designation</span>
+            <Select showSearch value={desigFilter} onChange={(v) => { setDesigFilter(v); setPage(1); }}
+              optionFilterProp="children" style={{ width: 180 }}>
               <Option value="All Designations">All Designations</Option>
-              {designations.map((item) => (
-                <Option key={item.id} value={item.name}>
-                  {item.name}
-                </Option>
-              ))}
+              {designations.map((d) => <Option key={d.id} value={d.id}>{d.designationName}</Option>)}
             </Select>
-          </div>
+          </label>
 
-          <div style={{ flex: screens.xs ? "1 1 100%" : "0 1 auto" }}>
-            <div
-              style={{
-                fontSize: 10,
-                fontWeight: 700,
-                color: "#9ca3af",
-                textTransform: "uppercase",
-                marginBottom: 4,
-              }}
-            >
-              Status
-            </div>
-            <Select
-              value={status}
-              onChange={handleStatusChange}
-              style={{ width: screens.xs ? "100%" : 150 }}
-            >
+          {/* Status */}
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase text-gray-400">Status</span>
+            <Select value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1); }} style={{ width: 130 }}>
               <Option value="All">All</Option>
-              <Option value="Active">Active</Option>
-              <Option value="Inactive">Inactive</Option>
+              <Option value="ACTIVE">Active</Option>
+              <Option value="INACTIVE">Inactive</Option>
             </Select>
-          </div>
+          </label>
 
-          <div style={{ flex: screens.xs ? "1 1 100%" : "1 1 auto" }}>
-            <div
-              style={{
-                fontSize: 10,
-                fontWeight: 700,
-                color: "#9ca3af",
-                textTransform: "uppercase",
-                marginBottom: 4,
-              }}
-            >
-              Search
-            </div>
-            <Input
-              placeholder="Search users..."
+          {/* Search */}
+          <label className="flex flex-col gap-1 flex-1">
+            <span className="text-[10px] font-bold uppercase text-gray-400">Search</span>
+            <Input placeholder="Search users..."
               value={search}
-              onChange={handleSearchChange}
-              style={{ width: screens.xs ? "100%" : 220 }}
+              onChange={(e) => setSearch(e.target.value)}
+              onPressEnter={handleSearch}
               allowClear
-              prefix={
-                <SearchOutlined style={{ color: "#9ca3af", fontSize: 14 }} />
-              }
+              prefix={<SearchOutlined style={{ color: "#9ca3af" }} />}
+              style={{ minWidth: 200 }}
             />
-          </div>
+          </label>
 
-          <div
-            style={{
-              flex: screens.xs ? "1 1 100%" : "0 1 auto",
-              display: "flex",
-              gap: 8,
-              flexWrap: "wrap",
-            }}
-          >
-            <Button
-              onClick={handleReset}
-              icon={<RotateCcw size={16} />}
-              style={{ flex: screens.xs ? 1 : "auto" }}
-            >
-              Reset
-            </Button>
-
-            {/* <Button
-              type="primary"
-              icon={<PlusOutlined style={{ fontSize: 16 }} />}
-              onClick={handleAdd}
-              style={{
-                flex: screens.xs ? 1 : "auto",
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              Add User
-            </Button> */}
+          <div className="flex gap-2">
+            <Button onClick={handleSearch} type="primary" icon={<SearchOutlined />}>Apply</Button>
+            <Button onClick={handleReset} icon={<RotateCcw size={15} />}>Reset</Button>
           </div>
         </div>
       </Card>
 
       {/* Table */}
-      <Card
-        style={{
-          borderRadius: "12px",
-          border: "1px solid #f0f0f0",
-          overflow: "hidden",
-        }}
-        bodyStyle={{ padding: screens.xs ? "8px 12px" : "16px 20px" }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: screens.xs ? "column" : "row",
-            justifyContent: "space-between",
-            alignItems: screens.xs ? "flex-start" : "center",
-            gap: screens.xs ? 12 : 0,
-            marginBottom: 16,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <List size={20} color="#C59A32" />
-            <h2
-              style={{
-                fontSize: screens.xs ? 13 : 14,
-                fontWeight: 700,
-                color: "#1a1f36",
-                margin: 0,
-              }}
-            >
-              All Users
-              {/* ({filteredUsers.length}) */}
-            </h2>
+      <Card className="rounded-xl border border-gray-100" bodyStyle={{ padding: "14px 20px" }}>
+        <div className="flex justify-between items-center mb-4 flex-wrap gap-3">
+          <div className="flex items-center gap-2">
+            <List size={18} color="#C59A32" />
+            <span className="text-sm font-bold text-[#1a1f36]">
+              All Users &nbsp;
+              <span className="font-normal text-gray-400">({totalRecords})</span>
+            </span>
           </div>
 
-          <Space
-            size="small"
-            wrap={!screens.md}
-            style={{ width: screens.xs ? "100%" : "auto" }}
-          >
-            <Button
-              icon={<FileSpreadsheet size={15} />}
-              style={{
-                backgroundColor: "#16a34a",
-                color: "#fff",
-                borderColor: "#16a34a",
-                display: "flex",
-                alignItems: "center",
-                flex: screens.xs ? 1 : "auto",
-              }}
-              onClick={() => handleExport("excel", exportData, "User_List")}
-            >
-              Excel
-            </Button>
-            <Button
-              icon={<FileText size={15} />}
-              style={{
-                backgroundColor: "#06b6d4",
-                color: "#fff",
-                borderColor: "#06b6d4",
-                display: "flex",
-                alignItems: "center",
-                flex: screens.xs ? 1 : "auto",
-              }}
-              onClick={() => handleExport("csv", exportData, "User_List")}
-            >
-              CSV
-            </Button>
-            <Button
-              icon={<Printer size={15} />}
-              style={{
-                backgroundColor: "#6b7280",
-                color: "#fff",
-                borderColor: "#6b7280",
-                display: "flex",
-                alignItems: "center",
-                flex: screens.xs ? 1 : "auto",
-              }}
-              onClick={() => handleExport("print", exportData, "User_List")}
-            >
-              Print
-            </Button>
+          <Space size="small" wrap>
+            <Button icon={<FileSpreadsheet size={14} />}
+              style={{ backgroundColor: "#16a34a", color: "#fff", borderColor: "#16a34a" }}
+              onClick={() => handleExport("excel", exportData, "User_List")}>Excel</Button>
+            <Button icon={<FileText size={14} />}
+              style={{ backgroundColor: "#06b6d4", color: "#fff", borderColor: "#06b6d4" }}
+              onClick={() => handleExport("csv", exportData, "User_List")}>CSV</Button>
+            <Button icon={<Printer size={14} />}
+              style={{ backgroundColor: "#6b7280", color: "#fff", borderColor: "#6b7280" }}
+              onClick={() => handleExport("print", exportData, "User_List")}>Print</Button>
           </Space>
         </div>
 
-        <div className="rounded-lg border border-gray-100">
-          <div className="custom-table-scrollbar w-full overflow-x-auto">
-            <Table
-              columns={columns}
-              dataSource={filteredUsers}
-              rowKey="id"
-              loading={loading}
-              pagination={false}
-              bordered
-              size="middle"
-            />
-          </div>
+        <div className="rounded-lg border border-gray-100 overflow-x-auto">
+          <Table
+            columns={columns}
+            dataSource={filteredUsers}
+            rowKey="id"
+            loading={loading}
+            pagination={false}
+            bordered
+            size="small"
+            scroll={{ x: "max-content" }}
+          />
+        </div>
 
-          {/* Pagination - Outside scroll area */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 bg-white px-3 py-3">
-            <span className="text-sm text-gray-500">
-              Showing {((page - 1) * pageSize) + 1} to {Math.min(page * pageSize, filteredUsers.length)} of {filteredUsers.length} users
-            </span>
-            <Pagination
-              current={page}
-              pageSize={pageSize}
-              total={filteredUsers.length}
-              showSizeChanger
-              pageSizeOptions={["5", "10", "20", "50", "100", "500"]}
-              size="small"
-              onChange={(p, size) => {
-                setPage(p);
-                setPageSize(size);
-              }}
-              showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-            />
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3 mt-2">
+          <span className="text-sm text-gray-500">
+            Total {totalRecords} users
+          </span>
+          <Pagination
+            current={page}
+            pageSize={pageSize}
+            total={totalRecords}
+            showSizeChanger
+            pageSizeOptions={["5", "10", "20", "50", "100"]}
+            size="small"
+            onChange={(p, size) => { setPage(p); if (size !== pageSize) setPageSize(size); }}
+            showTotal={(total, range) => `${range[0]}–${range[1]} of ${total}`}
+          />
         </div>
       </Card>
 
-      {/* ========== MODALS ========== */}
+      {/* Modals */}
       <UserFormModal
         open={editModalVisible}
         onClose={() => setEditModalVisible(false)}
         user={selectedUser}
         onSuccess={handleRefresh}
         mode="edit"
-      />
-
-      <UserFormModal
-        open={addModalVisible}
-        onClose={() => setAddModalVisible(false)}
-        user={null}
-        onSuccess={handleRefresh}
-        mode="add"
       />
 
       <ResetPasswordModal

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
@@ -15,7 +15,7 @@ import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../H
 const { Option } = Select;
 const { confirm } = Modal;
 
-const API = "designations"; // → /api/v1/designations
+const API = "designations"; // â†’ /api/v1/designations
 
 const DesignationList = () => {
   const [data, setData] = useState([]);
@@ -38,7 +38,7 @@ const DesignationList = () => {
   const [selectedDesignation, setSelectedDesignation] = useState(null);
   const [viewVisible, setViewVisible] = useState(false);
 
-  // ── Fetch designations
+  // â”€â”€ Fetch designations
   const fetchDesignations = useCallback(async () => {
     setLoading(true);
     try {
@@ -61,7 +61,7 @@ const DesignationList = () => {
 
   useEffect(() => { fetchDesignations(); }, [fetchDesignations]);
 
-  // ── Filters
+  // â”€â”€ Filters
   const handleApply = () => {
     setAppliedStatus(statusFilter);
     setAppliedSearch(search);
@@ -76,7 +76,7 @@ const DesignationList = () => {
     setPage(1);
   };
 
-  // ── CRUD
+  // â”€â”€ CRUD
   const handleAdd = () => { setModalMode("add"); setSelectedDesignation(null); setModalVisible(true); };
   const handleView = (r) => { setSelectedDesignation(r); setViewVisible(true); };
   const handleEdit = (r) => { setModalMode("edit"); setSelectedDesignation(r); setModalVisible(true); };
@@ -90,8 +90,7 @@ const DesignationList = () => {
         const { updatePayload, statusPayload } = values;
 
         // name/code/department update
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         }
         // status alag endpoint
         if (statusPayload) {
@@ -136,7 +135,7 @@ const DesignationList = () => {
     else setPage(newPage);
   };
 
-  // ── Columns
+  // â”€â”€ Columns
   const columns = [
     {
       title: "Sr.No.", key: "index", align: "center", width: 70,
@@ -144,17 +143,17 @@ const DesignationList = () => {
     },
     {
       title: "DESIGNATION NAME", dataIndex: "designationName", key: "designationName",
-      render: (text) => <span style={{ fontWeight: 600 }}>{text || "—"}</span>,
+      render: (text) => <span style={{ fontWeight: 600 }}>{text || "â€”"}</span>,
     },
     {
       title: "DESIGNATION CODE", dataIndex: "designationCode", key: "designationCode",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "â€”"}</span>,
     },
     {
       // Backend se department object populate hokar aata hai
       title: "DEPARTMENT", key: "department",
       render: (_, record) => (
-        <span>{record.department?.departmentName || "—"}</span>
+        <span>{record.department?.departmentName || "â€”"}</span>
       ),
     },
     {
@@ -278,3 +277,4 @@ const DesignationList = () => {
 };
 
 export default DesignationList;
+
