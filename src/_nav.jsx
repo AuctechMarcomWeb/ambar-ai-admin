@@ -214,6 +214,11 @@ const isAdminUser =
         name: "Material Master",
         to: "/masters/material",
       },
+      {
+        component: CNavItem,
+        name: "Unit of Measurement",
+        to: "/masters/uom",
+      },
     
       {
         component: CNavItem,

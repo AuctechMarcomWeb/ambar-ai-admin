@@ -91,7 +91,6 @@ const DesignationList = () => {
 
         // name/code/department update
         await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
-        }
         // status alag endpoint
         if (statusPayload) {
           await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
@@ -143,17 +142,17 @@ const DesignationList = () => {
     },
     {
       title: "DESIGNATION NAME", dataIndex: "designationName", key: "designationName",
-      render: (text) => <span style={{ fontWeight: 600 }}>{text || "â€”"}</span>,
+      render: (text) => <span style={{ fontWeight: 600 }}>{text || "-"}</span>,
     },
     {
       title: "DESIGNATION CODE", dataIndex: "designationCode", key: "designationCode",
-      render: (text) => <span>{text || "â€”"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       // Backend se department object populate hokar aata hai
       title: "DEPARTMENT", key: "department",
       render: (_, record) => (
-        <span>{record.department?.departmentName || "â€”"}</span>
+        <span>{record.department?.departmentName || "-"}</span>
       ),
     },
     {

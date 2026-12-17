@@ -140,25 +140,25 @@ const LocationList = () => {
     },
     {
       title: "LOCATION NAME", dataIndex: "locationName", key: "locationName",
-      render: (text) => <span style={{ fontWeight: 600 }}>{text || "â€”"}</span>,
+      render: (text) => <span style={{ fontWeight: 600 }}>{text || "-"}</span>,
     },
     {
       title: "LOCATION CODE", dataIndex: "locationCode", key: "locationCode",
-      render: (text) => <span>{text || "â€”"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "COMPANY", key: "company",
       render: (_, record) => (
-        <span>{record.company?.companyName || "â€”"}</span>
+        <span>{record.company?.companyName || "-"}</span>
       ),
     },
     {
       title: "LOCATION TYPE", dataIndex: "locationType", key: "locationType",
-      render: (text) => <span>{text || "â€”"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "CITY", dataIndex: "city", key: "city",
-      render: (text) => <span>{text || "â€”"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",

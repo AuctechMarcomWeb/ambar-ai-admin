@@ -266,7 +266,7 @@ if (isAdminUser) {
                 {/* â•â• OTP LOGIN FLOW â•â• */}
                 {!loginWithPassword ? (
                   <>
-                    {/* OTP Step 2 â€” Enter OTP */}
+                    {/* OTP Step 2  Enter OTP */}
                     {isOtp ? (
                       <form onSubmit={verifyOtp}>
                         <div className="input-block text-start mb-1">
@@ -329,7 +329,7 @@ if (isAdminUser) {
                         </div>
                       </form>
                     ) : (
-                      /* OTP Step 1 â€” Enter identifier */
+                      /* OTP Step 1  Enter identifier */
                       <form onSubmit={sendOtp}>
                         <div className="input-block text-start mb-4">
                           <label className="col-form-label text-black">

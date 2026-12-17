@@ -73,7 +73,6 @@ const VendorList = () => {
       } else {
         const { updatePayload, statusPayload } = values;
         await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
-        }
         if (statusPayload) {
           await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
         }
@@ -116,11 +115,11 @@ const VendorList = () => {
 
   const columns = [
     { title: "Sr.No.", key: "index", align: "center", width: 70, render: (_, __, i) => (page - 1) * pageSize + i + 1 },
-    { title: "VENDOR CODE", dataIndex: "vendorCode", key: "vendorCode", render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
-    { title: "VENDOR NAME", dataIndex: "vendorName", key: "vendorName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
-    { title: "VENDOR TYPE", dataIndex: "vendorType", key: "vendorType", render: (t) => <span>{t || "â€”"}</span> },
-    { title: "SERVICE CATEGORY", dataIndex: "serviceCategory", key: "serviceCategory", render: (t) => <span>{t || "â€”"}</span> },
-    { title: "MOBILE NUMBER", dataIndex: "mobileNumber", key: "mobileNumber", render: (t) => <span>{t || "â€”"}</span> },
+    { title: "VENDOR CODE", dataIndex: "vendorCode", key: "vendorCode", render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span> },
+    { title: "VENDOR NAME", dataIndex: "vendorName", key: "vendorName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span> },
+    { title: "VENDOR TYPE", dataIndex: "vendorType", key: "vendorType", render: (t) => <span>{t || "-"}</span> },
+    { title: "SERVICE CATEGORY", dataIndex: "serviceCategory", key: "serviceCategory", render: (t) => <span>{t || "-"}</span> },
+    { title: "MOBILE NUMBER", dataIndex: "mobileNumber", key: "mobileNumber", render: (t) => <span>{t || "-"}</span> },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
       render: (val) => {
@@ -215,4 +214,5 @@ const VendorList = () => {
 };
 
 export default VendorList;
+
 

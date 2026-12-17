@@ -94,7 +94,6 @@ const DepartmentList = () => {
 
         // Name/code update (agar kuch badla)
         await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
-        }
 
         // Status update (agar badla)
         if (statusPayload) {
@@ -148,11 +147,11 @@ const DepartmentList = () => {
     },
     {
       title: "DEPARTMENT NAME", dataIndex: "departmentName", key: "departmentName",
-      render: (text) => <span style={{ fontWeight: 600 }}>{text || "â€”"}</span>,
+      render: (text) => <span style={{ fontWeight: 600 }}>{text || "-"}</span>,
     },
     {
       title: "DEPARTMENT CODE", dataIndex: "departmentCode", key: "departmentCode",
-      render: (text) => <span>{text || "â€”"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
@@ -15,7 +15,7 @@ import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../H
 const { Option } = Select;
 const { confirm } = Modal;
 
-const API = "assets"; // → /api/v1/assets
+const API = "assets"; // â†’ /api/v1/assets
 
 const AssetList = () => {
   const [data, setData] = useState([]);
@@ -38,7 +38,7 @@ const AssetList = () => {
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [viewVisible, setViewVisible] = useState(false);
 
-  // ── Fetch
+  // â”€â”€ Fetch
   const fetchAssets = useCallback(async () => {
     setLoading(true);
     try {
@@ -75,9 +75,7 @@ const AssetList = () => {
         message.success("Asset added successfully!");
       } else {
         const { updatePayload, statusPayload } = values;
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
-        }
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         if (statusPayload) {
           await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
         }
@@ -129,25 +127,25 @@ const AssetList = () => {
     const label = { ACTIVE: "Active", UNDER_MAINTENANCE: "Under Maintenance", INACTIVE: "Inactive" };
     return (
       <span className={`inline-flex min-w-[76px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${map[val] || "bg-gray-100 text-gray-700"}`}>
-        {label[val] || val || "—"}
+        {label[val] || val || "-"}
       </span>
     );
   };
 
-  const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN") : "—";
+  const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN") : "â€”";
 
   const columns = [
     { title: "Sr.No.", key: "index", align: "center", width: 70, render: (_, __, i) => (page - 1) * pageSize + i + 1 },
-    { title: "ASSET ID",    dataIndex: "assetId",   key: "assetId",   render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
-    { title: "ASSET NAME",  dataIndex: "assetName", key: "assetName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
-    { title: "ASSET CODE",  dataIndex: "assetCode", key: "assetCode", render: (t) => <span>{t || "—"}</span> },
+    { title: "ASSET ID",    dataIndex: "assetId",   key: "assetId",   render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
+    { title: "ASSET NAME",  dataIndex: "assetName", key: "assetName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
+    { title: "ASSET CODE",  dataIndex: "assetCode", key: "assetCode", render: (t) => <span>{t || "â€”"}</span> },
     {
       title: "ASSET CATEGORY", key: "assetCategory",
-      render: (_, r) => <span>{r.assetCategory?.categoryName || "—"}</span>,
+      render: (_, r) => <span>{r.assetCategory?.categoryName || "â€”"}</span>,
     },
     {
       title: "FACILITY", key: "facility",
-      render: (_, r) => <span>{r.facility?.locationName || "—"}</span>,
+      render: (_, r) => <span>{r.facility?.locationName || "â€”"}</span>,
     },
     {
       title: "NEXT MAINTENANCE", dataIndex: "nextMaintenanceDate", key: "nextMaintenanceDate",
@@ -268,3 +266,5 @@ const AssetList = () => {
 };
 
 export default AssetList;
+
+

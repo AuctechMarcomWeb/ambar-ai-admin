@@ -36,6 +36,7 @@ const PurposeOfVisitList    = lazy(() => import("./views/masters/purposeOfVisit/
 const MaterialList          = lazy(() => import("./views/masters/material/MaterialList"));
 const ExpenseCategoryList   = lazy(() => import("./views/masters/expenseCategory/ExpenseCategoryList"));
 const ComplianceCategoryList= lazy(() => import("./views/masters/complianceCategory/ComplianceCategoryList"));
+const UomList               = lazy(() => import("./views/masters/uom/UomList"));
 const RouteList             = lazy(() => import("./views/masters/route/RouteList"));
 const WorkflowList          = lazy(() => import("./views/masters/workflow/WorkflowList"));
 const ProcessingTimeList    = lazy(() => import("./views/masters/processingTime/ProcessingTimeList"));
@@ -91,6 +92,7 @@ const routes = [
   { path: "/masters/driver",                  element: DriverList },
   { path: "/masters/purpose-of-visit",        element: PurposeOfVisitList },
   { path: "/masters/asset-category",          element: AssetCategoryList },
+  { path: "/masters/uom",                     element: UomList },
   { path: "/masters/asset",                   element: AssetList },
   { path: "/masters/material",                element: MaterialList },
   { path: "/masters/expense-category",        element: ExpenseCategoryList },

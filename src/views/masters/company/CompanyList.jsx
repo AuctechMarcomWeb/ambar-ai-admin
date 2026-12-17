@@ -114,7 +114,6 @@ const CompanyList = () => {
         const { updatePayload, statusPayload } = values;
 
         await patchRequest({ url: `${API_BASE}/${companyId}`, cred: updatePayload });
-        }
         if (statusPayload) {
           await patchRequest({ url: `${API_BASE}/${companyId}/status`, cred: { status: statusPayload } });
         }
@@ -179,7 +178,7 @@ const CompanyList = () => {
       key: "companyName",
       render: (text) => (
         <Tooltip title={text}>
-          <span style={{ fontWeight: 600 }}>{text || "â€”"}</span>
+          <span style={{ fontWeight: 600 }}>{text || "-"}</span>
         </Tooltip>
       ),
     },
@@ -187,25 +186,25 @@ const CompanyList = () => {
       title: "COMPANY CODE",
       dataIndex: "companyCode",
       key: "companyCode",
-      render: (text) => <span>{text || "â€”"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "CONTACT NUMBER",
       dataIndex: "contactNumber",
       key: "contactNumber",
-      render: (text) => <span>{text || "â€”"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "STATE",
       dataIndex: "state",
       key: "state",
-      render: (text) => <span>{text || "â€”"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "CITY",
       dataIndex: "city",
       key: "city",
-      render: (text) => <span>{text || "â€”"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "STATUS",

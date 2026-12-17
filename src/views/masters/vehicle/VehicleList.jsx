@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
@@ -31,16 +31,16 @@ const availBadge = (val) => {
     AVAILABLE: "Available", ON_TRIP: "On Trip", LOADING: "Loading",
     UNLOADING: "Unloading", UNDER_MAINTENANCE: "Under Maintenance", NOT_AVAILABLE: "Not Available",
   };
-  return <span className={`inline-flex min-w-[90px] justify-center rounded-full px-2 py-0.5 text-xs font-semibold ${map[val] || "bg-gray-100 text-gray-700"}`}>{label[val] || val || "—"}</span>;
+  return <span className={`inline-flex min-w-[90px] justify-center rounded-full px-2 py-0.5 text-xs font-semibold ${map[val] || "bg-gray-100 text-gray-700"}`}>{label[val] || val || "-"}</span>;
 };
 
 const opBadge = (val) => {
   const map = { ACTIVE: "bg-green-100 text-green-700", UNDER_MAINTENANCE: "bg-amber-100 text-amber-700", INACTIVE: "bg-red-100 text-red-700" };
   const label = { ACTIVE: "Active", UNDER_MAINTENANCE: "Under Maintenance", INACTIVE: "Inactive" };
-  return <span className={`inline-flex min-w-[76px] justify-center rounded-full px-2 py-0.5 text-xs font-semibold ${map[val] || "bg-gray-100 text-gray-700"}`}>{label[val] || val || "—"}</span>;
+  return <span className={`inline-flex min-w-[76px] justify-center rounded-full px-2 py-0.5 text-xs font-semibold ${map[val] || "bg-gray-100 text-gray-700"}`}>{label[val] || val || "-"}</span>;
 };
 
-const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN") : "—";
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN") : "-";
 
 const VehicleList = () => {
   const [data, setData]                   = useState([]);
@@ -96,9 +96,7 @@ const VehicleList = () => {
         message.success("Vehicle added successfully!");
       } else {
         const { updatePayload, statusPayload } = values;
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
-        }
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         if (statusPayload) {
           await patchRequest({ url: `${API}/${id}/status`, cred: { operationalStatus: statusPayload } });
         }
@@ -141,11 +139,11 @@ const VehicleList = () => {
 
   const columns = [
     { title: "Sr.No.", key: "index", align: "center", width: 70, render: (_, __, i) => (page - 1) * pageSize + i + 1 },
-    { title: "VEHICLE ID", dataIndex: "vehicleId", key: "vehicleId", render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
-    { title: "REGISTRATION NUMBER", dataIndex: "registrationNumber", key: "registrationNumber", render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span> },
-    { title: "VEHICLE TYPE", dataIndex: "vehicleType", key: "vehicleType", render: (t) => <span>{t || "—"}</span> },
-    { title: "OWNERSHIP TYPE", dataIndex: "ownershipType", key: "ownershipType", render: (t) => <span>{t || "—"}</span> },
-    { title: "ASSIGNED DRIVER", dataIndex: "assignedDriver", key: "assignedDriver", render: (t) => <span>{t || "—"}</span> },
+    { title: "VEHICLE ID", dataIndex: "vehicleId", key: "vehicleId", render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span> },
+    { title: "REGISTRATION NUMBER", dataIndex: "registrationNumber", key: "registrationNumber", render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span> },
+    { title: "VEHICLE TYPE", dataIndex: "vehicleType", key: "vehicleType", render: (t) => <span>{t || "-"}</span> },
+    { title: "OWNERSHIP TYPE", dataIndex: "ownershipType", key: "ownershipType", render: (t) => <span>{t || "-"}</span> },
+    { title: "ASSIGNED DRIVER", dataIndex: "assignedDriver", key: "assignedDriver", render: (t) => <span>{t || "-"}</span> },
     { title: "CURRENT AVAILABILITY", dataIndex: "currentAvailability", key: "currentAvailability", align: "center", render: availBadge },
     { title: "INSURANCE EXPIRY", dataIndex: "insuranceExpiry", key: "insuranceExpiry", render: fmtDate },
     { title: "OPERATIONAL STATUS", dataIndex: "operationalStatus", key: "operationalStatus", align: "center", render: opBadge },
@@ -230,3 +228,5 @@ const VehicleList = () => {
 };
 
 export default VehicleList;
+
+

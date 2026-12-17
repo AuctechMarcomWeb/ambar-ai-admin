@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
@@ -15,9 +15,9 @@ import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../H
 const { Option } = Select;
 const { confirm } = Modal;
 
-const API = "asset-categories"; // → /api/v1/asset-categories
+const API = "asset-categories"; // â†’ /api/v1/asset-categories
 
-// maintenance (months) → readable label
+// maintenance (months) â†’ readable label
 const maintenanceLabel = (months) => {
   if (months === null || months === undefined) return "No";
   if (months === 0) return "No";
@@ -49,7 +49,7 @@ const AssetCategoryList = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [viewVisible, setViewVisible] = useState(false);
 
-  // ── Fetch
+  // â”€â”€ Fetch
   const fetchCategories = useCallback(async () => {
     setLoading(true);
     try {
@@ -72,11 +72,11 @@ const AssetCategoryList = () => {
 
   useEffect(() => { fetchCategories(); }, [fetchCategories]);
 
-  // ── Filters
+  // â”€â”€ Filters
   const handleApply = () => { setAppliedStatus(statusFilter); setAppliedSearch(search); setPage(1); };
   const handleReset = () => { setStatusFilter("All"); setSearch(""); setAppliedStatus(""); setAppliedSearch(""); setPage(1); };
 
-  // ── CRUD
+  // â”€â”€ CRUD
   const handleAdd = () => { setModalMode("add"); setSelectedCategory(null); setModalVisible(true); };
   const handleView = (r) => { setSelectedCategory(r); setViewVisible(true); };
   const handleEdit = (r) => { setModalMode("edit"); setSelectedCategory(r); setModalVisible(true); };
@@ -88,9 +88,7 @@ const AssetCategoryList = () => {
         message.success("Asset category added successfully!");
       } else {
         const { updatePayload, statusPayload } = values;
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
-        }
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         if (statusPayload) {
           await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
         }
@@ -132,7 +130,7 @@ const AssetCategoryList = () => {
     else setPage(newPage);
   };
 
-  // ── Columns
+  // â”€â”€ Columns
   const columns = [
     {
       title: "Sr.No.", key: "index", align: "center", width: 70,
@@ -140,15 +138,15 @@ const AssetCategoryList = () => {
     },
     {
       title: "CATEGORY ID", dataIndex: "categoryId", key: "categoryId",
-      render: (text) => <span className="text-xs text-gray-500">{text || "—"}</span>,
+      render: (text) => <span className="text-xs text-gray-500">{text || "-"}</span>,
     },
     {
       title: "CATEGORY NAME", dataIndex: "categoryName", key: "categoryName",
-      render: (text) => <span style={{ fontWeight: 600 }}>{text || "—"}</span>,
+      render: (text) => <span style={{ fontWeight: 600 }}>{text || "-"}</span>,
     },
     {
       title: "ASSET TYPE", dataIndex: "assetType", key: "assetType",
-      render: (text) => <span>{text || "—"}</span>,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "MAINTENANCE", dataIndex: "maintenance", key: "maintenance", align: "center",
@@ -157,7 +155,7 @@ const AssetCategoryList = () => {
     {
       title: "DEPRECIATION %", dataIndex: "depreciation", key: "depreciation", align: "center",
       render: (val) => (
-        <span>{val !== null && val !== undefined ? `${val}%` : "—"}</span>
+        <span>{val !== null && val !== undefined ? `${val}%` : "-"}</span>
       ),
     },
     {
@@ -165,7 +163,7 @@ const AssetCategoryList = () => {
       render: (text) => (
         <Tooltip title={text}>
           <span className="line-clamp-1" style={{ maxWidth: 220, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {text || "—"}
+            {text || "-"}
           </span>
         </Tooltip>
       ),
@@ -292,3 +290,5 @@ const AssetCategoryList = () => {
 };
 
 export default AssetCategoryList;
+
+

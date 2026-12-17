@@ -102,14 +102,14 @@ const MaterialList = () => {
 
   const columns = [
     { title: "Sr.No.", key: "index", align: "center", width: 70, render: (_, __, i) => (page - 1) * pageSize + i + 1 },
-    { title: "MATERIAL ID",   dataIndex: "materialId",   key: "materialId",   render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
-    { title: "MATERIAL CODE", dataIndex: "materialCode", key: "materialCode", render: (t) => <span style={{ fontWeight: 600, color: "#2563eb" }}>{t || "â€”"}</span> },
-    { title: "MATERIAL NAME", dataIndex: "materialName", key: "materialName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "â€”"}</span> },
+    { title: "MATERIAL ID",   dataIndex: "materialId",   key: "materialId",   render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span> },
+    { title: "MATERIAL CODE", dataIndex: "materialCode", key: "materialCode", render: (t) => <span style={{ fontWeight: 600, color: "#2563eb" }}>{t || "-"}</span> },
+    { title: "MATERIAL NAME", dataIndex: "materialName", key: "materialName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span> },
     {
       title: "MATERIAL CATEGORY", dataIndex: "materialCategory", key: "materialCategory",
-      render: (t) => t ? <span style={{ color: "#059669" }}>{t}</span> : "â€”",
+      render: (t) => t ? <span style={{ color: "#059669" }}>{t}</span> : "-",
     },
-    { title: "DEFAULT UNIT", dataIndex: "defaultUnit", key: "defaultUnit", align: "center", render: (t) => t || "â€”" },
+    { title: "DEFAULT UNIT", dataIndex: "defaultUnit", key: "defaultUnit", align: "center", render: (t) => t || "-" },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
       render: (val) => {

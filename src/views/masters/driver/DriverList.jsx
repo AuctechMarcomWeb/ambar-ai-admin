@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+﻿import React, { useState, useEffect, useCallback } from "react";
 import {
   Table, Button, Input, Select, Modal, message, Pagination, Tooltip,
 } from "antd";
@@ -15,9 +15,9 @@ import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../H
 const { Option } = Select;
 const { confirm } = Modal;
 
-const API = "drivers"; // → /api/v1/drivers
+const API = "drivers"; // â†’ /api/v1/drivers
 
-const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN") : "—";
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN") : "-";
 
 const DriverList = () => {
   const [data, setData]                   = useState([]);
@@ -73,9 +73,7 @@ const DriverList = () => {
         message.success("Driver added successfully!");
       } else {
         const { updatePayload, statusPayload } = values;
-        if (Object.keys(updatePayload).length > 0) {
-          await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
-        }
+        await patchRequest({ url: `${API}/${id}`, cred: updatePayload });
         if (statusPayload) {
           await patchRequest({ url: `${API}/${id}/status`, cred: { status: statusPayload } });
         }
@@ -120,16 +118,16 @@ const DriverList = () => {
     { title: "Sr.No.", key: "index", align: "center", width: 70, render: (_, __, i) => (page - 1) * pageSize + i + 1 },
     {
       title: "DRIVER ID", dataIndex: "userId", key: "userId",
-      render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span>,
+      render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span>,
     },
     {
       title: "DRIVER NAME", dataIndex: "name", key: "name",
-      render: (t) => <span style={{ fontWeight: 600 }}>{t || "—"}</span>,
+      render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span>,
     },
-    { title: "MOBILE NUMBER", dataIndex: "phone", key: "phone", render: (t) => <span>{t || "—"}</span> },
+    { title: "MOBILE NUMBER", dataIndex: "phone", key: "phone", render: (t) => <span>{t || "-"}</span> },
     {
       title: "DRIVING LICENCE NUMBER", dataIndex: "drivingLicenceNumber", key: "drivingLicenceNumber",
-      render: (t) => <span>{t || "—"}</span>,
+      render: (t) => <span>{t || "-"}</span>,
     },
     {
       title: "LICENCE EXPIRY DATE", dataIndex: "licenceExpiryDate", key: "licenceExpiryDate",
@@ -137,7 +135,7 @@ const DriverList = () => {
     },
     {
       title: "ASSIGNED VEHICLE", dataIndex: "assignedVehicle", key: "assignedVehicle",
-      render: (t) => <span>{t || "—"}</span>,
+      render: (t) => <span>{t || "-"}</span>,
     },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
@@ -232,3 +230,5 @@ const DriverList = () => {
 };
 
 export default DriverList;
+
+
