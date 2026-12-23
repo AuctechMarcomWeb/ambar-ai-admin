@@ -26,6 +26,7 @@ const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }
         email:           partyData.email,
         gstNumber:       partyData.gstNumber,
         panNumber:       partyData.panNumber,
+        distance:        partyData.distance,
         billingAddress:  partyData.billingAddress,
         shippingAddress: partyData.shippingAddress,
         state:           partyData.state,
@@ -52,6 +53,7 @@ const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }
           email:           values.email || null,
           gstNumber:       values.gstNumber || null,
           panNumber:       values.panNumber || null,
+          distance:        values.distance || null,
           billingAddress:  values.billingAddress || null,
           shippingAddress: values.shippingAddress || null,
           state:           values.state || null,
@@ -70,6 +72,7 @@ const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }
         if ((values.email || null)           !== (existing.email || null))           updatePayload.email           = values.email || null;
         if ((values.gstNumber || null)       !== (existing.gstNumber || null))       updatePayload.gstNumber       = values.gstNumber || null;
         if ((values.panNumber || null)       !== (existing.panNumber || null))       updatePayload.panNumber       = values.panNumber || null;
+        if ((values.distance || null)        !== (existing.distance || null))        updatePayload.distance        = values.distance || null;
         if ((values.billingAddress || null)  !== (existing.billingAddress || null))  updatePayload.billingAddress  = values.billingAddress || null;
         if ((values.shippingAddress || null) !== (existing.shippingAddress || null)) updatePayload.shippingAddress = values.shippingAddress || null;
         if ((values.state || null)           !== (existing.state || null))           updatePayload.state           = values.state || null;
@@ -154,6 +157,12 @@ const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }
             <Col xs={24} md={12}>
               <Form.Item label="PAN Number" name="panNumber" style={{ marginBottom: 14 }}>
                 <Input placeholder="Enter PAN number" size="middle" style={{ textTransform: "uppercase" }} />
+              </Form.Item>
+            </Col>
+
+            <Col xs={24} md={12}>
+              <Form.Item label="Distance" name="distance" style={{ marginBottom: 14 }}>
+                <Input placeholder="e.g. 15 km" size="middle" maxLength={50} />
               </Form.Item>
             </Col>
 

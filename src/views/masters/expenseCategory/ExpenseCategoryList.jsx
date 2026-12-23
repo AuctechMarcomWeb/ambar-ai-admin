@@ -25,94 +25,13 @@ import {
 import ExpenseCategoryModal from "./ExpenseCategoryModal";
 import ExpenseCategoryViewModal from "./ExpenseCategoryViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
+import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
 
-const { Option } = Select;
+const { Option} = Select;
 const { confirm } = Modal;
-
-// ========== DUMMY DATA (API removed) ==========
-const DUMMY_DATA = [
-  {
-    id: 1,
-    categoryName: "Diesel",
-    categoryCode: "DSL",
-    expenseType: "Transport",
-    approvalRequired: "Yes",
-    approvalAuthority: "Transport Manager",
-    categoryId: "EXP-0001",
-    description: "Sample description 1",
-    status: "Active",
-  },
-  {
-    id: 2,
-    categoryName: "Toll",
-    categoryCode: "TOL",
-    expenseType: "Transport",
-    approvalRequired: "No",
-    approvalAuthority: "",
-    categoryId: "EXP-0002",
-    description: "Sample description 2",
-    status: "Active",
-  },
-  {
-    id: 3,
-    categoryName: "Freight",
-    categoryCode: "FRT",
-    expenseType: "Transport",
-    approvalRequired: "Yes",
-    approvalAuthority: "Manager",
-    categoryId: "EXP-0003",
-    description: "Sample description 3",
-    status: "Inactive",
-  },
-  {
-    id: 4,
-    categoryName: "Driver Expenses",
-    categoryCode: "DRV",
-    expenseType: "Transport",
-    approvalRequired: "Yes",
-    approvalAuthority: "Transport Manager",
-    categoryId: "EXP-0004",
-    description: "Sample description 4",
-    status: "Active",
-  },
-  {
-    id: 5,
-    categoryName: "Transporter Bills",
-    categoryCode: "TRB",
-    expenseType: "Transport",
-    approvalRequired: "Yes",
-    approvalAuthority: "Director",
-    categoryId: "EXP-0005",
-    description: "Sample description 5",
-    status: "Active",
-  },
-  {
-    id: 6,
-    categoryName: "Maintenance Expenses",
-    categoryCode: "MNT",
-    expenseType: "Maintenance",
-    approvalRequired: "Yes",
-    approvalAuthority: "HOD",
-    categoryId: "EXP-0006",
-    description: "Sample description 6",
-    status: "Active",
-  },
-  {
-    id: 7,
-    categoryName: "Other Expenses",
-    categoryCode: "OTH",
-    expenseType: "Administrative",
-    approvalRequired: "Yes",
-    approvalAuthority: "Manager",
-    categoryId: "EXP-0007",
-    description: "Sample description 7",
-    status: "Active",
-  },
-];
 
 const ExpenseCategoryList = () => {
   // ========== STATE ==========
-  const [allData, setAllData] = useState(DUMMY_DATA);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -120,6 +39,7 @@ const ExpenseCategoryList = () => {
   // Filters
   const [status, setStatus] = useState("All");
   const [search, setSearch] = useState("");
+  const [expenseType, setExpenseType] = useState("All");
 
   // Pagination
   const [page, setPage] = useState(1);
@@ -131,29 +51,35 @@ const ExpenseCategoryList = () => {
   const [selectedExpenseCategory, setSelectedExpenseCategory] = useState(null);
   const [viewVisible, setViewVisible] = useState(false);
 
-  // ========== FETCH (dummy data filter) ==========
-  const fetchExpenseCategorys = () => {
+  // ========== FETCH FROM API ==========
+  const fetchExpenseCategories = async () => {
     setLoading(true);
-    const searchText = search.trim().toLowerCase();
+    try {
+      let url = `expense-categories?page=${page}&limit=${pageSize}&isPagination=true`;
+      
+      if (status !== "All") url += `&status=${status.toUpperCase()}`;
+      if (search.trim()) url += `&search=${encodeURIComponent(search.trim())}`;
+      if (expenseType !== "All") url += `&expenseType=${expenseType.toUpperCase()}`;
 
-    const filtered = allData.filter((item) => {
-      if (status !== "All" && item.status !== status) return false;
-      if (!searchText) return true;
-      return [item.categoryId, item.categoryName, item.categoryCode, item.expenseType, item.approvalRequired]
-        .join(" ")
-        .toLowerCase()
-        .includes(searchText);
-    });
+      const response = await getRequest(url);
 
-    setTotalRecords(filtered.length);
-    setData(filtered.slice((page - 1) * pageSize, page * pageSize));
-    setLoading(false);
+      
+      if (response?.data?.data?.length > 0) {
+        setData(response.data.data || []);
+        setTotalRecords(response.data.data.pagination?.total || 0);
+      }
+    } catch (error) {
+      console.error("Fetch error:", error);
+      message.error(error.response?.data?.message || "Failed to fetch expense categories");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // ========== EFFECTS ==========
   useEffect(() => {
-    fetchExpenseCategorys();
-  }, [allData, status, search, page, pageSize]);
+    fetchExpenseCategories();
+  }, [status, expenseType, page, pageSize]);
 
   // ========== HANDLERS ==========
   const handleAdd = () => {
@@ -173,28 +99,28 @@ const ExpenseCategoryList = () => {
     setModalVisible(true);
   };
 
-  const handleSave = (values) => {
-    if (modalMode === "add") {
-      const nextId = allData.length
-        ? Math.max(...allData.map((item) => item.id)) + 1
-        : 1;
-      setAllData((prev) => [
-        {
-          ...values,
-          id: nextId,
-          categoryCode: `EC-${String(nextId).padStart(4, "0")}`,
-          categoryId: `EXP-${String(nextId).padStart(4, "0")}`,
-        },
-        ...prev,
-      ]);
-    } else {
-      setAllData((prev) =>
-        prev.map((item) =>
-          item.id === selectedExpenseCategory?.id
-            ? { ...item, ...values, categoryId: item.categoryId }
-            : item,
-        ),
-      );
+  const handleSave = async (values, mode, id) => {
+    try {
+      if (mode === "add") {
+        await postRequest({
+          url: "expense-categories",
+          cred: values,
+        });
+        message.success("Expense category created successfully!");
+      } else {
+        await patchRequest({
+          url: `expense-categories/${id}`,
+          cred: values,
+        });
+        message.success("Expense category updated successfully!");
+      }
+      
+      fetchExpenseCategories();
+      setModalVisible(false);
+    } catch (error) {
+      console.error("Save error:", error);
+      message.error(error.response?.data?.message || "Operation failed");
+      throw error;
     }
   };
 
@@ -206,15 +132,21 @@ const ExpenseCategoryList = () => {
       okText: "Yes, Delete",
       okType: "danger",
       cancelText: "Cancel",
-      onOk: () => {
-        setAllData((prev) => prev.filter((item) => item.id !== record.id));
-        message.success("Expense Category deleted successfully!");
+      onOk: async () => {
+        try {
+          await deleteRequest(`/expense-categories/${record.id}`);
+          message.success("Expense category deleted successfully!");
+          fetchExpenseCategories();
+        } catch (error) {
+          message.error(error.response?.data?.message || "Delete failed");
+        }
       },
     });
   };
 
   const handleReset = () => {
     setStatus("All");
+    setExpenseType("All");
     setSearch("");
     setPage(1);
     message.success("Filters reset successfully!");
@@ -226,6 +158,11 @@ const ExpenseCategoryList = () => {
       setPageSize(newPageSize);
       setPage(1);
     }
+  };
+
+  const handleApplyFilters = () => {
+    setPage(1);
+    fetchExpenseCategories();
   };
 
   // ========== COLUMNS ==========
@@ -300,9 +237,12 @@ const ExpenseCategoryList = () => {
       title: "APPROVAL REQUIRED",
       dataIndex: "approvalRequired",
       key: "approvalRequired",
-      render: (text) => (
-        <Tooltip title={text}>
-          <span>{text || "—"}</span>
+      align: "center",
+      render: (value) => (
+        <Tooltip title={value ? "Yes" : "No"}>
+          <span className={value ? "text-green-600 font-semibold" : "text-gray-500"}>
+            {value ? "Yes" : "No"}
+          </span>
         </Tooltip>
       ),
     },
@@ -316,14 +256,12 @@ const ExpenseCategoryList = () => {
         <Tooltip title={value}>
           <span
             className={`inline-flex min-w-[76px] justify-center rounded-full px-3 py-1 text-xs font-semibold ${
-              value === "Active"
+              value === "ACTIVE" || value === "Active"
                 ? "bg-green-100 text-green-700"
-                : value === "Under Maintenance"
-                  ? "bg-amber-100 text-amber-700"
-                  : "bg-red-100 text-red-700"
+                : "bg-red-100 text-red-700"
             }`}
           >
-            {value}
+            {value === "ACTIVE" ? "Active" : value === "INACTIVE" ? "Inactive" : value}
           </span>
         </Tooltip>
       ),
@@ -367,15 +305,14 @@ const ExpenseCategoryList = () => {
   ];
 
   // ========== EXPORT DATA ==========
-  const exportData = allData.map((item) => ({
+  const exportData = data.map((item) => ({
     "Category ID": item.categoryId,
     "Category Name": item.categoryName,
     "Category Code": item.categoryCode,
     "Expense Type": item.expenseType,
-    "Description": item.description,
-    "Approval Required": item.approvalRequired,
-    "Approval Authority": item.approvalAuthority,
-    "Status": item.status,
+    "Description": item.description || "—",
+    "Approval Required": item.approvalRequired ? "Yes" : "No",
+    "Status": item.status === "ACTIVE" ? "Active" : "Inactive",
   }));
 
   // ========== RENDER ==========
@@ -423,12 +360,31 @@ const ExpenseCategoryList = () => {
 
               <label className="flex flex-col gap-1">
                 <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">
+                  EXPENSE TYPE
+                </span>
+                <Select
+                  value={expenseType}
+                  onChange={setExpenseType}
+                  size="middle"
+                  className="w-full sm:!w-[200px]"
+                >
+                  <Option value="All">All</Option>
+                  <Option value="Transport">Transport</Option>
+                  <Option value="Maintenance">Maintenance</Option>
+                  <Option value="Administrative">Administrative</Option>
+                  <Option value="Operational">Operational</Option>
+                </Select>
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-slate-500 mx-1">
                   SEARCH
                 </span>
                 <Input
                   placeholder="Category Name..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
+                  onPressEnter={handleApplyFilters}
                   size="middle"
                   allowClear
                   className="w-full sm:!w-[230px]"
@@ -439,10 +395,7 @@ const ExpenseCategoryList = () => {
                 <Button
                   type="primary"
                   icon={<FilterOutlined />}
-                  onClick={() => {
-                    setPage(1);
-                    fetchExpenseCategorys();
-                  }}
+                  onClick={handleApplyFilters}
                   size="middle"
                   className="!rounded-md !font-semibold"
                 >
