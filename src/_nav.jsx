@@ -190,6 +190,11 @@ const isAdminUser =
         name: "SetAlertTime Master",
         to: "/SetAlertTime",
       },
+      {
+        component: CNavItem,
+        name: "Acknowledgement Time",
+        to: "/masters/acknowledgement-time",
+      },
     ],
   };
 
@@ -453,6 +458,19 @@ const isAdminUser =
     ],
   };
 
+  // ---------- DIRECTOR TRIP REPORTS ----------
+  const tripReportsNav = {
+    component: CNavGroup,
+    name: "Trip Reports",
+    icon: <BarChartOutlined className={`me-3 ${yellow}`} style={iconStyle} />,
+    items: [
+      { component: CNavItem, name: "Expense Report", to: "/reports/expenses" },
+      { component: CNavItem, name: "Monthly Expense", to: "/reports/monthly-expenses" },
+      { component: CNavItem, name: "Delay Trip Report", to: "/reports/delayed-trips" },
+      { component: CNavItem, name: "Trip Performance", to: "/reports/trip-performance" },
+    ],
+  };
+
   // ---------- M8. AI ASSISTANT ----------
   const aiAssistantNav = {
     component: CNavItem,
@@ -467,6 +485,7 @@ const isAdminUser =
     userManagementNav,
     adminMastersNav,
     operationalMastersNav,
+    tripReportsNav,
     // workflowMastersNav,
     // transportNav,
     // workAllocationNav,

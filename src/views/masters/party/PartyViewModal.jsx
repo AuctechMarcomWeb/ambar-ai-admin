@@ -2,6 +2,16 @@ import React from "react";
 import { Modal, Descriptions, Button } from "antd";
 import { ShopOutlined } from "@ant-design/icons";
 
+// Travel time in hours ("4" → "4 hr"); old "04:30" → "4 hr 30 min"
+const fmtTravelTime = (v) => {
+  const t = String(v ?? "").trim();
+  if (/^\d+$/.test(t)) return `${t} hr`;
+  const m = t.match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return t;
+  const h = Number(m[1]), min = Number(m[2]);
+  return [h ? `${h} hr` : "", min ? `${min} min` : ""].filter(Boolean).join(" ") || "0 hr";
+};
+
 const DESC_STYLES = {
   label: { width: 190, fontWeight: 600, color: "#475569", background: "#f8fafc" },
   content: { color: "#0f172a" },
@@ -25,6 +35,8 @@ const PartyViewModal = ({ visible, onClose, record }) => {
     { key: "email",           label: "Email",            children: show(record.email) },
     { key: "gstNumber",       label: "GST Number",       children: show(record.gstNumber) },
     { key: "panNumber",       label: "PAN Number",       children: show(record.panNumber) },
+    { key: "distance",        label: "Distance",         children: show(record.distance) },
+    { key: "travelTime",      label: "Travel Time",      children: show(fmtTravelTime(record.travelTime)) },
     {
       key: "status", label: "Status",
       children: (

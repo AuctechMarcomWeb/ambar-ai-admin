@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Modal, Form, Input, Select, Row, Col, Spin } from "antd";
+import { Modal, Form, Input, InputNumber, Select, Row, Col, Spin } from "antd";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -11,6 +11,17 @@ const STATE_OPTIONS = [
   "Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura",
   "Uttar Pradesh","Uttarakhand","West Bengal",
 ];
+
+// Travel time = whole hours from the factory (0–24), stored as text ("4").
+// Older "HH:mm" values are read as hours (minutes rounded).
+const MAX_TRAVEL_HOURS = 24;
+const toTravelHours = (v) => {
+  const t = String(v ?? "").trim();
+  const m = t.match(/^(\d{1,2}):(\d{2})$/);
+  if (m) return Math.min(MAX_TRAVEL_HOURS, Math.round(Number(m[1]) + Number(m[2]) / 60));
+  return /^\d+$/.test(t) ? Math.min(MAX_TRAVEL_HOURS, Number(t)) : null;
+};
+const fromTravelHours = (h) => (h == null || h === "" ? null : String(h));
 
 const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }) => {
   const [form] = Form.useForm();
@@ -27,6 +38,7 @@ const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }
         gstNumber:       partyData.gstNumber,
         panNumber:       partyData.panNumber,
         distance:        partyData.distance,
+        travelTime:      toTravelHours(partyData.travelTime),
         billingAddress:  partyData.billingAddress,
         shippingAddress: partyData.shippingAddress,
         state:           partyData.state,
@@ -54,6 +66,7 @@ const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }
           gstNumber:       values.gstNumber || null,
           panNumber:       values.panNumber || null,
           distance:        values.distance || null,
+          travelTime:      fromTravelHours(values.travelTime),
           billingAddress:  values.billingAddress || null,
           shippingAddress: values.shippingAddress || null,
           state:           values.state || null,
@@ -73,6 +86,8 @@ const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }
         if ((values.gstNumber || null)       !== (existing.gstNumber || null))       updatePayload.gstNumber       = values.gstNumber || null;
         if ((values.panNumber || null)       !== (existing.panNumber || null))       updatePayload.panNumber       = values.panNumber || null;
         if ((values.distance || null)        !== (existing.distance || null))        updatePayload.distance        = values.distance || null;
+        const travelTime = fromTravelHours(values.travelTime);
+        if (travelTime !== (existing.travelTime || null))                            updatePayload.travelTime      = travelTime;
         if ((values.billingAddress || null)  !== (existing.billingAddress || null))  updatePayload.billingAddress  = values.billingAddress || null;
         if ((values.shippingAddress || null) !== (existing.shippingAddress || null)) updatePayload.shippingAddress = values.shippingAddress || null;
         if ((values.state || null)           !== (existing.state || null))           updatePayload.state           = values.state || null;
@@ -163,6 +178,22 @@ const PartyModal = ({ visible, onClose, mode = "add", partyData = null, onSave }
             <Col xs={24} md={12}>
               <Form.Item label="Distance" name="distance" style={{ marginBottom: 14 }}>
                 <Input placeholder="e.g. 15 km" size="middle" maxLength={50} />
+              </Form.Item>
+            </Col>
+
+            <Col xs={24} md={12}>
+              <Form.Item label="Travel Time (hours)" name="travelTime"
+                tooltip="Hours from the factory to this customer (0 – 24)"
+                style={{ marginBottom: 14 }}>
+                <InputNumber
+                  min={0}
+                  max={MAX_TRAVEL_HOURS}
+                  precision={0}
+                  placeholder="e.g. 4"
+                  addonAfter="hr"
+                  size="middle"
+                  style={{ width: "100%" }}
+                />
               </Form.Item>
             </Col>
 

@@ -42,6 +42,7 @@ const WorkflowList          = lazy(() => import("./views/masters/workflow/Workfl
 const ProcessingTimeList    = lazy(() => import("./views/masters/processingTime/ProcessingTimeList"));
 const NotificationRuleList  = lazy(() => import("./views/masters/notificationRule/NotificationRuleList"));
 const SetAlertTimeMaster    = lazy(() => import("./views/masters/SetAlertTime/SetAlertTime"));
+const AcknowledgementTimeMaster = lazy(() => import("./views/masters/acknowledgementTime/AcknowledgementTimeMaster"));
 
 // Operational Modules
 const GateEntryList         = lazy(() => import("./views/transport/gateEntry/GateEntryList"));
@@ -60,6 +61,11 @@ const ReminderScheduleList  = lazy(() => import("./views/compliance/reminderSche
 const ComplianceReportList  = lazy(() => import("./views/compliance/complianceReport/ComplianceReportList"));
 const AlertCenterList       = lazy(() => import("./views/monitoring/alertCenter/AlertCenterList"));
 const NotificationLogList   = lazy(() => import("./views/monitoring/notificationLog/NotificationLogList"));
+// Director trip reports
+const ExpenseReport         = lazy(() => import("./views/reports/ExpenseReport"));
+const MonthlyExpenseReport  = lazy(() => import("./views/reports/MonthlyExpenseReport"));
+const DelayedTripsReport    = lazy(() => import("./views/reports/DelayedTripsReport"));
+const TripPerformanceReport = lazy(() => import("./views/reports/TripPerformanceReport"));
 const PurchaseRequestList   = lazy(() => import("./views/purchase/purchaseRequest/PurchaseRequestList"));
 const PurchaseOrderList     = lazy(() => import("./views/purchase/purchaseOrder/PurchaseOrderList"));
 const GoodsReceiptList      = lazy(() => import("./views/purchase/goodsReceipt/GoodsReceiptList"));
@@ -101,6 +107,7 @@ const routes = [
   { path: "/masters/workflow",                element: WorkflowList },
   { path: "/masters/processing-time",         element: ProcessingTimeList },
   { path: "/masters/notification-rule",       element: NotificationRuleList },
+  { path: "/masters/acknowledgement-time",    element: AcknowledgementTimeMaster },
   { path: "/SetAlertTime",                    element: SetAlertTimeMaster,    permissionKey: "SetAlertTime" },
 
   // Transport
@@ -111,6 +118,12 @@ const routes = [
   { path: "/transport/pod",                   element: PodList },
   { path: "/transport/vehicle-return",        element: VehicleReturnList },
   { path: "/transport/expenses",              element: TransportExpenseList },
+
+  // Director trip reports
+  { path: "/reports/expenses",                element: ExpenseReport },
+  { path: "/reports/monthly-expenses",        element: MonthlyExpenseReport },
+  { path: "/reports/delayed-trips",           element: DelayedTripsReport },
+  { path: "/reports/trip-performance",        element: TripPerformanceReport },
 
   // Work Allocation
   { path: "/work/tasks",                      element: TaskList },

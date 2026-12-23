@@ -12,6 +12,16 @@ import PartyViewModal from "./PartyViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
 import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
 
+// Travel time in hours ("4" → "4 hr"); old "04:30" → "4 hr 30 min"
+const fmtTravelTime = (v) => {
+  const t = String(v ?? "").trim();
+  if (/^\d+$/.test(t)) return `${t} hr`;
+  const m = t.match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return t;
+  const h = Number(m[1]), min = Number(m[2]);
+  return [h ? `${h} hr` : "", min ? `${min} min` : ""].filter(Boolean).join(" ") || "0 hr";
+};
+
 const { Option } = Select;
 const { confirm } = Modal;
 
@@ -151,6 +161,8 @@ const PartyList = () => {
     "Email":          item.email || "",
     "GST Number":     item.gstNumber || "",
     "PAN Number":     item.panNumber || "",
+    "Distance":       item.distance || "",
+    "Travel Time":    fmtTravelTime(item.travelTime),
     "State":          item.state || "",
     "City":           item.city || "",
     "Pincode":        item.pincode || "",

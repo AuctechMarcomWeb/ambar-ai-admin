@@ -15,6 +15,7 @@ import {
   CrownOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import DirectorAiFloat from "./DirectorAiFloat";
 import { Bar, Doughnut, Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -409,6 +410,7 @@ const DirectorDashboard = () => (
         />
       </Panel>
     </div>
+    <DirectorAiFloat />
   </DashShell>
 );
 
