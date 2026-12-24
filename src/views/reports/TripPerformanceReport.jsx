@@ -5,7 +5,7 @@ import { Card, Table, Tag, Tabs, Alert, Progress } from "antd";
 import { handleExport } from "../../Utils/exportUtils";
 import {
   fetchReport, apiError, fmtMins, fmtDate,
-  thisMonth, rangeToParams, ReportHeader, SummaryCards,
+  thisMonth, rangeToParams, ReportHeader, SummaryCards, ReportFilterBar,
 } from "./reportUtils";
 
 const pctColor = (p) => (p == null ? "#9ca3af" : p >= 90 ? "#16a34a" : p >= 70 ? "#d97706" : "#dc2626");
@@ -17,18 +17,19 @@ const TripPerformanceReport = () => {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
+  const [filters, setFilters] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setBody(await fetchReport("trip-performance", { ...rangeToParams(range), page: page.current, limit: page.pageSize }));
+      setBody(await fetchReport("trip-performance", { ...rangeToParams(range), ...filters, page: page.current, limit: page.pageSize }));
       setError("");
     } catch (e) {
       setError(apiError(e));
     } finally {
       setLoading(false);
     }
-  }, [range, page]);
+  }, [range, page, filters]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -38,7 +39,7 @@ const TripPerformanceReport = () => {
   const exportExcel = async () => {
     setExporting(true);
     try {
-      const all = await fetchReport("trip-performance", { ...rangeToParams(range), isPagination: "false" });
+      const all = await fetchReport("trip-performance", { ...rangeToParams(range), ...filters, isPagination: "false" });
       handleExport(
         "excel",
         (all.data || []).map((t) => ({
@@ -119,6 +120,11 @@ const TripPerformanceReport = () => {
         onRefresh={load}
         onExport={exportExcel}
         exporting={exporting}
+      />
+      <ReportFilterBar
+        show={["driver", "vehicle"]}
+        value={filters}
+        onChange={(v) => { setFilters(v); setPage((p) => ({ ...p, current: 1 })); }}
       />
       {error ? <Alert type="error" message={error} className="mb-3" showIcon /> : null}
       <SummaryCards

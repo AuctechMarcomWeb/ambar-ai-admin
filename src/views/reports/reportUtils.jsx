@@ -1,8 +1,8 @@
 // Shared helpers for the Director trip reports.
 // Backend: GET /reports/expenses | /reports/expenses/monthly | /reports/delayed-trips | /reports/trip-performance
 import React from "react";
-import { Card, Col, DatePicker, Row, Statistic, Button, Space } from "antd";
-import { FileExcelOutlined, ReloadOutlined } from "@ant-design/icons";
+import { Card, Col, DatePicker, Row, Statistic, Button, Space, Select } from "antd";
+import { FileExcelOutlined, ReloadOutlined, FilterOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { getRequest } from "../../Helpers";
 
@@ -102,3 +102,80 @@ export const SummaryCards = ({ items }) => (
     ))}
   </Row>
 );
+
+/* ── Filters: Driver / Vehicle / Expense type / Company ─────────────
+ * const [filters, setFilters] = useState({})   // { driverId, vehicleId, expenseType, companyId }
+ * <ReportFilterBar show={["driver", "vehicle"]} value={filters} onChange={setFilters} />
+ * Lists come from GET /reports/filters (loaded once, shared by all report pages).
+ */
+const FILTER_KINDS = {
+  company: { param: "companyId", list: "companies", placeholder: "All companies" },
+  driver: { param: "driverId", list: "drivers", placeholder: "All drivers" },
+  vehicle: { param: "vehicleId", list: "vehicles", placeholder: "All vehicles" },
+  type: { param: "expenseType", list: "expenseTypes", placeholder: "All expense types" },
+};
+let filterCache = null;
+let filterPending = null;
+const loadFilterOptions = () => {
+  if (filterCache) return Promise.resolve(filterCache);
+  if (!filterPending) {
+    filterPending = fetchReport("filters")
+      .then((b) => (filterCache = b?.data || null))
+      .catch(() => null)
+      .finally(() => {
+        filterPending = null;
+      });
+  }
+  return filterPending;
+};
+
+export const ReportFilterBar = ({ show = ["driver", "vehicle"], value = {}, onChange }) => {
+  const [opts, setOpts] = React.useState(filterCache);
+  React.useEffect(() => {
+    let alive = true;
+    loadFilterOptions().then((o) => alive && o && setOpts(o));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const count = show.filter((k) => value[FILTER_KINDS[k].param]).length;
+  const set = (kind, v) => {
+    const next = { ...value };
+    if (v) next[FILTER_KINDS[kind].param] = v;
+    else delete next[FILTER_KINDS[kind].param];
+    onChange(next);
+  };
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-2">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500">
+        <FilterOutlined /> Filter{count ? ` (${count})` : ""}
+      </span>
+      {show.map((kind) => {
+        const k = FILTER_KINDS[kind];
+        return (
+          <Select
+            key={kind}
+            allowClear
+            showSearch
+            optionFilterProp="search"
+            placeholder={k.placeholder}
+            style={{ minWidth: 190 }}
+            loading={!opts}
+            value={value[k.param] || undefined}
+            onChange={(v) => set(kind, v)}
+            options={(opts?.[k.list] || []).map((o) => ({
+              value: o.value,
+              label: o.sub ? `${o.label} · ${o.sub}` : o.label,
+              search: `${o.label} ${o.sub || ""}`,
+            }))}
+          />
+        );
+      })}
+      {count > 1 ? (
+        <Button type="link" danger size="small" onClick={() => onChange({})}>
+          Clear all
+        </Button>
+      ) : null}
+    </div>
+  );
+};

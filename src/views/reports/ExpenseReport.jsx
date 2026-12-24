@@ -1,24 +1,23 @@
 // Director – Expense Report: every driver expense with trip distance, planned
 // and actual travel time. API: GET /reports/expenses
 import React, { useCallback, useEffect, useState } from "react";
-import { Card, Table, Tag, Select, Alert } from "antd";
+import { Card, Table, Tag, Alert } from "antd";
 import { handleExport } from "../../Utils/exportUtils";
 import {
   fetchReport, apiError, rupee, fmtMins, fmtKm, fmtDate,
-  thisMonth, rangeToParams, ReportHeader, SummaryCards,
+  thisMonth, rangeToParams, ReportHeader, SummaryCards, ReportFilterBar,
 } from "./reportUtils";
 
 const ExpenseReport = () => {
   const [range, setRange] = useState(thisMonth());
-  const [type, setType] = useState(null);
+  const [filters, setFilters] = useState({});
   const [page, setPage] = useState({ current: 1, pageSize: 50 });
   const [body, setBody] = useState(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
-  const [types, setTypes] = useState([]);
 
-  const params = { ...rangeToParams(range), ...(type ? { categoryId: type } : {}) };
+  const params = { ...rangeToParams(range), ...filters };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -36,14 +35,6 @@ const ExpenseReport = () => {
 
   useEffect(() => { load(); }, [load]);
 
-  // Expense types for the filter
-  useEffect(() => {
-    import("../../Helpers").then(({ getRequest }) =>
-      getRequest("expense-categories?isPagination=false&status=ACTIVE&sortBy=categoryName&sortOrder=asc")
-        .then((r) => setTypes(r?.data?.data || []))
-        .catch(() => {}),
-    );
-  }, []);
 
   const exportExcel = async () => {
     setExporting(true);
@@ -110,16 +101,11 @@ const ExpenseReport = () => {
         onRefresh={load}
         onExport={exportExcel}
         exporting={exporting}
-        extra={
-          <Select
-            allowClear
-            placeholder="All expense types"
-            style={{ width: 190 }}
-            value={type}
-            onChange={(v) => { setType(v || null); setPage((p) => ({ ...p, current: 1 })); }}
-            options={types.map((t) => ({ value: t.id, label: t.categoryName }))}
-          />
-        }
+      />
+      <ReportFilterBar
+        show={["driver", "vehicle", "type"]}
+        value={filters}
+        onChange={(v) => { setFilters(v); setPage((p) => ({ ...p, current: 1 })); }}
       />
       {error ? <Alert type="error" message={error} className="mb-3" showIcon /> : null}
       <SummaryCards

@@ -6,7 +6,7 @@ import { Card, Table, Tag, Alert, Space } from "antd";
 import { handleExport } from "../../Utils/exportUtils";
 import {
   fetchReport, apiError, fmtMins, fmtKm, fmtDate,
-  thisMonth, rangeToParams, ReportHeader, SummaryCards,
+  thisMonth, rangeToParams, ReportHeader, SummaryCards, ReportFilterBar,
 } from "./reportUtils";
 
 const DelayedTripsReport = () => {
@@ -16,25 +16,26 @@ const DelayedTripsReport = () => {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
+  const [filters, setFilters] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setBody(await fetchReport("delayed-trips", { ...rangeToParams(range), page: page.current, limit: page.pageSize }));
+      setBody(await fetchReport("delayed-trips", { ...rangeToParams(range), ...filters, page: page.current, limit: page.pageSize }));
       setError("");
     } catch (e) {
       setError(apiError(e));
     } finally {
       setLoading(false);
     }
-  }, [range, page]);
+  }, [range, page, filters]);
 
   useEffect(() => { load(); }, [load]);
 
   const exportExcel = async () => {
     setExporting(true);
     try {
-      const all = await fetchReport("delayed-trips", { ...rangeToParams(range), isPagination: "false" });
+      const all = await fetchReport("delayed-trips", { ...rangeToParams(range), ...filters, isPagination: "false" });
       handleExport(
         "excel",
         (all.data || []).map((t) => ({
@@ -107,6 +108,11 @@ const DelayedTripsReport = () => {
         onRefresh={load}
         onExport={exportExcel}
         exporting={exporting}
+      />
+      <ReportFilterBar
+        show={["driver"]}
+        value={filters}
+        onChange={(v) => { setFilters(v); setPage((p) => ({ ...p, current: 1 })); }}
       />
       {error ? <Alert type="error" message={error} className="mb-3" showIcon /> : null}
       <SummaryCards

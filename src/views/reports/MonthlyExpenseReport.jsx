@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Card, Table, DatePicker, Switch, Alert, Space } from "antd";
 import dayjs from "dayjs";
 import { handleExport } from "../../Utils/exportUtils";
-import { fetchReport, apiError, rupee, ReportHeader, SummaryCards } from "./reportUtils";
+import { fetchReport, apiError, rupee, ReportHeader, SummaryCards, ReportFilterBar } from "./reportUtils";
 
 const MonthlyExpenseReport = () => {
   const [month, setMonth] = useState(dayjs());
@@ -12,11 +12,13 @@ const MonthlyExpenseReport = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [onlyFilled, setOnlyFilled] = useState(false);
+  const [filters, setFilters] = useState({});
+  const filterKey = JSON.stringify(filters);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const b = await fetchReport("expenses/monthly", { month: month.format("YYYY-MM") });
+      const b = await fetchReport("expenses/monthly", { month: month.format("YYYY-MM"), ...JSON.parse(filterKey) });
       setData(b.data);
       setError("");
     } catch (e) {
@@ -24,7 +26,7 @@ const MonthlyExpenseReport = () => {
     } finally {
       setLoading(false);
     }
-  }, [month]);
+  }, [month, filterKey]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -83,6 +85,7 @@ const MonthlyExpenseReport = () => {
           </Space>
         }
       />
+      <ReportFilterBar show={["company", "driver", "vehicle", "type"]} value={filters} onChange={setFilters} />
       {error ? <Alert type="error" message={error} className="mb-3" showIcon /> : null}
       <SummaryCards
         items={[
