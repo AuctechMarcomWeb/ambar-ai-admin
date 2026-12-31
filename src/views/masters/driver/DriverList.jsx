@@ -11,6 +11,8 @@ import DriverModal from "./DriverModal";
 import DriverViewModal from "./DriverViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
 import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
+import { authorColumn } from "../../../Utils/authorColumn";
+import { authorExport } from "../../../Utils/authors";
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -148,6 +150,8 @@ const DriverList = () => {
         );
       },
     },
+    // Who added / last changed it (Fleet Controller tagged)
+    authorColumn(),
     {
       title: "ACTION", key: "actions", align: "center", fixed: "right",
       render: (_, record) => (
@@ -171,6 +175,7 @@ const DriverList = () => {
     "Transporter":      item.transporter || "",
     "Assigned Vehicle": item.assignedVehicle || "",
     "Status":           item.status,
+    ...authorExport(item),
   }));
 
   return (

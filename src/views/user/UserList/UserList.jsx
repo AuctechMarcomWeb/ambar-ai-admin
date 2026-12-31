@@ -13,6 +13,8 @@ import ResetPasswordModal from "./ResetPasswordModal";
 import UserFormModal from "./EditUserModal";
 import DisableUserModal from "./DisableUserModal";
 import { getRequest, postRequest, patchRequest } from "../../../Helpers";
+import { authorColumn } from "../../../Utils/authorColumn";
+import { authorExport } from "../../../Utils/authors";
 
 const { Option } = Select;
 const { useBreakpoint } = Grid;
@@ -213,6 +215,8 @@ const UserList = () => {
         </Tag>
       ),
     },
+    // Who added / last changed the user (Fleet Controller tagged)
+    authorColumn(),
     {
       title: "ACTION", key: "action", align: "center", fixed: "right", width: 110,
       render: (_, record) => (
@@ -256,6 +260,7 @@ const UserList = () => {
     "Mobile":          u.phone,
     "Email":           u.email,
     "Status":          u.status,
+    ...authorExport(u),
   }));
 
   return (

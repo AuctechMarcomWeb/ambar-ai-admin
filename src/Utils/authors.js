@@ -15,3 +15,9 @@ export const authorItems = (record = {}) => [
       : "—",
   },
 ];
+
+// Export (Excel / PDF): plain names, empty when not recorded
+export const authorExport = (record = {}) => ({
+  "Added By": record.createdByUser ? authorName(record.createdByUser) : "",
+  "Last Updated By": record.updatedByUser ? authorName(record.updatedByUser) : "",
+});

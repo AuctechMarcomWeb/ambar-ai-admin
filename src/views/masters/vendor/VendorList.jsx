@@ -11,6 +11,8 @@ import VendorModal from "./VendorModal";
 import VendorViewModal from "./VendorViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
 import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
+import { authorColumn } from "../../../Utils/authorColumn";
+import { authorExport } from "../../../Utils/authors";
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -131,6 +133,8 @@ const VendorList = () => {
         );
       },
     },
+    // Who added / last changed it (Fleet Controller tagged)
+    authorColumn(),
     {
       title: "ACTION", key: "actions", align: "center", fixed: "right",
       render: (_, record) => (
@@ -154,6 +158,7 @@ const VendorList = () => {
     "GST Number":       item.gstNumber || "",
     "Payment Terms":    item.paymentTerms || "",
     "Status":           item.status,
+    ...authorExport(item),
   }));
 
   return (

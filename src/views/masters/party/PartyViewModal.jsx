@@ -1,7 +1,7 @@
 import React from "react";
 import { Modal, Descriptions, Button } from "antd";
 import { ShopOutlined } from "@ant-design/icons";
-import { authorItems } from "../../../utils/authors";
+import { authorItems } from "../../../Utils/authors";
 
 // Travel time in hours ("4" → "4 hr"); old "04:30" → "4 hr 30 min"
 const fmtTravelTime = (v) => {

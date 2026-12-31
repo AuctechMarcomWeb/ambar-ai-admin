@@ -11,6 +11,8 @@ import PartyModal from "./PartyModal";
 import PartyViewModal from "./PartyViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
 import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
+import { authorColumn } from "../../../Utils/authorColumn";
+import { authorExport } from "../../../Utils/authors";
 
 // Travel time in hours ("4" → "4 hr"); old "04:30" → "4 hr 30 min"
 const fmtTravelTime = (v) => {
@@ -161,6 +163,8 @@ const PartyList = () => {
         );
       },
     },
+    // Who added / last changed it (Fleet Controller tagged)
+    authorColumn(),
     {
       title: "ACTION", key: "actions", align: "center", fixed: "right",
       render: (_, record) => (
@@ -188,6 +192,7 @@ const PartyList = () => {
     "Private Vehicles": (item.privateVehicles || []).map((v) => v.registrationNumber).join(", "),
     "Pincode":        item.pincode || "",
     "Status":         item.status,
+    ...authorExport(item),
   }));
 
   return (

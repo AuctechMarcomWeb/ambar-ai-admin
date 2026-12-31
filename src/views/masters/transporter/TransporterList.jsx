@@ -11,6 +11,8 @@ import TransporterModal from "./TransporterModal";
 import TransporterViewModal from "./TransporterViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
 import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
+import { authorColumn } from "../../../Utils/authorColumn";
+import { authorExport } from "../../../Utils/authors";
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -131,6 +133,8 @@ const TransporterList = () => {
         );
       },
     },
+    // Who added / last changed it (Fleet Controller tagged)
+    authorColumn(),
     {
       title: "ACTION", key: "actions", align: "center", fixed: "right",
       render: (_, record) => (
@@ -152,6 +156,7 @@ const TransporterList = () => {
     "Service Area":     item.serviceArea || "",
     "GST Number":       item.gstNumber || "",
     "Status":           item.status,
+    ...authorExport(item),
   }));
 
   return (

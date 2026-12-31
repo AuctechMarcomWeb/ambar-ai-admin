@@ -11,6 +11,8 @@ import VehicleModal from "./VehicleModal";
 import VehicleViewModal from "./VehicleViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
 import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
+import { authorColumn } from "../../../Utils/authorColumn";
+import { authorExport } from "../../../Utils/authors";
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -157,6 +159,8 @@ const VehicleList = () => {
     { title: "CURRENT AVAILABILITY", dataIndex: "currentAvailability", key: "currentAvailability", align: "center", render: availBadge },
     { title: "INSURANCE EXPIRY", dataIndex: "insuranceExpiry", key: "insuranceExpiry", render: fmtDate },
     { title: "OPERATIONAL STATUS", dataIndex: "operationalStatus", key: "operationalStatus", align: "center", render: opBadge },
+    // Who added / last changed it (Fleet Controller tagged)
+    authorColumn(),
     {
       title: "ACTION", key: "actions", align: "center", fixed: "right",
       render: (_, record) => (
@@ -182,6 +186,7 @@ const VehicleList = () => {
     "Availability":        item.currentAvailability,
     "Insurance Expiry":    fmtDate(item.insuranceExpiry),
     "Operational Status":  item.operationalStatus,
+    ...authorExport(item),
   }));
 
   return (

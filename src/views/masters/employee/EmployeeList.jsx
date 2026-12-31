@@ -11,6 +11,8 @@ import EmployeeModal from "./EmployeeModal";
 import EmployeeViewModal from "./EmployeeViewModal";
 import { handleExport } from "../../../Utils/exportUtils";
 import { getRequest, postRequest, patchRequest, deleteRequest } from "../../../Helpers";
+import { authorColumn } from "../../../Utils/authorColumn";
+import { authorExport } from "../../../Utils/authors";
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -118,6 +120,8 @@ const EmployeeList = () => {
         </span>;
       },
     },
+    // Who added / last changed it (Fleet Controller tagged)
+    authorColumn(),
     {
       title: "ACTION", key: "actions", align: "center", fixed: "right",
       render: (_, record) => (
@@ -140,6 +144,7 @@ const EmployeeList = () => {
     "Reporting Senior": item.reportingSenior?.name || "",
     "Date of Joining": item.dateOfJoining ? new Date(item.dateOfJoining).toLocaleDateString("en-IN") : "",
     "Status": item.status,
+    ...authorExport(item),
   }));
 
   return (

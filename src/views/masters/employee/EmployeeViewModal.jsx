@@ -1,7 +1,7 @@
 import React from "react";
 import { Modal, Descriptions, Button, Tag } from "antd";
 import { TeamOutlined } from "@ant-design/icons";
-import { authorItems } from "../../../utils/authors";
+import { authorItems } from "../../../Utils/authors";
 
 const DESC_STYLES = {
   label: { width: 200, fontWeight: 600, color: "#475569", background: "#f8fafc" },
