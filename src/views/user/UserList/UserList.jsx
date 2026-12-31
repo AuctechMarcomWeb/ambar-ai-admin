@@ -24,6 +24,7 @@ const ROLE_LABEL = {
   DISPATCH: "Dispatch", GATE: "Gate", LOADING: "Loading",
   ACCOUNT: "Account",
   EMPLOYEE: "Employee", DRIVER_TRANSPORTER: "Driver/Transporter",
+  FLEET_CONTROLLER: "Fleet Controller",
 };
 
 const ROLE_COLOR = {
@@ -32,6 +33,7 @@ const ROLE_COLOR = {
   DISPATCH: "orange", GATE: "lime", LOADING: "green",
   ACCOUNT: "magenta",
   EMPLOYEE: "default", DRIVER_TRANSPORTER: "volcano",
+  FLEET_CONTROLLER: "blue",
 };
 
 const ALL_ROLES = Object.keys(ROLE_LABEL); // SUPERADMIN, ADMIN, HOD, DIRECTOR, TRANSPORT_MANAGER, DISPATCH, GATE, LOADING, ACCOUNT, EMPLOYEE, DRIVER_TRANSPORTER

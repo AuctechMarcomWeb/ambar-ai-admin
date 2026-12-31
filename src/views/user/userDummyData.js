@@ -17,6 +17,7 @@ export const ROLE_OPTIONS = [
   "Employee / Operator",
   "Driver",
   "Transporter",
+  "Fleet Controller",
 ];
 
 export const DESIGNATION_OPTIONS = [

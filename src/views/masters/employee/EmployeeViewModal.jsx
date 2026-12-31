@@ -11,6 +11,7 @@ const ROLE_LABELS = {
   ADMIN: "Admin", HOD: "HOD", DIRECTOR: "Director",
   TRANSPORT_MANAGER: "Transport Manager", DISPATCH: "Dispatch",
   GATE: "Gate", LOADING: "Loading", EMPLOYEE: "Employee",
+  ACCOUNT: "Account", FLEET_CONTROLLER: "Fleet Controller",
 };
 
 const show = (val) =>

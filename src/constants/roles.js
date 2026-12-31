@@ -12,6 +12,7 @@ export const ROLES = {
   LOADING: "LOADING",
   EMPLOYEE: "EMPLOYEE",
   DRIVER_TRANSPORTER: "DRIVER_TRANSPORTER",
+  FLEET_CONTROLLER: "FLEET_CONTROLLER",
 };
 
 export const ROLE_LABELS = {
@@ -25,6 +26,7 @@ export const ROLE_LABELS = {
   LOADING: "Loading & Unloading Staff",
   EMPLOYEE: "Employee / Operator",
   DRIVER_TRANSPORTER: "Driver / Transporter",
+  FLEET_CONTROLLER: "Fleet Controller",
 };
 
 // Any role text ("SuperAdmin", "Transport Manager", "Gate & Security Staff"...) -> enum value
@@ -39,6 +41,7 @@ const ALIASES = {
   LOADING: ["loading", "loadingunloadingstaff", "loadingunloading"],
   EMPLOYEE: ["employee", "employeeoperator", "operator", "staff"],
   DRIVER_TRANSPORTER: ["drivertransporter", "driver", "transporter"],
+  FLEET_CONTROLLER: ["fleetcontroller", "fleet"],
 };
 
 export const normalizeRole = (role) => {

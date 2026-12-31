@@ -18,6 +18,7 @@ const ROLE_OPTIONS = [
   { value: "LOADING",           label: "Loading" },
   { value: "ACCOUNT",           label: "Account" },
   { value: "EMPLOYEE",          label: "Employee" },
+  { value: "FLEET_CONTROLLER",  label: "Fleet Controller" },
 ];
 
 const EmployeeModal = ({ visible, onClose, mode = "add", employeeData = null, onSave }) => {
