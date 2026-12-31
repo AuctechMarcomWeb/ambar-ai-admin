@@ -45,6 +45,9 @@ const VehicleViewModal = ({ visible, onClose, record }) => {
   const ownershipItems = [
     { key: "ownershipType",    label: "Ownership Type",    children: show(record.ownershipType) },
     { key: "ownerTransporter", label: "Owner/Transporter", children: show(record.ownerTransporter) },
+    // Private vehicle: pre-selected at gate entry (outward customer / inward supplier)
+    { key: "customer",         label: "Customer",          children: record.customer ? `${record.customer.partyName}${record.customer.partyCode ? ` (${record.customer.partyCode})` : ""}` : "—" },
+    { key: "supplier",         label: "Supplier",          children: record.supplier ? `${record.supplier.vendorName}${record.supplier.vendorCode ? ` (${record.supplier.vendorCode})` : ""}` : "—" },
     { key: "assignedDriver",   label: "Assigned Driver",   children: show(record.assignedDriver) },
     { key: "department",       label: "Department",        children: record.department?.departmentName || "—" },
     { key: "facility",         label: "Facility",          children: record.facility?.locationName || "—" },

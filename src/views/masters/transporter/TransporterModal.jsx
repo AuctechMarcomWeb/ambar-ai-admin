@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Modal, Form, Input, Select, Row, Col, Spin, Divider } from "antd";
 
 const { Option } = Select;
+export const TRANSPORTER_TYPES = ["Own", "Rental", "Private"];
 const { TextArea } = Input;
 
 const TransporterModal = ({ visible, onClose, mode = "add", transporterData = null, onSave }) => {
@@ -20,6 +21,7 @@ const TransporterModal = ({ visible, onClose, mode = "add", transporterData = nu
         panNumber:        transporterData.panNumber,
         address:          transporterData.address,
         serviceArea:      transporterData.serviceArea,
+        transporterType:  transporterData.transporterType || undefined,
         bankName:         transporterData.bankName,
         accountNumber:    transporterData.accountNumber,
         ifscCode:         transporterData.ifscCode,
@@ -47,6 +49,7 @@ const TransporterModal = ({ visible, onClose, mode = "add", transporterData = nu
           panNumber:        values.panNumber || null,
           address:          values.address || null,
           serviceArea:      values.serviceArea || null,
+          transporterType:  values.transporterType || null,
           bankName:         values.bankName || null,
           accountNumber:    values.accountNumber || null,
           ifscCode:         values.ifscCode || null,
@@ -67,6 +70,7 @@ const TransporterModal = ({ visible, onClose, mode = "add", transporterData = nu
         if (s(values.panNumber)     !== s(ex.panNumber))       updatePayload.panNumber       = s(values.panNumber);
         if (s(values.address)       !== s(ex.address))         updatePayload.address         = s(values.address);
         if (s(values.serviceArea)   !== s(ex.serviceArea))     updatePayload.serviceArea     = s(values.serviceArea);
+        if (s(values.transporterType) !== s(ex.transporterType)) updatePayload.transporterType = s(values.transporterType);
         if (s(values.bankName)      !== s(ex.bankName))        updatePayload.bankName        = s(values.bankName);
         if (s(values.accountNumber) !== s(ex.accountNumber))   updatePayload.accountNumber   = s(values.accountNumber);
         if (s(values.ifscCode)      !== s(ex.ifscCode))        updatePayload.ifscCode        = s(values.ifscCode);
@@ -159,6 +163,16 @@ const TransporterModal = ({ visible, onClose, mode = "add", transporterData = nu
             <Col xs={24} md={12}>
               <Form.Item label="Service Area" name="serviceArea" style={{ marginBottom: 14 }}>
                 <Input placeholder="e.g. North India, Pan India" size="middle" />
+              </Form.Item>
+            </Col>
+
+            <Col xs={24} md={12}>
+              <Form.Item label="Transporter Type" name="transporterType"
+                rules={[{ required: true, message: "Transporter type is required" }]}
+                style={{ marginBottom: 14 }}>
+                <Select placeholder="Select transporter type" size="middle">
+                  {TRANSPORTER_TYPES.map((t) => <Option key={t} value={t}>{t}</Option>)}
+                </Select>
               </Form.Item>
             </Col>
 

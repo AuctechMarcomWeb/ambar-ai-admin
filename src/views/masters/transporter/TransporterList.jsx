@@ -118,6 +118,7 @@ const TransporterList = () => {
     { title: "TRANSPORTER NAME", dataIndex: "transporterName", key: "transporterName", render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span> },
     { title: "CONTACT PERSON", dataIndex: "contactPerson", key: "contactPerson", render: (t) => <span>{t || "-"}</span> },
     { title: "MOBILE NUMBER", dataIndex: "mobileNumber", key: "mobileNumber", render: (t) => <span>{t || "-"}</span> },
+    { title: "TRANSPORTER TYPE", dataIndex: "transporterType", key: "transporterType", render: (t) => <span>{t || "-"}</span> },
     { title: "SERVICE AREA", dataIndex: "serviceArea", key: "serviceArea", render: (t) => <span>{t || "-"}</span> },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
@@ -147,6 +148,7 @@ const TransporterList = () => {
     "Transporter Name": item.transporterName,
     "Contact Person":   item.contactPerson || "",
     "Mobile Number":    item.mobileNumber,
+    "Transporter Type": item.transporterType || "",
     "Service Area":     item.serviceArea || "",
     "GST Number":       item.gstNumber || "",
     "Status":           item.status,

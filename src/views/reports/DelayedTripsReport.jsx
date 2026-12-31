@@ -4,6 +4,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Card, Table, Tag, Alert, Space } from "antd";
 import { handleExport } from "../../Utils/exportUtils";
+import TripDetailsDrawer from "./TripDetailsDrawer";
+import { LoadingEventsCell, ackText, revertsText } from "./LoadingEvents";
 import {
   fetchReport, apiError, fmtMins, fmtKm, fmtDate,
   thisMonth, rangeToParams, ReportHeader, SummaryCards, ReportFilterBar,
@@ -17,6 +19,7 @@ const DelayedTripsReport = () => {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState({});
+  const [openTrip, setOpenTrip] = useState(null); // side panel: invoices + photos
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -48,9 +51,14 @@ const DelayedTripsReport = () => {
           "Planned Travel": fmtMins(t.plannedMins),
           "Actual Travel": t.actualMins == null ? "Not reached" : fmtMins(t.actualMins),
           "Road Delay": t.travelDelayMins ? fmtMins(t.travelDelayMins) : "",
+          "Expected Return": t.return?.plannedMins == null ? "" : fmtMins(t.return.plannedMins),
+          "Actual Return": t.return?.totalMins == null ? "" : fmtMins(t.return.totalMins) + (t.return.state === "RETURNING" ? " (on the way)" : ""),
+          "Return Delay": t.returnDelayMins ? fmtMins(t.returnDelayMins) : "",
           "Late Stages": t.stages.filter((s) => s.late).map((s) => `${s.label} +${fmtMins(s.lateBy)}`).join(", "),
           "Time in Factory": fmtMins(t.factoryMins),
           "Delay Reason": t.delayReason || "",
+          "Loading Delay Reason (Dispatch)": ackText(t.loadingAck),
+          "Start Loading Reverted": revertsText(t.loadingReverts),
         })),
         "Delay_Trip_Report",
       );
@@ -66,7 +74,7 @@ const DelayedTripsReport = () => {
 
   const columns = [
     { title: "Date", dataIndex: "date", width: 110, render: fmtDate },
-    { title: "Trip", dataIndex: "tripNumber", width: 100 },
+    { title: "Trip", dataIndex: "tripNumber", width: 100, render: (v, r) => <a onClick={() => setOpenTrip(r.tripId)}>{v}</a> },
     { title: "Vehicle", dataIndex: "vehicleNo", width: 130 },
     { title: "Driver", dataIndex: "driverName", width: 140 },
     { title: "Customer", dataIndex: "customerName", width: 150 },
@@ -88,6 +96,12 @@ const DelayedTripsReport = () => {
       render: (_, r) => (
         <Space size={[4, 4]} wrap>
           {r.travelDelayMins ? <Tag color="red">Road +{fmtMins(r.travelDelayMins)}</Tag> : null}
+          {r.returnDelayMins ? (
+            <Tag color="volcano">
+              Return +{fmtMins(r.returnDelayMins)}
+              {r.return?.state === "RETURNING" ? " (on the way)" : ""}
+            </Tag>
+          ) : null}
           {r.stages.filter((s) => s.late).map((s) => (
             <Tag key={s.key} color="orange">{s.label} +{fmtMins(s.lateBy)}</Tag>
           ))}
@@ -95,7 +109,23 @@ const DelayedTripsReport = () => {
       ),
     },
     { title: "In Factory", dataIndex: "factoryMins", width: 100, render: fmtMins },
+    {
+      title: "Return (exp / actual)",
+      key: "return",
+      width: 160,
+      render: (_, r) =>
+        r.return ? (
+          <span style={{ color: r.returnDelayMins ? "#dc2626" : undefined, fontWeight: 600 }}>
+            {r.return.plannedMins == null ? "-" : fmtMins(r.return.plannedMins)} /{" "}
+            {r.return.totalMins == null ? "-" : fmtMins(r.return.totalMins)}
+            {r.return.state === "RETURNING" ? " …" : ""}
+          </span>
+        ) : (
+          "-"
+        ),
+    },
     { title: "Delay Reason", dataIndex: "delayReason", ellipsis: true, render: (v) => v || "-" },
+    { title: "Dispatch (Loading)", key: "loadingEvents", width: 220, render: (_, r) => <LoadingEventsCell row={r} /> },
   ];
 
   return (
@@ -121,6 +151,8 @@ const DelayedTripsReport = () => {
           { title: "Delayed %", value: `${sm.delayedPct ?? 0}%` },
           { title: "Late on Road", value: sm.travelDelayed ?? 0 },
           { title: "Avg Road Delay", value: fmtMins(sm.avgTravelDelayMins) },
+          { title: "Late Returns", value: sm.returnDelayed ?? 0, color: sm.returnDelayed ? "#dc2626" : undefined },
+          { title: "Avg Return Delay", value: sm.returnDelayed ? fmtMins(sm.avgReturnDelayMins) : "-" },
         ]}
       />
       <Table
@@ -129,7 +161,7 @@ const DelayedTripsReport = () => {
         loading={loading}
         columns={columns}
         dataSource={body?.data || []}
-        scroll={{ x: 1500 }}
+        scroll={{ x: 1720 }}
         pagination={{
           current: page.current,
           pageSize: page.pageSize,
@@ -139,6 +171,7 @@ const DelayedTripsReport = () => {
           onChange: (current, pageSize) => setPage({ current, pageSize }),
         }}
       />
+      <TripDetailsDrawer tripId={openTrip} open={!!openTrip} onClose={() => setOpenTrip(null)} />
     </Card>
   );
 };

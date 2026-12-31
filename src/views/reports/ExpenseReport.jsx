@@ -8,6 +8,14 @@ import {
   thisMonth, rangeToParams, ReportHeader, SummaryCards, ReportFilterBar,
 } from "./reportUtils";
 
+// Trip return status shown next to each expense
+const returnLabel = (rt) =>
+  !rt
+    ? null
+    : rt.state === "RETURNING"
+      ? { text: rt.startedReturn ? "Returning" : "Return not started", color: "gold" }
+      : { text: "Returned", color: "green" };
+
 const ExpenseReport = () => {
   const [range, setRange] = useState(thisMonth());
   const [filters, setFilters] = useState({});
@@ -54,6 +62,11 @@ const ExpenseReport = () => {
           Distance: fmtKm(e.distance),
           "Planned Time": fmtMins(e.plannedMins),
           "Actual Time": e.actualMins == null ? "Not reached" : fmtMins(e.actualMins),
+          "Trip Leg": e.leg === "RETURN" ? "Return trip" : "Onward trip",
+          "Return Status": returnLabel(e.return)?.text || "",
+          "Expected Return": e.return?.plannedMins == null ? "" : fmtMins(e.return.plannedMins),
+          "Return Time": e.return?.totalMins == null ? "" : fmtMins(e.return.totalMins),
+          "Return Delay": e.return?.delayMins ? fmtMins(e.return.delayMins) : "",
         })),
         "Expense_Report",
       );
@@ -87,6 +100,31 @@ const ExpenseReport = () => {
           </span>
         ),
     },
+    {
+      title: "Trip Leg",
+      dataIndex: "leg",
+      width: 120,
+      render: (leg) =>
+        leg === "RETURN" ? <Tag color="gold">Return trip</Tag> : <Tag color="blue">Onward trip</Tag>,
+    },
+    {
+      title: "Return",
+      key: "return",
+      width: 170,
+      render: (_, r) => {
+        const lb = returnLabel(r.return);
+        if (!lb) return "-";
+        return (
+          <span>
+            <Tag color={lb.color}>{lb.text}</Tag>
+            <span style={{ color: r.return.delayMins ? "#dc2626" : undefined, fontWeight: 600 }}>
+              {fmtMins(r.return.totalMins)}
+              {r.return.delayMins ? ` (+${fmtMins(r.return.delayMins)})` : ""}
+            </span>
+          </span>
+        );
+      },
+    },
     { title: "Customer", dataIndex: "customerName", width: 160 },
     { title: "Description", dataIndex: "description", ellipsis: true },
   ];
@@ -112,6 +150,8 @@ const ExpenseReport = () => {
         items={[
           { title: "Total Amount", value: rupee(sm.totalAmount), color: "#6d28d9" },
           { title: "Entries", value: sm.count ?? 0 },
+          { title: "Onward Trip", value: rupee(sm.onwardAmount) },
+          { title: `Return Trip (${sm.returnCount ?? 0})`, value: rupee(sm.returnAmount), color: "#b45309" },
           ...(sm.byType || []).slice(0, 2).map((t) => ({ title: t.expenseType, value: rupee(t.amount) })),
         ]}
       />
@@ -121,7 +161,7 @@ const ExpenseReport = () => {
         loading={loading}
         columns={columns}
         dataSource={body?.data || []}
-        scroll={{ x: 1400 }}
+        scroll={{ x: 1700 }}
         pagination={{
           current: page.current,
           pageSize: page.pageSize,

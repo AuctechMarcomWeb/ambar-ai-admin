@@ -1,14 +1,18 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import dayjs from "dayjs";
-import { Table, Tooltip } from "antd";
+import { Table, Tooltip, Segmented, Button, Alert, Spin } from "antd";
+import { getRequest } from "../../../Helpers";
 import {
   RightOutlined,
   CarOutlined,
   ClockCircleOutlined,
-  AuditOutlined,
   AlertOutlined,
-  SafetyCertificateOutlined,
   CheckSquareOutlined,
+  LoginOutlined,
+  SendOutlined,
+  RollbackOutlined,
+  WalletOutlined,
+  ReloadOutlined,
   RobotOutlined,
   DashboardOutlined,
   FileSearchOutlined,
@@ -270,148 +274,387 @@ const ChartBox = ({ children, height = 250 }) => (
   </div>
 );
 
-// ========== DUMMY DATA ==========
-const CRITICAL_ALERTS = [
-  { id: "ALT-0003", event: "Document Expired", ref: "PUC HR26 CD 5678", owner: "Rahul Sharma", level: "Level 3 - Director", status: "Escalated" },
-  { id: "ALT-0004", event: "Delivery Delay", ref: "TRIP-0003 (Pune → Lucknow)", owner: "Rahul Sharma", level: "Level 2 - HOD", status: "Open" },
-  { id: "ALT-0001", event: "Loading Delay", ref: "LU-0002 Bay 2", owner: "Amit Kumar", level: "Level 1 - Senior", status: "Acknowledged" },
+// ========== LIVE DATA ==========
+// Sources (all real, refreshed every 60s):
+//   /reports/dashboard        live position, period flow, expense totals (onward / return), SLA overdue, trend, recent
+//   /reports/director         stage times, team activity, top customers, delay reasons
+//   /reports/expenses         expense total by type for the period
+//   /reports/delayed-trips    delayed %, late on road, late returns
+//   /reports/trip-performance on-time %, returning now, avg return time
+const RANGES = [
+  { label: "Today", value: "today", days: 0 },
+  { label: "Last 7 days", value: "7d", days: 6 },
+  { label: "Last 30 days", value: "30d", days: 29 },
 ];
 
-const MY_APPROVALS = [
-  { id: "TEX-0002", type: "Transport Expense", detail: "Toll - UP16 AB 1234", amount: 1180, by: "Rahul Sharma", status: "Pending" },
-  { id: "PO-0002", type: "Purchase Approval", detail: "Printing ink - Om Spare Parts", amount: 16500, by: "Neha Singh", status: "Pending" },
-  { id: "DER-0001", type: "Deadline Extension", detail: "TSK-0001 PUC renewal → 08 Dec", amount: null, by: "Rahul Sharma", status: "Pending" },
-];
+const STATUS_LABEL = {
+  ARRIVED_AT_FACTORY: "Arrived at factory",
+  GATE_IN_COMPLETE: "Gate-in done",
+  TRIP_ASSIGNED: "Trip assigned",
+  LOADING_COMPLETE: "Loading done",
+  BILL_GENERATED: "Bill generated",
+  GATE_OUT_COMPLETE: "Gate-out done",
+  IN_TRANSIT: "In transit",
+  ARRIVED_AT_CUSTOMER: "At customer",
+  UNLOADING_COMPLETE: "Unloading done",
+  RETURN_TO_FACTORY: "Returning to factory",
+  TRIP_COMPLETE: "Trip complete",
+  CANCELLED: "Cancelled",
+  LOADING_START_REVERTED: "Loading start reverted",
+};
+const statusText = (s) => STATUS_LABEL[s] || String(s || "-").replace(/_/g, " ").toLowerCase();
 
-const EXPIRING = [
-  { id: "CDOC-0004", name: "PUC HR26 CD 5678", expiry: "2026-11-28", days: -3, stage: "Renewal Pending" },
-  { id: "CDOC-0005", name: "Fitness DL01 EF 9012", expiry: "2026-12-06", days: 5, stage: "Application Submitted" },
-  { id: "CDOC-0001", name: "Insurance UP16 AB 1234", expiry: "2026-12-20", days: 19, stage: "Renewal Pending" },
-  { id: "CDOC-0003", name: "Factory Licence", expiry: "2026-12-31", days: 30, stage: "Inspection" },
-];
-
-const COST = [
-  { label: "Diesel", value: 184500, max: 250000, tone: "amber" },
-  { label: "Freight / Transporter Bills", value: 142000, max: 250000, tone: "blue" },
-  { label: "Toll", value: 28600, max: 250000, tone: "purple" },
-  { label: "Driver Expenses", value: 19200, max: 250000, tone: "green" },
-];
-
-
-// ========== CHART DATA ==========
-const TRIP_TREND = {
-  labels: ["25 Nov", "26 Nov", "27 Nov", "28 Nov", "29 Nov", "30 Nov", "01 Dec"],
-  datasets: [
-    { label: "Delivered", data: [6, 8, 7, 9, 8, 5, 7], borderColor: CHART_COLORS.green, backgroundColor: "rgba(34,197,94,.12)", fill: true, tension: 0.4 },
-    { label: "Delayed", data: [1, 0, 2, 1, 2, 1, 1], borderColor: CHART_COLORS.red, backgroundColor: "rgba(239,68,68,.08)", fill: true, tension: 0.4 },
-  ],
+const fmtMins = (m) => {
+  if (m === null || m === undefined) return "—";
+  const v = Math.max(0, Math.round(m));
+  const h = Math.floor(v / 60);
+  const min = v % 60;
+  if (!h) return `${min}m`;
+  return min ? `${h}h ${min}m` : `${h}h`;
 };
 
-const ALERT_PRIORITY = {
-  labels: ["Critical", "High", "Medium", "Low"],
-  datasets: [{ data: [1, 2, 1, 1], backgroundColor: [CHART_COLORS.red, CHART_COLORS.amber, CHART_COLORS.blue, CHART_COLORS.green], borderWidth: 0 }],
+const EXPENSE_TONES = ["amber", "blue", "purple", "green", "red", "slate"];
+
+const reportPath = (path, params) => {
+  const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== "")).toString();
+  return `reports/${path}${qs ? `?${qs}` : ""}`;
 };
 
-const MODULE_PENDING = {
-  labels: ["Transport", "Compliance", "Tasks", "Purchase", "Outward"],
-  datasets: [
-    { label: "Pending", data: [4, 3, 7, 3, 2], backgroundColor: CHART_COLORS.amber, borderRadius: 6 },
-    { label: "Overdue", data: [2, 1, 5, 1, 1], backgroundColor: CHART_COLORS.red, borderRadius: 6 },
-  ],
+const Empty = ({ text }) => <div style={{ padding: "18px 0", textAlign: "center", color: "#98a2b3" }}>{text}</div>;
+
+const useDirectorData = (rangeKey) => {
+  const [state, setState] = useState({ loading: true, error: "", data: {} });
+
+  const load = useCallback(async () => {
+    const r = RANGES.find((x) => x.value === rangeKey) || RANGES[0];
+    const dates = {
+      startDate: dayjs().subtract(r.days, "day").format("YYYY-MM-DD"),
+      endDate: dayjs().format("YYYY-MM-DD"),
+    };
+    const calls = {
+      dash: reportPath("dashboard", { range: rangeKey, slaLimit: 8, recentLimit: 8 }),
+      director: reportPath("director", { range: rangeKey }),
+      expenses: reportPath("expenses", { ...dates, page: 1, limit: 1 }),
+      delayed: reportPath("delayed-trips", { ...dates, page: 1, limit: 1 }),
+      perf: reportPath("trip-performance", { ...dates, page: 1, limit: 1 }),
+    };
+    const keys = Object.keys(calls);
+    // One failing report must not blank the whole dashboard
+    const results = await Promise.allSettled(keys.map((k) => getRequest(calls[k])));
+    const data = {};
+    const failed = [];
+    results.forEach((res, i) => {
+      if (res.status === "fulfilled") data[keys[i]] = res.value?.data || {};
+      else failed.push(res.reason);
+    });
+    const firstErr = failed[0];
+    setState({
+      loading: false,
+      data,
+      error: failed.length
+        ? firstErr?.response?.status === 403
+          ? "Only Director / Super Admin can see the full dashboard."
+          : firstErr?.response?.data?.message || firstErr?.message || "Some figures could not be loaded."
+        : "",
+    });
+  }, [rangeKey]);
+
+  useEffect(() => {
+    setState((s) => ({ ...s, loading: true }));
+    load();
+    const id = setInterval(load, 60000);
+    return () => clearInterval(id);
+  }, [load]);
+
+  return { ...state, reload: load };
 };
 
-const DirectorDashboard = () => (
-  <DashShell>
-    <Hero title="Director" highlight="Overview" subtitle="All facilities" roleLabel="Director" icon={<CrownOutlined />} />
+const DirectorDashboard = () => {
+  const [rangeKey, setRangeKey] = useState("today");
+  const { loading, error, data, reload } = useDirectorData(rangeKey);
+  const rangeLabel = RANGES.find((r) => r.value === rangeKey)?.label || "";
 
-    <KpiGrid
-      kpis={[
-        { label: "Vehicles in Transit", value: 1, hint: "Activity based, not GPS", icon: <CarOutlined />, tone: "blue", to: "/transport/trip" },
-        { label: "Delayed Trips", value: 1, hint: "TRIP-0003 > 24 hrs", icon: <ClockCircleOutlined />, tone: "red", to: "/transport/trip" },
-        { label: "Awaiting My Approval", value: MY_APPROVALS.length, hint: "Expenses, PO, extensions", icon: <AuditOutlined />, tone: "amber", to: "/transport/expenses" },
-        { label: "Critical / Escalated Alerts", value: 2, hint: "Open & unresolved", icon: <AlertOutlined />, tone: "red", to: "/monitoring/alerts" },
-        { label: "Docs Expiring ≤ 30 Days", value: 3, hint: "1 already expired", icon: <SafetyCertificateOutlined />, tone: "amber", to: "/compliance/expiry-report" },
-        { label: "Overdue Employee Tasks", value: 5, hint: "Across departments", icon: <CheckSquareOutlined />, tone: "purple", to: "/work/performance-report" },
-      ]}
-    />
+  const dashBody = data.dash || {};
+  const dash = dashBody.data || {};
+  const live = dash.live || {};
+  const period = dash.period || {};
+  const sla = dash.sla || {};
+  const director = data.director?.data || {};
+  const expSummary = data.expenses?.meta?.summary || data.expenses?.summary || {};
+  const delayedSummary = data.delayed?.meta?.summary || data.delayed?.summary || {};
+  const perfSummary = data.perf?.meta?.summary || data.perf?.summary || {};
+  const statusCounts = live.statusCounts || {};
+  const returningLive = (statusCounts.UNLOADING_COMPLETE || 0) + (statusCounts.RETURN_TO_FACTORY || 0);
+  const outboundLive = Math.max(0, (live.onRoad || 0) - returningLive);
 
-    <div className="rd-grid">
-      <Panel title="Critical & Escalated Alerts" to="/monitoring/alerts" span={7}>
-        <MiniTable
-          rows={CRITICAL_ALERTS}
-          columns={[
-            { title: "Alert", dataIndex: "id" },
-            { title: "Event", dataIndex: "event" },
-            { title: "Reference", dataIndex: "ref" },
-            { title: "Responsible", dataIndex: "owner" },
-            { title: "Status", dataIndex: "status", render: (v) => <Pill value={v} /> },
+  // Expense bars: by type + the onward / return split
+  const byType = expSummary.byType || [];
+  const expMax = Math.max(1, ...byType.map((t) => t.amount || 0));
+  const legMax = Math.max(1, period.onwardExpenseTotal || 0, period.returnExpenseTotal || 0);
+
+  const trendDays = dash.trend || [];
+  const trend = {
+    labels: trendDays.map((d) => dayjs(d.date).format("DD MMM")),
+    datasets: [
+      { label: "Arrived", data: trendDays.map((d) => d.arrived), borderColor: CHART_COLORS.blue, backgroundColor: "rgba(59,130,246,.10)", fill: true, tension: 0.4 },
+      { label: "Completed", data: trendDays.map((d) => d.completed), borderColor: CHART_COLORS.green, backgroundColor: "rgba(34,197,94,.12)", fill: true, tension: 0.4 },
+    ],
+  };
+
+  const liveSplit = [
+    { label: "At gate", value: live.atGate || 0, color: CHART_COLORS.amber },
+    { label: "Inside factory", value: live.inside || 0, color: CHART_COLORS.purple },
+    { label: "On road (to customer)", value: outboundLive, color: CHART_COLORS.blue },
+    { label: "Returning", value: returningLive, color: CHART_COLORS.teal },
+  ];
+  const liveChart = {
+    labels: liveSplit.map((s) => s.label),
+    datasets: [{ data: liveSplit.map((s) => s.value), backgroundColor: liveSplit.map((s) => s.color), borderWidth: 0 }],
+  };
+
+  const stages = director.stages || [];
+  const stageChart = {
+    labels: stages.map((s) => s.stage),
+    datasets: [
+      { label: "Avg time (min)", data: stages.map((s) => s.avgMinutes), backgroundColor: CHART_COLORS.amber, borderRadius: 6 },
+      { label: "Limit (min)", data: stages.map((s) => s.limit || 0), backgroundColor: CHART_COLORS.slate, borderRadius: 6 },
+    ],
+  };
+
+  const hasTrend = trendDays.some((d) => d.arrived || d.completed);
+  const hasLive = liveSplit.some((s) => s.value);
+  const hasStages = stages.some((s) => s.count);
+
+  return (
+    <DashShell>
+      <Hero
+        title="Director"
+        highlight="Overview"
+        subtitle={`${rangeLabel}${dash.generatedAt ? ` · updated ${dayjs(dash.generatedAt).format("hh:mm A")}` : ""}`}
+        roleLabel="Director"
+        icon={<CrownOutlined />}
+      />
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
+        <Segmented options={RANGES.map(({ label, value }) => ({ label, value }))} value={rangeKey} onChange={setRangeKey} />
+        <Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>
+          Refresh
+        </Button>
+      </div>
+
+      {error ? <Alert type="warning" showIcon message={error} style={{ marginBottom: 12 }} /> : null}
+
+      <Spin spinning={loading && !dashBody.data}>
+        <KpiGrid
+          kpis={[
+            { label: "Open Trips", value: live.open ?? "—", hint: `Out ${live.outward ?? 0} · In ${live.inward ?? 0}`, icon: <CarOutlined />, tone: "blue", to: "/reports/trip-performance" },
+            { label: "At Gate / Inside", value: `${live.atGate ?? 0} / ${live.inside ?? 0}`, hint: "Waiting at gate · inside factory", icon: <LoginOutlined />, tone: "purple", to: "/reports/trip-performance" },
+            { label: "On Road", value: outboundLive, hint: "Going to customer", icon: <SendOutlined />, tone: "blue", to: "/reports/trip-performance" },
+            { label: "Returning to Factory", value: returningLive, hint: perfSummary.avgReturnMins ? `Avg return ${fmtMins(perfSummary.avgReturnMins)}` : "After unloading", icon: <RollbackOutlined />, tone: "green", to: "/reports/trip-performance" },
+            { label: "SLA Overdue Now", value: sla.overdue ?? 0, hint: `${sla.unacknowledged ?? 0} not acknowledged`, icon: <AlertOutlined />, tone: sla.overdue ? "red" : "green", to: "/reports/delayed-trips" },
+            { label: "Delayed Trips", value: delayedSummary.delayedTrips ?? 0, hint: `${delayedSummary.delayedPct ?? 0}% of ${delayedSummary.totalTrips ?? 0} · ${rangeLabel}`, icon: <ClockCircleOutlined />, tone: delayedSummary.delayedTrips ? "red" : "green", to: "/reports/delayed-trips" },
+            { label: "On-time %", value: `${perfSummary.onTimePct ?? 0}%`, hint: `${perfSummary.onTimeTrips ?? 0} of ${perfSummary.totalTrips ?? 0} trips`, icon: <CheckSquareOutlined />, tone: (perfSummary.onTimePct ?? 0) >= 90 ? "green" : "amber", to: "/reports/trip-performance" },
+            { label: "Trip Expenses", value: inr(period.expenseTotal), hint: `Return trip ${inr(period.returnExpenseTotal)}`, icon: <WalletOutlined />, tone: "amber", to: "/reports/expenses" },
           ]}
         />
-      </Panel>
 
-      <Panel title="Awaiting My Approval" to="/purchase/orders" span={5} note="AI or system never approves automatically.">
-        <MiniTable
-          rows={MY_APPROVALS}
-          columns={[
-            { title: "Type", dataIndex: "type" },
-            { title: "Detail", dataIndex: "detail" },
-            { title: "Amount", dataIndex: "amount", render: (v) => (v ? inr(v) : "—") },
-          ]}
-        />
-      </Panel>
+        <div className="rd-grid">
+          <Panel title={`SLA Overdue Now (${sla.overdue ?? 0})`} to="/reports/delayed-trips" span={7} note="Trips stuck in a stage longer than its acknowledgement time.">
+            {(sla.items || []).length ? (
+              <MiniTable
+                rowKey="tripId"
+                rows={sla.items}
+                columns={[
+                  { title: "Trip", dataIndex: "tripNumber" },
+                  { title: "Vehicle", dataIndex: "vehicleRegNo" },
+                  { title: "Stage", dataIndex: "stage" },
+                  { title: "Owner", dataIndex: "owner" },
+                  { title: "Waiting", dataIndex: "minutes", render: (m, r) => <Pill value={`${fmtMins(m)} / ${fmtMins(r.limit)}`} tone="red" /> },
+                  { title: "Ack", dataIndex: "acknowledged", render: (a, r) => (a ? <Tooltip title={r.delayReason || ""}><span><Pill value="Acknowledged" tone="amber" /></span></Tooltip> : <Pill value="Pending" tone="red" />) },
+                ]}
+              />
+            ) : (
+              <Empty text="No trip is over its SLA right now" />
+            )}
+          </Panel>
 
-      <Panel title="Compliance - Upcoming & Expired" to="/compliance/expiry-report" span={7}>
-        <MiniTable
-          rows={EXPIRING}
-          columns={[
-            { title: "Document", dataIndex: "name" },
-            { title: "Expiry", dataIndex: "expiry" },
-            {
-              title: "Days Left",
-              dataIndex: "days",
-              render: (d) => <Pill value={d < 0 ? `Expired ${-d}d` : `${d} days`} tone={d < 0 ? "red" : d <= 7 ? "red" : "amber"} />,
-            },
-            { title: "Renewal Stage", dataIndex: "stage" },
-          ]}
-        />
-      </Panel>
+          <Panel title={`Trip Expenses · ${rangeLabel}`} to="/reports/expenses" span={5} note={`${period.expenseCount ?? 0} entries · return trip = added after unloading`}>
+            <BarList
+              items={[
+                { label: `Onward trip (${period.onwardExpenseCount ?? 0})`, value: period.onwardExpenseTotal || 0, max: legMax, tone: "blue", display: inr(period.onwardExpenseTotal) },
+                { label: `Return trip (${period.returnExpenseCount ?? 0})`, value: period.returnExpenseTotal || 0, max: legMax, tone: "green", display: inr(period.returnExpenseTotal) },
+              ]}
+            />
+            <div style={{ borderTop: "1px solid #f1f2f5", margin: "14px 0" }} />
+            {byType.length ? (
+              <BarList
+                items={byType.slice(0, 5).map((t, i) => ({
+                  label: t.expenseType,
+                  value: t.amount,
+                  max: expMax,
+                  tone: EXPENSE_TONES[i % EXPENSE_TONES.length],
+                  display: inr(t.amount),
+                }))}
+              />
+            ) : (
+              <Empty text="No expenses in this period" />
+            )}
+          </Panel>
 
-      <Panel title="Transport Cost - This Month (Approved)" to="/transport/expenses" span={5}>
-        <BarList items={COST.map((c) => ({ ...c, display: inr(c.value) }))} />
-      </Panel>
+          <Panel title="Trips - Arrived vs Completed" to="/reports/trip-performance" span={8}>
+            {hasTrend ? (
+              <ChartBox>
+                <Line data={trend} options={axisOptions()} />
+              </ChartBox>
+            ) : (
+              <Empty text="No trips in this period" />
+            )}
+          </Panel>
 
-      <Panel title="Deliveries - Last 7 Days" to="/transport/trip" span={8}>
-        <ChartBox>
-          <Line data={TRIP_TREND} options={axisOptions()} />
-        </ChartBox>
-      </Panel>
+          <Panel title="Vehicles Right Now" span={4}>
+            {hasLive ? (
+              <ChartBox>
+                <Doughnut data={liveChart} options={doughnutOptions} />
+              </ChartBox>
+            ) : (
+              <Empty text="No open trips" />
+            )}
+          </Panel>
 
-      <Panel title="Open Alerts by Priority" to="/monitoring/alerts" span={4}>
-        <ChartBox>
-          <Doughnut data={ALERT_PRIORITY} options={doughnutOptions} />
-        </ChartBox>
-      </Panel>
+          <Panel title="Return Journeys" to="/reports/delayed-trips" span={5} note="Expected return = planned road time (+15 min grace).">
+            <BarList
+              items={[
+                { label: "Returning now", value: returningLive, max: Math.max(1, live.open || 0), tone: "green" },
+                { label: `Returned · ${rangeLabel}`, value: perfSummary.returnedTrips || 0, max: Math.max(1, perfSummary.totalTrips || 0), tone: "blue" },
+                { label: `Late returns · ${rangeLabel}`, value: delayedSummary.returnDelayed || 0, max: Math.max(1, perfSummary.returnedTrips || 0, delayedSummary.returnDelayed || 0), tone: "red", suffix: delayedSummary.returningLate ? ` (${delayedSummary.returningLate} still on the way)` : "" },
+              ]}
+            />
+            <div style={{ display: "flex", gap: 24, marginTop: 14 }}>
+              <div>
+                <div className="rd-kpi-label">Avg return time</div>
+                <div style={{ fontSize: 18, fontWeight: 800 }}>{fmtMins(perfSummary.avgReturnMins || null)}</div>
+              </div>
+              <div>
+                <div className="rd-kpi-label">Avg return delay</div>
+                <div style={{ fontSize: 18, fontWeight: 800, color: delayedSummary.returnDelayed ? "#dc2626" : undefined }}>
+                  {delayedSummary.returnDelayed ? fmtMins(delayedSummary.avgReturnDelayMins) : "—"}
+                </div>
+              </div>
+            </div>
+          </Panel>
 
-      <Panel title="Pending vs Overdue by Module" span={12}>
-        <ChartBox height={240}>
-          <Bar data={MODULE_PENDING} options={axisOptions()} />
-        </ChartBox>
-      </Panel>
+          <Panel title="Stage Time vs Limit" to="/reports/trip-performance" span={7}>
+            {hasStages ? (
+              <ChartBox height={240}>
+                <Bar data={stageChart} options={axisOptions()} />
+              </ChartBox>
+            ) : (
+              <Empty text="No stage finished in this period" />
+            )}
+            {hasStages ? (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+                {stages.filter((s) => s.count).map((s) => (
+                  <Pill
+                    key={s.key}
+                    value={`${s.stage}: ${s.onTimePct == null ? "—" : `${s.onTimePct}%`} on time`}
+                    tone={s.onTimePct == null ? "slate" : s.onTimePct >= 90 ? "green" : s.onTimePct >= 70 ? "amber" : "red"}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </Panel>
 
-      <Panel title="Quick Actions" span={12}>
-        <QuickActions
-          actions={[
-            { label: "Ask AI Assistant", icon: <RobotOutlined />, to: "/ai-assistant" },
-            { label: "Command Centre", icon: <DashboardOutlined />, to: "/admin-dashboard" },
-            { label: "Alert Center", icon: <AlertOutlined />, to: "/monitoring/alerts" },
-            { label: "Expiry Report", icon: <FileSearchOutlined />, to: "/compliance/expiry-report" },
-            { label: "Performance Report", icon: <CheckSquareOutlined />, to: "/work/performance-report" },
-          ]}
-        />
-      </Panel>
-    </div>
-    <DirectorAiFloat />
-  </DashShell>
-);
+          <Panel title="Recent Delay Reasons" to="/reports/delayed-trips" span={6}>
+            {(director.delays || []).length ? (
+              <MiniTable
+                rows={director.delays}
+                columns={[
+                  { title: "Trip", dataIndex: "tripNumber" },
+                  { title: "Vehicle", dataIndex: "vehicleRegNo" },
+                  { title: "Reason", dataIndex: "delayReason", ellipsis: true },
+                  { title: "When", dataIndex: "delayAcknowledgedAt", render: (v) => (v ? dayjs(v).format("DD MMM, hh:mm A") : "—") },
+                ]}
+              />
+            ) : (
+              <Empty text="No delay recorded in this period" />
+            )}
+          </Panel>
+
+          <Panel title="Recent Activity" span={6}>
+            {(dash.recent || []).length ? (
+              <MiniTable
+                rows={dash.recent}
+                columns={[
+                  { title: "Trip", dataIndex: "tripNumber", render: (v, r) => `${v || "—"}${r.vehicleRegNo ? ` · ${r.vehicleRegNo}` : ""}` },
+                  { title: "Action", dataIndex: "action", render: (a) => <Pill value={statusText(a)} /> },
+                  { title: "By", dataIndex: ["performer", "name"] },
+                  { title: "When", dataIndex: "performedAt", render: (v) => dayjs(v).format("DD MMM, hh:mm A") },
+                ]}
+              />
+            ) : (
+              <Empty text="No activity yet" />
+            )}
+          </Panel>
+
+          <Panel title="Top Customers (dispatched)" span={4}>
+            {(director.customers || []).length ? (
+              <BarList
+                items={director.customers.map((c) => ({
+                  label: c.name,
+                  value: c.dispatched,
+                  max: Math.max(...director.customers.map((x) => x.dispatched)),
+                  tone: "blue",
+                  suffix: " trips",
+                }))}
+              />
+            ) : (
+              <Empty text="No dispatch in this period" />
+            )}
+          </Panel>
+
+          <Panel title="Most Active Team Members" span={4}>
+            {(director.team || []).length ? (
+              <BarList
+                items={director.team.slice(0, 6).map((u) => ({
+                  label: u.name,
+                  value: u.actions,
+                  max: Math.max(...director.team.map((x) => x.actions)),
+                  tone: "purple",
+                  suffix: " actions",
+                }))}
+              />
+            ) : (
+              <Empty text="No activity in this period" />
+            )}
+          </Panel>
+
+          <Panel title="Company Setup" span={4}>
+            <BarList
+              items={[
+                { label: "Active users", value: director.masters?.activeUsers ?? 0, max: 0, display: director.masters?.activeUsers ?? "—" },
+                { label: "Vehicles", value: director.masters?.vehicles ?? 0, max: 0, display: director.masters?.vehicles ?? "—" },
+                { label: "Customers", value: director.masters?.customers ?? 0, max: 0, display: director.masters?.customers ?? "—" },
+                { label: "Total trips (all time)", value: live.totalTrips ?? 0, max: 0, display: live.totalTrips ?? "—" },
+              ]}
+            />
+          </Panel>
+
+          <Panel title="Quick Actions" span={12}>
+            <QuickActions
+              actions={[
+                { label: "Expense Report", icon: <WalletOutlined />, to: "/reports/expenses" },
+                { label: "Monthly Expenses", icon: <FileSearchOutlined />, to: "/reports/monthly-expenses" },
+                { label: "Delayed Trips", icon: <ClockCircleOutlined />, to: "/reports/delayed-trips" },
+                { label: "Trip Performance", icon: <DashboardOutlined />, to: "/reports/trip-performance" },
+                { label: "Ask AI Assistant", icon: <RobotOutlined />, to: "/ai-assistant" },
+              ]}
+            />
+          </Panel>
+        </div>
+      </Spin>
+      <DirectorAiFloat />
+    </DashShell>
+  );
+};
 
 export default DirectorDashboard;

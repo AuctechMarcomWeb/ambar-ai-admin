@@ -143,6 +143,16 @@ const VehicleList = () => {
     { title: "REGISTRATION NUMBER", dataIndex: "registrationNumber", key: "registrationNumber", render: (t) => <span style={{ fontWeight: 600 }}>{t || "-"}</span> },
     { title: "VEHICLE TYPE", dataIndex: "vehicleType", key: "vehicleType", render: (t) => <span>{t || "-"}</span> },
     { title: "OWNERSHIP TYPE", dataIndex: "ownershipType", key: "ownershipType", render: (t) => <span>{t || "-"}</span> },
+    // Private vehicle: customer / supplier chosen at gate registration (or last gate entry)
+    {
+      title: "CUSTOMER / SUPPLIER", key: "parties",
+      render: (_, r) => (!r.customer && !r.supplier ? <span>-</span> : (
+        <div style={{ lineHeight: 1.4 }}>
+          {r.customer ? <div><span style={{ color: "#64748b", fontSize: 12 }}>Customer: </span><span style={{ fontWeight: 600 }}>{r.customer.partyName}</span></div> : null}
+          {r.supplier ? <div><span style={{ color: "#64748b", fontSize: 12 }}>Supplier: </span><span style={{ fontWeight: 600 }}>{r.supplier.vendorName}</span></div> : null}
+        </div>
+      )),
+    },
     { title: "ASSIGNED DRIVER", dataIndex: "assignedDriver", key: "assignedDriver", render: (t) => <span>{t || "-"}</span> },
     { title: "CURRENT AVAILABILITY", dataIndex: "currentAvailability", key: "currentAvailability", align: "center", render: availBadge },
     { title: "INSURANCE EXPIRY", dataIndex: "insuranceExpiry", key: "insuranceExpiry", render: fmtDate },
@@ -166,6 +176,8 @@ const VehicleList = () => {
     "Make":                item.make || "",
     "Model":               item.model || "",
     "Ownership Type":      item.ownershipType,
+    "Customer":            item.customer?.partyName || "-",
+    "Supplier":            item.supplier?.vendorName || "-",
     "Assigned Driver":     item.assignedDriver || "",
     "Availability":        item.currentAvailability,
     "Insurance Expiry":    fmtDate(item.insuranceExpiry),

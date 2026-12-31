@@ -24,6 +24,7 @@ const TransporterViewModal = ({ visible, onClose, record }) => {
     { key: "email",           label: "Email",            children: show(record.email) },
     { key: "gstNumber",       label: "GST Number",       children: show(record.gstNumber) },
     { key: "panNumber",       label: "PAN Number",       children: show(record.panNumber) },
+    { key: "transporterType", label: "Transporter Type", children: show(record.transporterType) },
     { key: "serviceArea",     label: "Service Area",     children: show(record.serviceArea) },
     {
       key: "status", label: "Status",

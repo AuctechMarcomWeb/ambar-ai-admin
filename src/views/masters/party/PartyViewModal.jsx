@@ -51,6 +51,18 @@ const PartyViewModal = ({ visible, onClose, record }) => {
     { key: "billingAddress",  label: "Billing Address",  children: show(record.billingAddress),  span: 2 },
     { key: "shippingAddress", label: "Shipping Address", children: show(record.shippingAddress), span: 2 },
     {
+      key: "privateVehicles", label: "Private Vehicles", span: 2,
+      children: (record.privateVehicles || []).length ? (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {record.privateVehicles.map((v) => (
+            <span key={v.id} className="rounded-md bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700">
+              {v.registrationNumber}{v.vehicleType ? ` · ${v.vehicleType}` : ""}
+            </span>
+          ))}
+        </div>
+      ) : show(null),
+    },
+    {
       key: "createdAt", label: "Created At",
       children: record.createdAt ? new Date(record.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "—",
     },

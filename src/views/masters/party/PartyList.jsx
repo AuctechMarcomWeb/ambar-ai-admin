@@ -130,6 +130,26 @@ const PartyList = () => {
     { title: "CONTACT PERSON", dataIndex: "contactPerson", key: "contactPerson", render: (t) => <span>{t || "-"}</span> },
     { title: "MOBILE NUMBER", dataIndex: "mobileNumber", key: "mobileNumber", render: (t) => <span>{t || "-"}</span> },
     { title: "CITY", dataIndex: "city", key: "city", render: (t) => <span>{t || "-"}</span> },
+    // Private vehicles whose customer is this party (set at gate registration / entry or in Vehicle Master)
+    {
+      title: "PRIVATE VEHICLES", key: "privateVehicles",
+      render: (_, r) => {
+        const list = r.privateVehicles || [];
+        if (!list.length) return <span>-</span>;
+        return (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, maxWidth: 220 }}>
+            {list.slice(0, 3).map((v) => (
+              <span key={v.id} className="rounded-md bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700">{v.registrationNumber}</span>
+            ))}
+            {list.length > 3 ? (
+              <Tooltip title={list.slice(3).map((v) => v.registrationNumber).join(", ")}>
+                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">+{list.length - 3} more</span>
+              </Tooltip>
+            ) : null}
+          </div>
+        );
+      },
+    },
     {
       title: "STATUS", dataIndex: "status", key: "status", align: "center",
       render: (val) => {
@@ -165,6 +185,7 @@ const PartyList = () => {
     "Travel Time":    fmtTravelTime(item.travelTime),
     "State":          item.state || "",
     "City":           item.city || "",
+    "Private Vehicles": (item.privateVehicles || []).map((v) => v.registrationNumber).join(", "),
     "Pincode":        item.pincode || "",
     "Status":         item.status,
   }));

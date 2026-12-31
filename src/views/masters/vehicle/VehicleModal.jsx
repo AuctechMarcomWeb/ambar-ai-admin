@@ -15,7 +15,7 @@ const MAKE_OPTIONS           = ["Tata Motors","Ashok Leyland","Eicher","Mahindra
 const FUEL_TYPE_OPTIONS      = ["Diesel","CNG","Petrol","Electric","LNG"];
 const BODY_TYPE_OPTIONS      = ["Open Body","Closed Body","Container","Flatbed","Tanker","Tipper","Refrigerated"];
 const CAPACITY_UNIT_OPTIONS  = ["KG","TON","LTR","CBM"];
-const OWNERSHIP_OPTIONS      = ["Company","Hired","Third Party"];
+const OWNERSHIP_OPTIONS      = ["Own","Rental","Private"]; // same as Transporter Type
 const AVAILABILITY_OPTIONS   = ["AVAILABLE","ON_TRIP","LOADING","UNLOADING","UNDER_MAINTENANCE","NOT_AVAILABLE"];
 const AVAIL_LABELS           = { AVAILABLE:"Available", ON_TRIP:"On Trip", LOADING:"Loading", UNLOADING:"Unloading", UNDER_MAINTENANCE:"Under Maintenance", NOT_AVAILABLE:"Not Available" };
 const OP_STATUS_OPTIONS      = ["ACTIVE","UNDER_MAINTENANCE","INACTIVE"];
@@ -23,6 +23,12 @@ const OP_LABELS              = { ACTIVE:"Active", UNDER_MAINTENANCE:"Under Maint
 const PERMIT_TYPE_OPTIONS    = ["National Permit","State Permit","Local Permit"];
 
 const DATE_FIELDS = ["lastServiceDate","nextServiceDue","rcExpiry","insuranceExpiry","fitnessExpiry","permitExpiry","pucExpiry"];
+
+// Active list + the vehicle's current one (even if it is now inactive), as Select options
+const withCurrent = (list, current, nameKey, codeKey) => {
+  const rows = current && !list.some((x) => x.id === current.id) ? [current, ...list] : list;
+  return rows.map((x) => ({ value: x.id, label: x[codeKey] ? `${x[nameKey]} (${x[codeKey]})` : x[nameKey] }));
+};
 
 const SectionTitle = ({ title }) => (
   <Col span={24}>
@@ -36,6 +42,11 @@ const VehicleModal = ({ visible, onClose, mode = "add", vehicleData = null, onSa
   const [departments, setDepartments] = useState([]);
   const [facilities, setFacilities]   = useState([]);
   const [transporters, setTransporters] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [suppliers, setSuppliers] = useState([]);
+  // Customer / supplier only for a Private vehicle
+  const ownership = Form.useWatch("ownershipType", form);
+  const isPrivate = String(ownership || "").toLowerCase() === "private";
   const [dropLoading, setDropLoading]  = useState(false);
 
   // ── Load dropdowns
@@ -44,14 +55,18 @@ const VehicleModal = ({ visible, onClose, mode = "add", vehicleData = null, onSa
     const load = async () => {
       setDropLoading(true);
       try {
-        const [dRes, fRes, tRes] = await Promise.all([
+        const [dRes, fRes, tRes, cRes, vRes] = await Promise.all([
           getRequest("departments?isPagination=false&status=ACTIVE"),
           getRequest("locations?isPagination=false&status=ACTIVE"),
           getRequest("transporters?isPagination=false&status=ACTIVE"),
+          getRequest("customers?isPagination=false&status=ACTIVE"),
+          getRequest("vendors?isPagination=false&status=ACTIVE"),
         ]);
         setDepartments(dRes?.data?.data || []);
         setFacilities(fRes?.data?.data || []);
         setTransporters(tRes?.data?.data || []);
+        setCustomers(cRes?.data?.data || []);
+        setSuppliers(vRes?.data?.data || []);
       } catch { /* silent */ }
       finally { setDropLoading(false); }
     };
@@ -81,6 +96,11 @@ const VehicleModal = ({ visible, onClose, mode = "add", vehicleData = null, onSa
 
       // Convert dayjs → string
       DATE_FIELDS.forEach((k) => { values[k] = toISO(values[k]); });
+      // Not Private → no customer / supplier
+      if (String(values.ownershipType || "").toLowerCase() !== "private") {
+        values.customerId = null;
+        values.vendorId = null;
+      }
 
       if (mode === "add") {
         await onSave(values, mode, null);
@@ -92,7 +112,7 @@ const VehicleModal = ({ visible, onClose, mode = "add", vehicleData = null, onSa
         const simpleFields = [
           "registrationNumber","vehicleType","make","model","manufacturingYear",
           "fuelType","bodyType","vehicleCapacity","capacityUnit","chassisNumber",
-          "engineNumber","vehiclePhoto","ownershipType","ownerTransporter",
+          "engineNumber","vehiclePhoto","ownershipType","ownerTransporter","customerId","vendorId",
           "assignedDriver","departmentId","facilityId","currentAvailability",
           "odometerReading","gpsEnabled","gpsDeviceId","rcNumber","insurancePolicyNo",
           "insuranceCompany","permitType","permitNumber","complianceDocuments",
@@ -252,6 +272,25 @@ const VehicleModal = ({ visible, onClose, mode = "add", vehicleData = null, onSa
                 </Select>
               </Form.Item>
             </Col>
+
+            {isPrivate ? (
+              <>
+                <Col xs={24} md={12}>
+                  <Form.Item label="Customer (Outward)" name="customerId" style={{ marginBottom: 14 }}
+                    extra="Pre-selected at gate entry for outward trips">
+                    <Select placeholder="Select customer" size="middle" showSearch allowClear optionFilterProp="label"
+                      options={withCurrent(customers, vehicleData?.customer, "partyName", "partyCode")} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item label="Supplier (Inward)" name="vendorId" style={{ marginBottom: 14 }}
+                    extra="Pre-selected at gate entry for inward trips">
+                    <Select placeholder="Select supplier" size="middle" showSearch allowClear optionFilterProp="label"
+                      options={withCurrent(suppliers, vehicleData?.supplier, "vendorName", "vendorCode")} />
+                  </Form.Item>
+                </Col>
+              </>
+            ) : null}
 
             <Col xs={24} md={12}>
               <Form.Item label="Assigned Driver" name="assignedDriver" style={{ marginBottom: 14 }}>

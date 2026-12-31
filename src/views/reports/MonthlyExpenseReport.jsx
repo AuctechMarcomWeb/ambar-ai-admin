@@ -41,9 +41,17 @@ const MonthlyExpenseReport = () => {
         ...(data?.rows || []).map((r) => ({
           Date: dayjs(r.date).format("DD MMM YYYY"),
           ...Object.fromEntries(types.map((t) => [t, r.amounts[t] || 0])),
+          "Onward Trip": r.onwardAmount || 0,
+          "Return Trip": r.returnAmount || 0,
           Total: r.total,
         })),
-        { Date: "TOTAL", ...Object.fromEntries(types.map((t) => [t, totals.byType?.[t] || 0])), Total: totals.grandTotal || 0 },
+        {
+          Date: "TOTAL",
+          ...Object.fromEntries(types.map((t) => [t, totals.byType?.[t] || 0])),
+          "Onward Trip": totals.onwardAmount || 0,
+          "Return Trip": totals.returnAmount || 0,
+          Total: totals.grandTotal || 0,
+        },
       ],
       `Monthly_Expense_${month.format("YYYY_MM")}`,
     );
@@ -58,6 +66,15 @@ const MonthlyExpenseReport = () => {
       width: 130,
       render: (_, r) => money(r.amounts[t]),
     })),
+    // Same money split by trip leg: before unloading vs on the way back
+    { title: "Onward Trip", dataIndex: "onwardAmount", align: "right", width: 130, render: money },
+    {
+      title: "Return Trip",
+      dataIndex: "returnAmount",
+      align: "right",
+      width: 130,
+      render: (v) => (v ? <span style={{ color: "#b45309", fontWeight: 600 }}>{rupee(v)}</span> : money(v)),
+    },
     { title: "Total", dataIndex: "total", fixed: "right", align: "right", width: 130, render: (v) => <b>{money(v)}</b> },
   ];
 
@@ -90,6 +107,8 @@ const MonthlyExpenseReport = () => {
       <SummaryCards
         items={[
           { title: "Month Total", value: rupee(totals.grandTotal), color: "#6d28d9" },
+          { title: "Onward Trip", value: rupee(totals.onwardAmount) },
+          { title: `Return Trip (${totals.returnCount ?? 0})`, value: rupee(totals.returnAmount), color: "#b45309" },
           ...topTypes.map((t) => ({ title: t, value: rupee(totals.byType?.[t]) })),
         ]}
       />
@@ -101,7 +120,7 @@ const MonthlyExpenseReport = () => {
         columns={columns}
         dataSource={rows}
         pagination={false}
-        scroll={{ x: 240 + types.length * 130, y: 560 }}
+        scroll={{ x: 500 + types.length * 130, y: 560 }}
         summary={() => (
           <Table.Summary fixed>
             <Table.Summary.Row>
@@ -112,6 +131,12 @@ const MonthlyExpenseReport = () => {
                 </Table.Summary.Cell>
               ))}
               <Table.Summary.Cell index={types.length + 1} align="right">
+                <b>{rupee(totals.onwardAmount)}</b>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={types.length + 2} align="right">
+                <b style={{ color: "#b45309" }}>{rupee(totals.returnAmount)}</b>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={types.length + 3} align="right">
                 <b>{rupee(totals.grandTotal)}</b>
               </Table.Summary.Cell>
             </Table.Summary.Row>
