@@ -1,6 +1,7 @@
 import React from "react";
 import { Modal, Descriptions, Button, Tag } from "antd";
 import { TeamOutlined } from "@ant-design/icons";
+import { authorItems } from "../../../utils/authors";
 
 const DESC_STYLES = {
   label: { width: 200, fontWeight: 600, color: "#475569", background: "#f8fafc" },
@@ -53,6 +54,7 @@ const EmployeeViewModal = ({ visible, onClose, record }) => {
     { key: "facility",label: "Facility",      children: record.facility?.locationName || "—" },
     { key: "doj",     label: "Date of Joining",  children: fmtDate(record.dateOfJoining) },
     { key: "createdAt",label: "Created At",   children: fmtDate(record.createdAt) },
+    ...authorItems(record),
     { key: "address", label: "Address",       children: show(record.address), span: 2 },
     {
       key: "opResp", label: "Operational Responsibilities",

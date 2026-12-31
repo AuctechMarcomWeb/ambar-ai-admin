@@ -1,6 +1,7 @@
 import React from "react";
 import { Modal, Descriptions, Button, Divider, Tag } from "antd";
 import { CarOutlined } from "@ant-design/icons";
+import { authorItems } from "../../../utils/authors";
 
 const DESC_STYLES = {
   label: { width: 200, fontWeight: 600, color: "#475569", background: "#f8fafc" },
@@ -40,6 +41,7 @@ const VehicleViewModal = ({ visible, onClose, record }) => {
     { key: "vehicleCapacity",    label: "Capacity",            children: record.vehicleCapacity ? `${record.vehicleCapacity} ${record.capacityUnit || ""}` : "—" },
     { key: "chassisNumber",      label: "Chassis Number",      children: show(record.chassisNumber) },
     { key: "engineNumber",       label: "Engine Number",       children: show(record.engineNumber) },
+    ...authorItems(record),
   ];
 
   const ownershipItems = [

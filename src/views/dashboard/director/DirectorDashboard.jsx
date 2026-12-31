@@ -587,7 +587,7 @@ const DirectorDashboard = () => {
                 columns={[
                   { title: "Trip", dataIndex: "tripNumber", render: (v, r) => `${v || "—"}${r.vehicleRegNo ? ` · ${r.vehicleRegNo}` : ""}` },
                   { title: "Action", dataIndex: "action", render: (a) => <Pill value={statusText(a)} /> },
-                  { title: "By", dataIndex: ["performer", "name"] },
+                  { title: "By", dataIndex: "performer", render: (p) => (p?.name ? `${p.name}${(p.roles || []).includes("FLEET_CONTROLLER") ? " (Fleet Controller)" : ""}` : "-") },
                   { title: "When", dataIndex: "performedAt", render: (v) => dayjs(v).format("DD MMM, hh:mm A") },
                 ]}
               />

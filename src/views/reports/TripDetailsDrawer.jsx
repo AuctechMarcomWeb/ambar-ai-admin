@@ -9,6 +9,10 @@ import { getRequest } from "../../Helpers";
 const fmt = (v) => (v ? dayjs(v).format("DD MMM YYYY, hh:mm A") : "-");
 
 // Same list the server uses: new list column, else the old single text column
+// "Ravi (Fleet Controller)" – steps the Fleet Controller did for another role stay visible
+export const who = (u) =>
+  u?.name ? `${u.name}${(u.roles || []).includes("FLEET_CONTROLLER") ? " (Fleet Controller)" : ""}` : "";
+
 export const invoicesOf = (t) =>
   t?.billNumbers?.length
     ? t.billNumbers
@@ -90,21 +94,21 @@ const TripDetailsDrawer = ({ tripId, open, onClose }) => {
             <Descriptions.Item label="Status">{trip.status}</Descriptions.Item>
             <Descriptions.Item label={isInward ? "Unloaded" : "Loaded"}>
               {fmt(trip.loadingAt)}
-              {trip.loadingByUser?.name ? ` · ${trip.loadingByUser.name}` : ""}
+              {trip.loadingByUser?.name ? ` · ${who(trip.loadingByUser)}` : ""}
             </Descriptions.Item>
             {trip.loadingRemark ? <Descriptions.Item label="Loading remark">{trip.loadingRemark}</Descriptions.Item> : null}
             {loadingAck ? (
               <Descriptions.Item label={isInward ? "Unloading late – reason" : "Loading late – reason"}>
                 {loadingAck.note || "-"}
                 {ackExpected ? ` · expected ${fmt(ackExpected)}` : ""}
-                {loadingAck.performer?.name ? ` · ${loadingAck.performer.name}` : ""}
+                {loadingAck.performer?.name ? ` · ${who(loadingAck.performer)}` : ""}
               </Descriptions.Item>
             ) : null}
             {reverts.length ? (
               <Descriptions.Item label="Start reverted">
                 {reverts.map((l) => (
                   <div key={l.id}>
-                    {fmt(l.performedAt)}{l.performer?.name ? ` · ${l.performer.name}` : ""}: {l.note || "-"}
+                    {fmt(l.performedAt)}{l.performer?.name ? ` · ${who(l.performer)}` : ""}: {l.note || "-"}
                   </div>
                 ))}
               </Descriptions.Item>
@@ -123,7 +127,7 @@ const TripDetailsDrawer = ({ tripId, open, onClose }) => {
               </div>
               <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
                 Recorded {fmt(trip.billGeneratedAt)}
-                {trip.billGeneratedByUser?.name ? ` by ${trip.billGeneratedByUser.name}` : ""}
+                {trip.billGeneratedByUser?.name ? ` by ${who(trip.billGeneratedByUser)}` : ""}
                 {trip.billRemark ? ` · ${trip.billRemark}` : ""}
               </Typography.Paragraph>
             </>

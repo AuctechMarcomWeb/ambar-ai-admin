@@ -1,6 +1,7 @@
 import React from "react";
 import { Modal, Descriptions, Button } from "antd";
 import { ShopOutlined } from "@ant-design/icons";
+import { authorItems } from "../../../utils/authors";
 
 // Travel time in hours ("4" → "4 hr"); old "04:30" → "4 hr 30 min"
 const fmtTravelTime = (v) => {
@@ -66,6 +67,7 @@ const PartyViewModal = ({ visible, onClose, record }) => {
       key: "createdAt", label: "Created At",
       children: record.createdAt ? new Date(record.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "—",
     },
+    ...authorItems(record),
   ];
 
   return (

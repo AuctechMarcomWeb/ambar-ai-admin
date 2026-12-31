@@ -1,6 +1,7 @@
 import React from "react";
 import { Modal, Descriptions, Button, Divider } from "antd";
 import { CarOutlined } from "@ant-design/icons";
+import { authorItems } from "../../../utils/authors";
 
 const DESC_STYLES = {
   label: { width: 180, fontWeight: 600, color: "#475569", background: "#f8fafc" },
@@ -35,6 +36,7 @@ const TransporterViewModal = ({ visible, onClose, record }) => {
       ),
     },
     { key: "address", label: "Address", children: show(record.address), span: 2 },
+    ...authorItems(record),
   ];
 
   const bankItems = [

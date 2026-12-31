@@ -1,6 +1,7 @@
 import React from "react";
 import { Modal, Descriptions, Button, Divider } from "antd";
 import { UserOutlined } from "@ant-design/icons";
+import { authorItems } from "../../../utils/authors";
 
 const DESC_STYLES = {
   label: { width: 200, fontWeight: 600, color: "#475569", background: "#f8fafc" },
@@ -37,6 +38,7 @@ const DriverViewModal = ({ visible, onClose, record }) => {
       key: "createdAt", label: "Created At",
       children: record.createdAt ? new Date(record.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "—",
     },
+    ...authorItems(record),
   ];
 
   const identificationItems = [
